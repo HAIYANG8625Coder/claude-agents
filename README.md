@@ -146,7 +146,7 @@ Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edit
 | `plugins/avatar-video/agents/video-scripter.md`, `video-reviewer.md` | Script writer and independent script check |
 | `plugins/avatar-video/skills/article-explainer/` | 4–8 min 16:9 deep-dive of one article or paper (style preset H), plus `scripts/takes.py` for one take per chapter |
 | `avatar-video/template-explainer/` | The 16:9 starter project for article-explainer |
-| `plugins/avatar-video/skills/voice-video/` | Cloned-voice videos over graphics; `scripts/whiteboard.py` builds the whiteboard hand-drawing style (preset I) from a `boards.json`, how-to in `references/whiteboard.md`; `scripts/product_intro.py` builds the product-intro style (preset J, after 小西设计所) from `intro.json` + `scenes.html` + `beats.js`, how-to in `references/product-intro.md` |
+| `plugins/avatar-video/skills/voice-video/` | Cloned-voice videos over graphics; `scripts/whiteboard.py` builds the whiteboard hand-drawing style (preset I) from a `boards.json`, how-to in `references/whiteboard.md`; `scripts/product_intro.py` builds the product-intro style (preset J, after 小西设计所) from `intro.json` + `scenes.html` + `beats.js`, `scripts/product_intro_mix.py` mixes its music and sound effects; how-to in `references/product-intro.md` |
 | `avatar-video/brand/whiteboard/` | Preset I's AI-generated marker hand and an example `boards.json` |
 | `avatar-video/brand/product-intro/muse/` | Preset J's worked example: the Meta Muse intro video's `intro.json`, `scenes.html` and `beats.js` |
 | `avatar-video/brand/DESIGN.md` | Video look: colors, safe zones, captions, the 3 effects, style presets A–J |

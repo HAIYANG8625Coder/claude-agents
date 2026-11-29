@@ -60,7 +60,15 @@ Every scene but the hook and the question carries a `.src` source line. Each sce
    python3 -I $S/product_intro.py <folder>
    python3 -I $S/sync.py <folder> --karaoke --push --cut
    ```
-4. Music (a light upbeat tech-review catalog track at 0.11) and sound effects at the section changes (pop on the hook, whoosh into the architecture and the demo, whoosh-short on the chart, glitch on the problems, sparkle on the opinion, ping on the question), mixed to `assets/mix.wav`. Run `product_intro.py` once more so the page plays `mix.wav`, then `sync.py`, `check`, render, `qa.py`.
+4. Music and sound effects, mixed by a script:
+   - **Music:** the default is HeyGen catalog track `fd9688e1` ("light discreet upbeat background music, warm tech-creative mood", 82 s, looped), used on Muse. Its download link expires, so fetch it fresh: HeyGen MCP `search_audio_sounds` with that description, pick the result whose id starts `fd9688e1`, and save it as `assets/bgm-src.wav` (`curl -o`). A different track is fine if Michael asks; keep it light and without vocals.
+   - **Sound effects:** set `"sfx"` on a scene in `intro.json` to play one at its start (Muse: whoosh on the architecture and the demo, whoosh-short on the chart, glitch-1 on the problems, sparkle on the opinion, ping on the question; the hook always gets a pop). With no `"sfx"` anywhere, the script places pop, a few whooshes, sparkle and ping by itself.
+   ```bash
+   python3 -I $S/product_intro_mix.py <folder>      # voice + music at 0.11 (--vol) + effects → assets/mix.wav
+   python3 -I $S/product_intro.py <folder>          # the page now plays mix.wav
+   python3 -I $S/sync.py <folder> --karaoke --push --cut
+   ```
+   Then `check`, render, `qa.py`. On Muse the script's mix matched the hand-made one sample for sample.
 
 ## Pitfalls seen (Muse, 2026-11-29)
 - HeyGen squeezed the word times of "叫 Sentinel … Meta 说" into 0.3 s, so a caption showed a second early. Check odd gaps in `words.aligned.json` against the audio loudness (50 ms RMS frames) and fix the times by hand; keep a copy as `words.aligned.fixed.json`, because `build_vo.py` rewrites the file.
