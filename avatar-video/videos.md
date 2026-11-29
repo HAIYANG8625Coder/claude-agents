@@ -293,3 +293,32 @@ Source: our own code (public repo build-an-enterprise-class-agent, ep01/, commit
 Script: series/S2-EP1-SCRIPT.md (40 slides; outline, script and cards approved 2026-11-25 after Michael asked for a system architecture chapter). Voice: eleven chapter takes, all first try, pace 0.92. YouTube: https://youtu.be/W-82Pjn7EEI
 What to improve next time: show the whole system architecture before the failure (now in the article-explainer skill); the first render had empty slides for up to 14 s before their first item (fixed in build.py: what appears first on a slide appears with its first words; copy that into the next episode, and check pictures taken 1 s after each slide starts, not only at the end); the script review caught sentences that claimed more than the traces showed; check every summary sentence against the saved runs (one wrong claim about the file tool reached a report); 10:20 was over the 8 to 9 minute target.
 
+## 2026-11-28 — 定好的规则，Agent 改掉了 (从零做企业级 Agent 第 2 集)
+Style: H · article deep-dive (series 2 navy and cyan) · Platform: Xiaohongshu (posted by Michael, 28 Nov 20:50) + YouTube (uploaded 29 Nov, 720p copy, https://youtu.be/ooUiiyRHx6w) · Length: 20:50 · 76 slides
+Folder: videos/2026-11-28-agent-s2-ep2 · Source: our code and runs (build-an-enterprise-class-agent ep02/) and the Claude Code docs on permissions and managed settings
+Chapters: 开场, 问题, 概念, 系统架构, 官方文档, 代码, 怎么测, 结果, 一个坑, 还没挡住, 结尾
+Render: renders/2026-11-28-agent-s2-ep2_2026-11-28_11-44-43.mp4 (72.7 MB; 9.9 MB 720p copy: renders/agent-s2-ep2-upload.mp4)
+What to improve next time: explain every concept with examples and real demos from the first outline (asked after the 39-slide script was approved); over 15 minutes needs a verified YouTube channel and a very small browser upload copy, so plan who uploads.
+
+## 2026-11-29 · ai-evolution (AI 是怎么走到今天的 · 五个阶段)
+Platform: xhs (APPROVED; published 2026-11-29 11:58 SGT) · Length: 156.6 s (2:37) · 9:16 · Folder: videos/2026-11-29-ai-evolution · Style: A · market news, adapted as "AI 数据笔记" with a five-phase bar on top
+Script: SCRIPT.md v4 (approved by Michael; five phases, each a famous event plus a checked number; no country comparisons at his request; spoken lines passed the humanizer). Sources: Epoch AI Trends and blog, Stanford AI Index 2025 and 2026.
+Voice: one HeyGen take, first try, pace 0.92. Music: HeyGen catalog track 0686a3cf (documentary explainer) at 0.11, looped; 8 bundled sound effects (pop, 5 whooshes on the phases, sparkle on the recap, ping on the question). Mix in assets/mix.wav.
+Render: renders/2026-11-29-ai-evolution_2026-11-29_11-47-04.mp4 · qa: 156.57 s, peak -1.9 dB, no long silences.
+Chart beats are timed with a W("phrase") helper over AT (Chinese words come one character each), so no times are copied.
+What to improve next time: never start a GSAP scale tween from CSS `scaleX(0) rotate(..)`: the matrix can't be decomposed and the element blows up to a huge invisible size (the strike-through lines vanished until the CSS start became `rotate(..) scaleX(0.001)`; the nvda-huang-market "not gossip" strike has the same CSS). The hyperframes media-use bgm path needs the heygen CLI; the heygen MCP search_audio_sounds works without it.
+
+## 2026-11-29 · ai-usage (差不多一半的 AI 消息，只是在问问题)
+Platform: xhs (APPROVED; published 2026-11-29 about 20:13 SGT) · Length: 210.0 s (3:30) · 9:16 · Folder: videos/2026-11-29-ai-usage · Style: G · App-UI tutorial (一图看懂), six-tab chapter bar
+Script: SCRIPT.md v3 (approved by Michael 2026-11-29; adds the AI agent chapter with Meta's Muse and its Singapore launch). Cards approved from preview contact sheets before the voice. Sources: OpenAI/Harvard/Duke NBER w34255 (2025), Anthropic Economic Index Jan and Mar 2026, Meta news posts 2026-09-08 and 2026-10-27, TechCrunch 2026-09-08 (paraphrased).
+Voice: one HeyGen take, first try, pace 0.92, karaoke + push. Music: HeyGen catalog track 85793269 (calm warm tutorial) at 0.11, looped; 9 bundled sound effects (pop, 6 whooshes on the chapters, sparkle on the cheat sheet, ping on the question). Mix in assets/mix.wav.
+Render: renders/2026-11-29-ai-usage_2026-11-29_19-59-18.mp4 · qa: 210.0 s, peak -1.0 dB, no long silences.
+What to improve next time: cards were previewed with a fake take (0.24 s per character) that guessed 4:35; the real read was 3:30, so plan about 0.2 s per Chinese character at pace 0.92. sync.py used a stale `say` value and karaoke-wrapped captions that have data-say (fixed, plugin 0.5.2). 39 line_unread warnings were left as they are: they are voice-paced captions and items that pop in on their spoken word.
+
+## 2026-11-29 · muse-intro (忘了退订的会员，这个 AI 能替你办吗？ · Meta Muse 介绍)
+Platform: xhs (APPROVED by Michael 2026-11-29) · Length: 107.9 s (1:48) · 9:16 · Folder: videos/2026-11-29-muse-intro · Style: C · bold type, styled after 小西设计所's product covers (pastel gradient per scene, glossy icon tiles)
+Script: SCRIPT.md v2 (approved by Michael 2026-11-29; line 18 changed to 「下面是流程示意，非实测。」): hook on forgotten subscriptions, Agent explained, OpenClaw contrast, three-layer architecture (你 · Muse 云端电脑 · Sentinel), a 流程示意 demo of cancelling subscriptions, chart and Singapore, the Amazon block and the Reuters report with Meta's reply, opinion, question. Sources in RESEARCH.md (Meta 9/8 and SG 10/27, TechCrunch, CNBC 9/21 and 9/27, Fortune 11/21, Built In, DataCamp, MindStudio).
+Cards approved from preview contact sheets before the voice (built with build/build_muse.py and a placeholder take in .voice-fake).
+Voice: one HeyGen take, first try, pace 0.92. HeyGen squeezed "叫 Sentinel / Meta 说" (41–43 s); fixed by hand from the audio loudness in words.aligned.json (copy in words.aligned.fixed.json). Music: HeyGen catalog track fd9688e1 (light upbeat tech-creative) at 0.11, looped; 7 bundled sound effects (pop, 2 whooshes on the architecture and demo, whoosh-short on the chart, glitch on the news, sparkle on the opinion, ping on the question). Mix in assets/mix.wav.
+Render: renders/2026-11-29-muse-intro_2026-11-29_21-35-47.mp4 · qa: 107.87 s, peak -1.1 dB, no long silences.
+What to improve next time: a template .html with data-composition-id in the video folder counts as a second root composition (check error); keep builder files in build/. Placeholder timing at 0.2 s per character guessed 114 s; the real read was 108 s.

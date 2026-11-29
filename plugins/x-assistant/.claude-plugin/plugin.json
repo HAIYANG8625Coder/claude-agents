@@ -1,6 +1,6 @@
 {
   "name": "x-assistant",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Draft, review, illustrate and publish posts on X, Xiaohongshu and YouTube, with a human approval step before anything goes public.",
   "author": {
     "name": "Michael Yang"

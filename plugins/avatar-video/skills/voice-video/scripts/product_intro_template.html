@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "PingFang SC"; src: local("PingFang SC"), local("PingFangSC-Semibold"); }
+      @font-face { font-family: "Menlo"; src: local("Menlo"), local("Menlo-Regular"); }
+      /* Style preset J: product intro, after 小西设计所's product covers (avatar-video/brand/DESIGN.md).
+         A pastel gradient per scene, glossy icon tiles, one huge line per beat, white cards.
+         Kit classes are listed in voice-video/references/product-intro.md. */
+      :root { --ink:#16161d; --ink2:#5b5b66; --blue:#3d5afe; --violet:#9b4dff; --red:#ff3b5c; --green:#19b36b; --amber:#ffb020;
+        --sans:"PingFang SC","Inter",sans-serif; --mono:"Menlo",monospace; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:#fff; }
+      #root { position:relative; width:100%; height:100%; font-family:var(--sans); color:var(--ink); }
+      #bg { position:absolute; inset:0; background:linear-gradient(160deg,{{BG0}}); }
+      #stage { position:absolute; left:0; right:0; top:310px; height:800px; }
+      .scene { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px;
+        text-align:center; visibility:hidden; padding:0 50px; }
+      /* each scene paints the whole frame in its own colour, so a hard cut changes the background too */
+      .scene::before { content:""; position:absolute; left:-40px; right:-40px; top:-360px; height:2000px; z-index:-1;
+        background:radial-gradient(700px 500px at 85% 8%, rgba(255,255,255,.75), transparent 70%), var(--sbg, transparent); }
+      #sc0 { visibility:visible; }
+      #ttl { position:absolute; left:0; right:0; top:170px; height:96px; display:flex; justify-content:center; align-items:center; }
+      #ttl span { font-size:42px; font-weight:900; color:#fff; padding:18px 44px; border-radius:48px; white-space:nowrap;
+        background:linear-gradient(90deg,var(--blue),var(--violet)); box-shadow:0 12px 30px rgba(61,90,254,.35); }
+      #progress { position:absolute; left:60px; right:60px; top:282px; height:8px; border-radius:4px; transform-origin:left center;
+        background:linear-gradient(90deg,var(--blue),var(--violet)); }
+      .hid { opacity:0; }
+      /* type */
+      .big { font-size:118px; font-weight:900; line-height:1.12; letter-spacing:-1px; white-space:nowrap; }
+      .mid { font-size:76px; font-weight:900; line-height:1.18; white-space:nowrap; }
+      .sub { font-size:50px; font-weight:800; color:var(--ink2); white-space:nowrap; }
+      .grad { background:linear-gradient(90deg,var(--blue),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+      .src { position:absolute; left:0; right:0; bottom:6px; font-size:28px; font-weight:700; color:#6e6e78; text-align:center; white-space:nowrap; }
+      /* cards and chips */
+      .card { background:#fff; border-radius:40px; box-shadow:0 26px 60px rgba(40,40,90,.14), 0 2px 6px rgba(0,0,0,.05); }
+      .chip { display:inline-flex; align-items:center; gap:12px; font-size:44px; font-weight:900; padding:16px 36px; border-radius:44px; white-space:nowrap; background:#fff; box-shadow:0 10px 24px rgba(0,0,0,.08); }
+      .chip.dark { background:var(--ink); color:#fff; }
+      .chip.red { background:var(--red); color:#fff; }
+      .chip.green { background:var(--green); color:#fff; }
+      .tag { position:absolute; font-size:30px; font-weight:900; color:#fff; background:var(--ink); padding:8px 20px; border-radius:24px; white-space:nowrap; }
+      .row { display:flex; gap:24px; align-items:center; justify-content:center; }
+      .mini { display:inline-flex; align-items:center; gap:10px; font-size:32px; font-weight:900; padding:10px 20px; border-radius:20px; background:#eef0ff; color:#3a3fc2; white-space:nowrap; }
+      .mini.warn { background:#fff3d6; color:#8a5a00; }
+      .mini.safe { background:#e6f7ee; color:#0f7a48; }
+      /* glossy icon tiles (an emoji or a letter inside; never a real company logo) */
+      .ico { width:200px; height:200px; border-radius:52px; display:flex; align-items:center; justify-content:center; font-size:110px; color:#fff; font-weight:900;
+        background:linear-gradient(145deg,#8fb4ff,#5b5cff 55%,#9b4dff); box-shadow:inset 0 8px 18px rgba(255,255,255,.55), inset 0 -10px 20px rgba(40,20,120,.25), 0 26px 50px rgba(91,92,255,.38); }
+      .ico.green { color:var(--ink); background:linear-gradient(145deg,#7ff0b4,#19b36b); box-shadow:inset 0 8px 18px rgba(255,255,255,.55), 0 20px 40px rgba(25,179,107,.35); }
+      .ico.amber { color:var(--ink); background:linear-gradient(145deg,#ffd77a,#ff9f0a); box-shadow:inset 0 8px 18px rgba(255,255,255,.55), 0 20px 40px rgba(255,159,10,.35); }
+      .ico.grey { background:linear-gradient(145deg,#9aa3b2,#4a5160); }
+      .ico.sm { width:110px; height:110px; border-radius:30px; font-size:60px; }
+      /* pain-point bills (hook), chat bubbles, a terminal window */
+      .bill { width:820px; display:flex; align-items:center; gap:24px; padding:24px 34px; font-size:44px; font-weight:800; text-align:left; }
+      .bill .nm { flex:1; white-space:nowrap; }
+      .bill .chip { font-size:34px; padding:10px 24px; }
+      .bubble { position:relative; font-size:62px; font-weight:900; padding:36px 56px; border-radius:48px 48px 48px 12px; background:#fff; box-shadow:0 18px 40px rgba(0,0,0,.10); white-space:nowrap; }
+      .x { position:absolute; right:-40px; top:-50px; width:120px; height:120px; border-radius:60px; background:var(--red); color:#fff; font-size:80px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 12px 30px rgba(255,59,92,.4); }
+      .chat { width:820px; padding:34px; display:flex; flex-direction:column; gap:20px; }
+      .msg { align-self:flex-end; background:#d9fdd3; font-size:48px; font-weight:800; padding:22px 34px; border-radius:34px 34px 10px 34px; white-space:nowrap; }
+      .msg.in { align-self:flex-start; background:#f1f2f5; border-radius:34px 34px 34px 10px; }
+      .term { width:900px; border-radius:30px; background:#1c1d22; color:#d7dae0; text-align:left; overflow:hidden; box-shadow:0 26px 60px rgba(0,0,0,.30); }
+      .term .bar { height:60px; background:#2a2c33; display:flex; align-items:center; gap:14px; padding:0 26px; }
+      .term .bar i { width:22px; height:22px; border-radius:11px; display:block; }
+      .term pre { font-family:var(--mono); font-size:40px; line-height:1.6; padding:30px 40px; white-space:pre; }
+      /* architecture: stacked layers joined by down arrows */
+      .arch { position:relative; width:980px; height:780px; }
+      .ly { position:absolute; left:0; right:0; display:flex; align-items:center; gap:28px; padding:0 34px; text-align:left; }
+      .ly .t { font-size:50px; font-weight:900; white-space:nowrap; }
+      .ly .d { font-size:36px; font-weight:800; color:var(--ink2); white-space:nowrap; margin-top:6px; }
+      .ly.hot { border:5px solid var(--violet); }
+      .dn { position:absolute; left:50%; width:8px; height:34px; margin-left:-4px; background:#5f6478; border-radius:4px; }
+      .dn::after { content:""; position:absolute; left:-12px; bottom:-14px; border:16px solid transparent; border-top:18px solid #5f6478; border-bottom:0; }
+      .pbar { width:220px; height:16px; border-radius:8px; background:#e5e7f0; overflow:hidden; }
+      .pbar b { display:block; height:100%; width:100%; transform-origin:left center; background:linear-gradient(90deg,var(--blue),var(--violet)); }
+      /* sequence diagram: four lanes at x 125 / 375 / 625 / 875 inside a 1000 px box */
+      .seq { position:relative; width:1000px; height:790px; }
+      .ban { position:absolute; left:0; right:0; top:0; height:64px; display:flex; align-items:center; justify-content:center; gap:20px; font-size:36px; font-weight:900; background:#ffe28a; border-radius:32px; white-space:nowrap; }
+      .ban small { font-size:26px; font-weight:800; color:#6b5300; }
+      .lh { position:absolute; top:86px; width:230px; height:68px; margin-left:-115px; border-radius:34px; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:900; background:#fff; box-shadow:0 8px 20px rgba(0,0,0,.08); white-space:nowrap; }
+      .lh.hot { background:var(--violet); color:#fff; }
+      .ll { position:absolute; top:158px; height:600px; width:0; border-left:4px dashed #c9ccd8; }
+      .arr { position:absolute; height:7px; border-radius:4px; background:var(--ink); }
+      .arr::after { content:""; position:absolute; top:-11px; border:14px solid transparent; }
+      .arr.r::after { right:-20px; border-left:20px solid var(--ink); border-right:0; }
+      .arr.l::after { left:-20px; border-right:20px solid var(--ink); border-left:0; }
+      .arr.hot { background:var(--violet); }
+      .arr.hot.r::after { border-left-color:var(--violet); }
+      .arr.hot.l::after { border-right-color:var(--violet); }
+      .arr.dash { background:repeating-linear-gradient(90deg,var(--violet) 0 22px,transparent 22px 36px); }
+      .al { position:absolute; width:500px; text-align:center; font-size:31px; font-weight:900; white-space:nowrap; }
+      .al.hot { color:#6a1fd0; }
+      .qb { position:absolute; transform:translateX(-50%); font-size:28px; font-weight:900; color:#8a5a00; background:#fff3d6; padding:6px 18px; border-radius:18px; white-space:nowrap; }
+      .log { position:absolute; left:40px; right:40px; top:722px; height:64px; border-radius:32px; display:flex; align-items:center; justify-content:center; gap:14px; font-size:34px; font-weight:900; background:#fff; box-shadow:0 8px 20px rgba(0,0,0,.08); white-space:nowrap; }
+      /* a big ranking number, paraphrased news cards with a stamp, an opinion checklist */
+      .rank { width:860px; padding:44px 50px; display:flex; flex-direction:column; gap:20px; align-items:center; }
+      .rank .n { font-size:210px; font-weight:900; line-height:1; }
+      .news { width:900px; padding:30px 40px; text-align:left; border-left:16px solid var(--red); border-radius:24px; }
+      .news .k { font-size:30px; font-weight:900; color:var(--red); }
+      .news .h { font-size:48px; font-weight:900; margin-top:8px; white-space:nowrap; }
+      .news .s { font-size:32px; font-weight:800; color:var(--ink2); margin-top:8px; white-space:nowrap; }
+      .stamp { font-size:56px; font-weight:900; color:var(--violet); border:7px solid var(--violet); border-radius:20px; padding:10px 30px; transform:rotate(-5deg); white-space:nowrap; background:rgba(255,255,255,.7); }
+      .ck { width:820px; padding:40px 50px; display:flex; flex-direction:column; gap:28px; text-align:left; }
+      .ck div { font-size:56px; font-weight:900; white-space:nowrap; }
+      .ck b { color:#0f8a50; margin-right:18px; }
+      /* signature, last 2.6 s */
+      #sig { position:absolute; left:0; right:0; top:1060px; display:flex; justify-content:center; align-items:center; gap:16px; font-family:"Inter",var(--sans); font-size:32px; font-weight:700; color:var(--ink2); }
+      #sig i { width:20px; height:20px; border-radius:10px; display:block; }
+      /* captions */
+      #caps { position:absolute; left:0; right:0; top:1150px; height:200px; }
+      .cap { position:absolute; left:40px; right:40px; top:8px; text-align:center; font-size:66px; font-weight:900; line-height:1.2; visibility:hidden; color:var(--ink); }
+      .cap .k { opacity:.3; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{TOTAL}}" data-width="1080" data-height="1920">
+      <div id="bg" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="0"></div>
+      <div id="stage" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="1" data-track-kind="graphics">
+{{SCENES}}
+      </div>
+      <div id="ttl" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="2"><span>{{PILL}}</span></div>
+      <div id="progress" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="3"></div>
+      <div id="sig" class="clip hid" data-start="0" data-duration="{{TOTAL}}" data-track-index="4"><i style="background:#5b5cff"></i><i style="background:#14b8a6"></i><i style="background:#f59e0b"></i>Michael · learning AI agents in public</div>
+      <div id="caps" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="5">
+{{CAPS}}
+      </div>
+      <audio id="vo" class="clip" src="{{AUDIO}}" data-start="0" data-duration="{{TOTAL}}" data-track-index="6"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // voice-video:sync:begin
+      // voice-video:sync:end
+      // W("phrase", k) = when the k-th "phrase" is spoken (from the AT word times sync.py writes above)
+      const TXT = Object.entries(AT).sort((p, q) => p[1] - q[1]).map(([k, t]) => [k.replace(/\.\d+$/, ""), t]);
+      const STR = TXT.map(([k]) => k).join(""), POS = [];
+      TXT.forEach(([k, t]) => { for (const _ of k) POS.push(t); });
+      const N = (p) => p.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+      const I = (p, k = 1) => { let i = -1; for (let n = 0; n < k; n++) { i = STR.indexOf(N(p), i + 1); if (i < 0) throw new Error("not said: " + p); } return i; };
+      const W = (p, k = 1) => POS[I(p, k)];
+      const TOTAL = {{TOTAL}};
+      const pop = (sel, t, o) => tl.fromTo(sel, Object.assign({ opacity: 0, y: 40, scale: 0.94 }, o || {}), { opacity: 1, y: 0, x: 0, scale: 1, duration: 0.3, ease: "back.out(1.7)" }, t);
+      const show = (sel, t) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.25 }, t);
+      const stamp = (sel, t) => tl.fromTo(sel, { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.2, ease: "power4.in" }, t);
+      const fill = (sel, t, d) => tl.fromTo(sel, { scaleX: 0.05 }, { scaleX: 1, duration: d || 1.4, ease: "none" }, t);
+      const sq = (id, p, k) => tl.fromTo(id, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, W(p, k));
+      // ---- this video's beats (beats.js)
+{{BEATS}}
+      // ----
+      show("#sig", TOTAL - 2.6);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

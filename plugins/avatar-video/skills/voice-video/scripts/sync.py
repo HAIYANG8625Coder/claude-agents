@@ -42,16 +42,16 @@ caps = []
 for m in re.finditer(r'<div class="cap" id="c(\d+)"([^>]*)>(.*?)</div>', h):
     say = re.search(r'data-say="([^"]*)"', m.group(2))
     spoken = H.unescape(say.group(1) if say else re.sub(r"<[^>]+>", "", m.group(3)))
-    caps.append((int(m.group(1)), spoken))
+    caps.append((int(m.group(1)), spoken, bool(say)))
 k, ct = 0, []
-for cid, spoken in caps:
+for cid, spoken, has_say in caps:
     u = U(spoken); seg = toks[k:k + len(u)]
     got = [w["t"] for w in seg]
     if got != u:
         sys.exit("caption c%d %r does not match the voice (heard %r). Add data-say=\"<spoken form>\" to it." %
                  (cid, spoken, "".join(w["t"] for w in seg)))
     sent = next(i for i, e in enumerate(sent_end_idx) if k < e)
-    ct.append([cid, seg[0]["start_time"], seg[-1]["end_time"], sent, [w["start_time"] for w in seg], bool(say)]); k += len(u)
+    ct.append([cid, seg[0]["start_time"], seg[-1]["end_time"], sent, [w["start_time"] for w in seg], has_say]); k += len(u)
 if caps and k != len(toks):
     sys.exit("captions cover %d of %d spoken words: a caption is missing or the take differs from script.json" % (k, len(toks)))
 for i, c in enumerate(ct):  # on 50 ms early; inside a sentence hand straight over, at a sentence end linger 0.25 s

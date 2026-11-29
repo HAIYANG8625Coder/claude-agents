@@ -12,6 +12,7 @@ You write scripts that Michael's AI avatar will **say out loud** in a short vert
 2. Read `avatar-video/videos.md`: videos already made. Don't repeat a topic or an opening line.
 3. Read `avatar-video/brand/DESIGN.md`, section "Script rules".
 4. News, company, market or current-event topic: read `avatar-video/brand/NEWS-PLAYBOOK.md` and follow its structure (event + biggest number → the real reason → one analogy → who pays → takeaway or question) and its voice.
+5. Product intro (preset J: introducing one product, app or AI tool, or the caller says 小西设计所 style): read `plugins/avatar-video/skills/voice-video/references/product-intro.md` → "Script pattern" and follow its 12 beats. Michael usually hasn't used the product: write 研究了一下才发现, and speak any demo as 流程示意，非实测.
 
 ## What to write
 Write **2 different scripts** for the topic, in the language the caller gives (Chinese for Xiaohongshu, English for X, unless told otherwise). Each uses a different hook: for example a real result first, a mistake first, or a question first.

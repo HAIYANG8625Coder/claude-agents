@@ -111,5 +111,11 @@ Music is optional for this format (the creator used none); if Michael wants it, 
   - YouTube: dashboard upload arrow → `file_upload` on the hidden input; title box prefilled with the file name (select all first); description by JS paste; playlist 从0到1构建一个AGENT; "No, not made for kids" is a click by coordinate; AI use Yes sits under Show more; tags typed with a trailing comma; language list does not filter by typing (find the item with JS, click by coordinate); category usually stays Science & Technology; the copyright check takes about 2 minutes ("No issues found") before Publish is safe.
   - Hand to `xhs-post` (video note, AI-content declaration on) / `youtube-post` for anything else. For X, ask: a 6-minute horizontal video fits X, but the text must be English and under 280 characters (`x-post`).
 
+## 7b. Written article (every series episode; part of the episode, not an extra)
+An episode of a code series is not finished until its article is in the series repo (series 2 episodes 1 and 2 went out without one and Michael had to ask, 2026-11-29). Write `articles/epNN-<slug>.md` in the repo, in the series 1 shape (`~/Documents/agent-from-scratch/articles/`): English; key idea; what you can do afterwards; the problem; the terms; official docs with inline links; our code in short snippets; how to run it; the real test setups, results and what they do not show; a comparison with the docs; limits; pitfalls; recap; references; the video link.
+- Diagrams: add them to `docs/article_diagrams.py` (chart-draw, light + dark in `docs/img/`), run chart-draw's `check.py --github`, and look at the pictures.
+- Verify before pushing: re-download each quoted docs page and match every quote; compare code snippets with the source; run every shell block as printed; recompute numbers from the traces; no home path, account name or key.
+- Add the episode's row (article, code, video) to the repo README. Draft it with the script, push it when the video is published; the video link goes in then.
+
 ## 8. Log
 Append to `avatar-video/videos.md`: date, title, `Style: H · article deep-dive`, platform, length, folder, source (title + URL), chapters, render path, what to improve next time. When Michael corrects something, fix this file or the playbook, not just the chat.

@@ -419,6 +419,7 @@ Topics: #新加坡教育 #新加坡 #陪读 #PISA (all four linked)
 Video: avatar-video/videos/2026-11-24-sg-edu-opinion/renders/sg-edu-xhs.mp4 (1080x1920 copy, 5.6 MB, 2:14) · cover: first frame (no recommended cover was shown)
 Style: video (preset G · app-UI cards, no avatar, vertical)
 Slot: 12:30 Wed 2026-11-25 · Topic: second (third second-topic note of the 23-29 Nov week, over the limit of 2; Michael was told before approving)
+24h: views 302 · likes 2 · saves 2 · comments 0 (read 2026-11-29 12:00 · late, read at 95h)
 AI-content declaration: 笔记含AI合成内容 · public, scheduled with 定时发布 (note list showed 审核中 · 定时发布 2026/11/25 12:30)
 
 ## 2026-11-26 (Xiaohongshu, scheduled) — AI黑话11个，手绘动画看懂
@@ -427,6 +428,7 @@ Topics: #ai #大模型 #AIAgent #AI编程 #人工智能 (all five linked; #AI wa
 Video: avatar-video/videos/2026-11-25-ai-words-handdraw/renders/ai-words-handdraw-xhs.mp4 (4.66 MB, 1:25) · cover: uploaded renders/cover-3x4.png, a frame at 5.05 s (no recommended cover was shown, and the first-frame crop cut off the title)
 Style: video (whiteboard hand-drawing, Buzzy pictures + HyperFrames, no avatar, vertical)
 Slot: 20:30 Thu 2026-11-26 · Topic: main (Michael: "Post it on xhs", 25 Nov; scheduled because 25 Nov already had a note)
+24h: views 41 · likes 0 · saves 1 · comments 0 (read 2026-11-29 12:00 · late, read at 63h)
 AI-content declaration: 笔记含AI合成内容 · public, scheduled with 定时发布 (note list showed 审核中 · 定时发布 2026/11/26 20:30)
 Note: #AI编程 auto-linked the campaign "独立开发者·报上Demo来"; it was unlinked before scheduling
 
@@ -442,6 +444,49 @@ Topics: #AIAgent #企业级Agent #AI编程 #从零做Agent (all four linked)
 Video: avatar-video/videos/2026-11-25-agent-s2-ep1/renders/agent-s2-ep1-upload.mp4 (9.5 MB, 720p, 10:20) · cover: first frame (the designed cover)
 Style: video (series 2 dark console look)
 Slot: 12:30 Fri 2026-11-27 · Topic: main (Michael: "OK" to the plan, 25 Nov)
+24h: views 155 · likes 0 · saves 3 · comments 0 (read 2026-11-29 12:00 · late, read at 47h)
 AI-content declaration: 笔记含AI合成内容 · public, scheduled with 定时发布 (note list showed 审核中 · 定时发布 2026/11/27 12:30)
 Note: #AI编程 auto-linked the campaign "独立开发者·报上Demo来"; it was unlinked before scheduling
 
+## 2026-11-28 (Xiaohongshu) — 定好的规则，Agent改掉了
+Link: https://www.rednote.com/discovery/item/6b0ace0d000000000a03a036
+Post file: x-assistant/xhs-s2-ep2-post.md
+Topics on the live note: #Agent #企业级AI #AI编程 #从零做Agent #AI新手村 #claude (chosen at posting; differ from the post file)
+Video: 从零做企业级 Agent 第 2 集, 20:50 · folder avatar-video/videos/2026-11-28-agent-s2-ep2
+Style: video (series 2 dark console look)
+Slot: off-plan (published by Michael, note list shows 2026/11/28 20:50 SGT; the Saturday slot was 20:30) · Topic: main
+24h: views 2 · likes 0 · saves 0 · comments 1 (read 2026-11-29 21:47 · read at 25h)
+AI-content declaration: not checked · public (note list showed 审核中 at about 21:15)
+Comment (Michael: "comment to xhs, youtube"): "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent", posted as the author, verified on the note page
+
+## 2026-11-29 (YouTube) — Agent 权限规则放哪里？第一版被改掉了｜从零做企业级 Agent 第 2 集
+Link: https://youtu.be/ooUiiyRHx6w · Public · video, 20:50
+Post file: x-assistant/yt-s2-ep2-post.md (title 40/100, description 594/5000, 11 chapters, 14 tags)
+Video: avatar-video/videos/2026-11-28-agent-s2-ep2/renders/agent-s2-ep2-upload.mp4 (9.9 MB, 720p 6 fps copy of the 72.7 MB render)
+Settings: not made for kids · no paid promotion · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail renders/cover.png · copyright check: no issues
+Approval: Michael: "upload", 29 Nov
+Comment (Michael: "comment to xhs, youtube"): "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent", posted as the channel, verified on the watch page
+
+## 2026-11-29 (Xiaohongshu) — AI发展史｜5个阶段+真实数据
+Post file: x-assistant/xhs-ai-evolution-post.md (title 15/20, body+topics 637/1000 as approved)
+Topics: #ai #人工智能 #AI发展史 #大模型 #ChatGPT (all five linked; #AI was offered only as a new topic, so the existing #ai was used)
+Video: avatar-video/videos/2026-11-29-ai-evolution/renders/ai-evolution-xhs.mp4 (8.4 MB, 720p copy, 2:37) · cover: first frame (the 53% hook); no recommended covers were shown
+Style: video (style A market news as "AI 数据笔记", five-phase bar, voice-video, no avatar, vertical)
+Slot: off-plan (Michael: "Publish now"; published 2026/11/29 11:58 SGT, note list showed 审核中) · Topic: main
+AI-content declaration: 笔记含AI合成内容 · public · no campaign linked
+
+## 2026-11-29 (Xiaohongshu) — 大家怎么用AI？近一半只在问
+Post file: x-assistant/xhs-ai-usage-post.md (title 14/20, body+topics 613/1000 as approved; editor showed 678 characters with topic tags)
+Topics: #人工智能 #ChatGPT #AI智能体 #AI工具 #ai (all five linked; #AI was offered only as a new topic, so the existing #ai was used)
+Video: avatar-video/videos/2026-11-29-ai-usage/renders/ai-usage-upload.mp4 (7.3 MB, 720p copy, 3:30) · cover: first frame (the 7 亿人在用 hook); no recommended covers were shown
+Style: video (style G App-UI tutorial, six-tab chapter bar, voice-video, no avatar, vertical)
+Slot: off-plan (Michael: "Publish now"; published 2026/11/29 about 20:13 SGT, 发布成功; second note today after AI发展史 at 11:58) · Topic: main
+AI-content declaration: 笔记含AI合成内容 · public
+
+## 2026-11-30 (Xiaohongshu, scheduled) — Meta的Muse，能替你退订会员吗？
+Post file: x-assistant/xhs-muse-intro-post.md (title 19/20, body+topics 530/1000 as approved; editor showed 583 characters with topic tags)
+Topics: #ai #AIAgent #Meta #人工智能 #AI工具 (all five linked; #AI was offered only as a new topic, so the existing #ai was used)
+Video: avatar-video/videos/2026-11-29-muse-intro/renders/muse-intro-upload.mp4 (6.5 MB, crf 26 copy of the 17.9 MB render, 1:48) · cover: first frame (the 忘了退订的会员？ hook); no recommended covers were shown
+Style: video (style C bold type in the 小西设计所 look, voice-video, no avatar, vertical)
+Slot: 20:30 Mon 2026-11-30 · Topic: main (Michael: "Yes, schedule it", 29 Nov)
+AI-content declaration: 笔记含AI合成内容 · public, scheduled with 定时发布 (note list showed 审核中 · 定时发布 2026/11/30 20:30)

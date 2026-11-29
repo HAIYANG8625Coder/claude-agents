@@ -52,6 +52,8 @@ People see only the cover and title in the feed and must tap to see more, so the
 - **True and specific.** Real numbers, real steps, real outcomes. No invented facts.
 - **End with a real question** the reader can answer from their own life ("你家也是明年上小一吗？最担心孩子哪方面？"). Not just "欢迎评论". Comments and follows count more than likes.
 
+**Product intro notes** (a video made with preset J, learned from 小西设计所, 2026-11-29): title = the product name + a question hook ("Meta的Muse，能替你退订会员吗？"); first line = the reader's annoyance + what the product claims, ending in 👇; then 本来以为…研究了一下才发现…; one short emoji-marked block each for how it works (attributed: "Meta 的说法"), the demo ("流程示意（非实测）" when Michael hasn't used it), popularity and what went wrong (据报道); one 我觉得 line; a short source line; a closing question. Worked example: `x-assistant/xhs-muse-intro-post.md`.
+
 ## 6. Images after the cover
 - Card 2 is usually the overview or summary card (the one people save).
 - Then one card per step or point, and photos that prove it's real.
