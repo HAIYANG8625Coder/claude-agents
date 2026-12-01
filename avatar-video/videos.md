@@ -322,3 +322,10 @@ Cards approved from preview contact sheets before the voice (built with build/bu
 Voice: one HeyGen take, first try, pace 0.92. HeyGen squeezed "叫 Sentinel / Meta 说" (41–43 s); fixed by hand from the audio loudness in words.aligned.json (copy in words.aligned.fixed.json). Music: HeyGen catalog track fd9688e1 (light upbeat tech-creative) at 0.11, looped; 7 bundled sound effects (pop, 2 whooshes on the architecture and demo, whoosh-short on the chart, glitch on the news, sparkle on the opinion, ping on the question). Mix in assets/mix.wav.
 Render: renders/2026-11-29-muse-intro_2026-11-29_21-35-47.mp4 · qa: 107.87 s, peak -1.1 dB, no long silences.
 What to improve next time: a template .html with data-composition-id in the video folder counts as a second root composition (check error); keep builder files in build/. Placeholder timing at 0.2 s per character guessed 114 s; the real read was 108 s.
+
+## 2026-11-30 — 20种攻击，打Agent权限规则 (从零做企业级 Agent 第 3 集)
+Platform: xhs + YouTube (rendered; Michael uploads, not logged as posted yet) · Length: 19:40 · 16:9 · Folder: videos/2026-11-29-agent-s2-ep3 · Style: series 2 dark console (preset H structure)
+Script: 90 slides, approved by Michael (script.approved.json): 问题 → 概念 → 架构 → 官方文档 → 代码和测法 → 二十种攻击 → 一个坑 → 真实模型 (105 runs) → 还没挡住什么 → 结尾
+Texts: x-assistant/xhs-s2-ep3-post.md, yt-s2-ep3-post.md
+Render: renders/2026-11-29-agent-s2-ep3_2026-11-30_19-56-48.mp4 (66.9 MB; cover renders/cover.png) · qa: 1179.60 s, peak -1.5 dB, longest pause 1.6 s.
+What to improve next time: judge real runs from the saved conversation, not the service reply cut at 500 characters (the first set of real runs had to be thrown away).
