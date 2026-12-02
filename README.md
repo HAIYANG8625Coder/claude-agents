@@ -21,7 +21,8 @@ claude-agents/
 ├─ .claude/skills/, .claude/agents/  links into plugins/ (so this folder loads them with plain names),
 │                                    plus HeyGen's third-party skills pinned in skills-lock.json
 ├─ x-assistant/                      data for x-assistant: playbook, posts log, cards
-└─ avatar-video/                     data for avatar-video: brand, video templates (9:16 and 16:9), tools
+├─ avatar-video/                     data for avatar-video: brand, video templates (9:16 and 16:9), tools
+└─ kana-start/                       Kana Start: Japanese learning website for beginners (web + H5), no build step
 ```
 
 **Adding something new**
@@ -175,6 +176,10 @@ Worked example: the diagrams in [agents/stats-agent/PLAN.md](agents/stats-agent/
 ## Outlook email (plugin `outlook-email`)
 
 Reads, searches and summarizes Outlook email through Claude in Chrome. Read-only unless I say otherwise.
+
+## Kana Start (`kana-start/`)
+
+A Japanese learning website for complete beginners that works on desktop and phones (H5). It teaches hiragana and katakana five sounds at a time with memory hints and audio, then words and survival phrases. Quizzes bring back missed items sooner. Plain HTML, CSS and JS: serve the folder with any static server. `build_single.py` bundles it into one HTML file for publishing as a Claude artifact. Details in [kana-start/README.md](kana-start/README.md).
 
 ## Design principles
 

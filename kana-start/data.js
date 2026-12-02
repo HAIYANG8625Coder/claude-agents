@@ -1,0 +1,192 @@
+/* Kana Start — learning content.
+   Only hiragana is stored; katakana is made from it (same sound, Unicode offset 0x60). */
+window.KANA_DATA = (() => {
+  const toKata = (s) =>
+    [...s].map((c) => {
+      const n = c.codePointAt(0);
+      return n >= 0x3041 && n <= 0x3096 ? String.fromCodePoint(n + 0x60) : c;
+    }).join('');
+
+  // "か:ka き:ki -" → [['か','ka'],['き','ki'],null]
+  const R = (s) => s.split(' ').map((p) => (p === '-' ? null : p.split(':')));
+
+  const kana = {
+    basic: [
+      R('あ:a い:i う:u え:e お:o'),
+      R('か:ka き:ki く:ku け:ke こ:ko'),
+      R('さ:sa し:shi す:su せ:se そ:so'),
+      R('た:ta ち:chi つ:tsu て:te と:to'),
+      R('な:na に:ni ぬ:nu ね:ne の:no'),
+      R('は:ha ひ:hi ふ:fu へ:he ほ:ho'),
+      R('ま:ma み:mi む:mu め:me も:mo'),
+      R('や:ya - ゆ:yu - よ:yo'),
+      R('ら:ra り:ri る:ru れ:re ろ:ro'),
+      R('わ:wa - - - を:wo'),
+      R('ん:n - - - -'),
+    ],
+    dakuten: [
+      R('が:ga ぎ:gi ぐ:gu げ:ge ご:go'),
+      R('ざ:za じ:ji ず:zu ぜ:ze ぞ:zo'),
+      R('だ:da ぢ:ji づ:zu で:de ど:do'),
+      R('ば:ba び:bi ぶ:bu べ:be ぼ:bo'),
+      R('ぱ:pa ぴ:pi ぷ:pu ぺ:pe ぽ:po'),
+    ],
+    yoon: [
+      R('きゃ:kya きゅ:kyu きょ:kyo'),
+      R('しゃ:sha しゅ:shu しょ:sho'),
+      R('ちゃ:cha ちゅ:chu ちょ:cho'),
+      R('にゃ:nya にゅ:nyu にょ:nyo'),
+      R('ひゃ:hya ひゅ:hyu ひょ:hyo'),
+      R('みゃ:mya みゅ:myu みょ:myo'),
+      R('りゃ:rya りゅ:ryu りょ:ryo'),
+      R('ぎゃ:gya ぎゅ:gyu ぎょ:gyo'),
+      R('じゃ:ja じゅ:ju じょ:jo'),
+      R('びゃ:bya びゅ:byu びょ:byo'),
+      R('ぴゃ:pya ぴゅ:pyu ぴょ:pyo'),
+    ],
+  };
+
+  // Memory hints for the basic hiragana: picture the shape, hear the sound.
+  const hints = {
+    'あ': 'A cross over a big loop: "Ah!" — someone tied in knots.',
+    'い': 'Two strokes side by side, like two eels: "ee".',
+    'う': 'A dash over a curve: a person bent over saying "ooh, my back".',
+    'え': 'A man with a feather hat stepping in: "Enter!" (e).',
+    'お': 'Like あ with an extra dash flying off: "Oh!" (o).',
+    'か': 'A blade with an extra flick: "Ka!" — a karate chop.',
+    'き': 'Looks like a key: ki.',
+    'く': 'An open beak: the cuckoo says "ku".',
+    'け': 'A post and a keg next to it: ke.',
+    'こ': 'Two little lines, a couple: "co".',
+    'さ': 'Like き without the top bar — a saw blade: sa.',
+    'し': 'A fishing hook: "she" goes fishing.',
+    'す': 'A loop in the middle, like a swing: su.',
+    'せ': 'A wide mouth saying "say": se.',
+    'そ': 'A zig-zag thread from sewing: so.',
+    'た': 'The letters t and a side by side: ta.',
+    'ち': 'Like a 5 turned around — a cheerleader\'s pose: chi.',
+    'つ': 'One big wave: tsunami (tsu).',
+    'て': 'An arm reaching out — 手 (te) means hand.',
+    'と': 'A toe with a thorn stuck in it: to.',
+    'な': 'A cross and a knot: "na" — not again!',
+    'に': 'A post next to two lines, like a knee: ni.',
+    'ぬ': 'Noodles twisted around chopsticks: nu.',
+    'ね': 'A cat (neko) curling its tail: ne.',
+    'の': 'A "no entry" swirl: no.',
+    'は': 'A post plus a little ha-ha laugh: ha.',
+    'ひ': 'A big grin: "hee hee" (hi).',
+    'ふ': 'Mount Fuji with clouds around it: fu.',
+    'へ': 'A small hill — heave yourself over it: he.',
+    'ほ': 'Like は with a roof bar: a house, "ho"-me.',
+    'ま': 'Two bars and a loop: mama with a ponytail.',
+    'み': 'Looks like the number 21: "me" at 21.',
+    'む': 'A cow with a loop of a tail: "moo".',
+    'め': 'An eye — 目 (me) means eye.',
+    'も': 'A fishing hook with more bait on it: mo.',
+    'や': 'A yak\'s horns: ya.',
+    'ゆ': 'A fish swimming in a U-turn: yu.',
+    'よ': 'A yo-yo hanging on a string: yo.',
+    'ら': 'A rabbit with one ear up: ra.',
+    'り': 'Two reeds swaying: ri.',
+    'る': 'A road with a loop at the end — a route: ru.',
+    'れ': 'A man stretching to "re"-ach his leg out: re.',
+    'ろ': 'Like る without the loop: an open road, ro.',
+    'わ': 'Like ね but ending in a flat wall: wa.',
+    'を': 'A man doing a "whoa" stunt: wo (said like "o").',
+    'ん': 'A small handwritten n: n.',
+  };
+
+  const words = [
+    // numbers
+    { kana: 'いち', kanji: '一', romaji: 'ichi', en: 'one', cat: 'Numbers' },
+    { kana: 'に', kanji: '二', romaji: 'ni', en: 'two', cat: 'Numbers' },
+    { kana: 'さん', kanji: '三', romaji: 'san', en: 'three', cat: 'Numbers' },
+    { kana: 'よん', kanji: '四', romaji: 'yon', en: 'four', cat: 'Numbers' },
+    { kana: 'ご', kanji: '五', romaji: 'go', en: 'five', cat: 'Numbers' },
+    { kana: 'ろく', kanji: '六', romaji: 'roku', en: 'six', cat: 'Numbers' },
+    { kana: 'なな', kanji: '七', romaji: 'nana', en: 'seven', cat: 'Numbers' },
+    { kana: 'はち', kanji: '八', romaji: 'hachi', en: 'eight', cat: 'Numbers' },
+    { kana: 'きゅう', kanji: '九', romaji: 'kyuu', en: 'nine', cat: 'Numbers' },
+    { kana: 'じゅう', kanji: '十', romaji: 'juu', en: 'ten', cat: 'Numbers' },
+    // people
+    { kana: 'わたし', kanji: '私', romaji: 'watashi', en: 'I, me', cat: 'People' },
+    { kana: 'ひと', kanji: '人', romaji: 'hito', en: 'person', cat: 'People' },
+    { kana: 'ともだち', kanji: '友達', romaji: 'tomodachi', en: 'friend', cat: 'People' },
+    { kana: 'せんせい', kanji: '先生', romaji: 'sensei', en: 'teacher', cat: 'People' },
+    { kana: 'がくせい', kanji: '学生', romaji: 'gakusei', en: 'student', cat: 'People' },
+    { kana: 'かぞく', kanji: '家族', romaji: 'kazoku', en: 'family', cat: 'People' },
+    // food
+    { kana: 'みず', kanji: '水', romaji: 'mizu', en: 'water', cat: 'Food' },
+    { kana: 'おちゃ', kanji: 'お茶', romaji: 'ocha', en: 'green tea', cat: 'Food' },
+    { kana: 'ごはん', kanji: 'ご飯', romaji: 'gohan', en: 'rice, meal', cat: 'Food' },
+    { kana: 'パン', kanji: '', romaji: 'pan', en: 'bread', cat: 'Food' },
+    { kana: 'さかな', kanji: '魚', romaji: 'sakana', en: 'fish', cat: 'Food' },
+    { kana: 'にく', kanji: '肉', romaji: 'niku', en: 'meat', cat: 'Food' },
+    { kana: 'たまご', kanji: '卵', romaji: 'tamago', en: 'egg', cat: 'Food' },
+    { kana: 'コーヒー', kanji: '', romaji: 'koohii', en: 'coffee', cat: 'Food' },
+    // places & things
+    { kana: 'いえ', kanji: '家', romaji: 'ie', en: 'house, home', cat: 'Places' },
+    { kana: 'がっこう', kanji: '学校', romaji: 'gakkou', en: 'school', cat: 'Places' },
+    { kana: 'えき', kanji: '駅', romaji: 'eki', en: 'station', cat: 'Places' },
+    { kana: 'みせ', kanji: '店', romaji: 'mise', en: 'shop', cat: 'Places' },
+    { kana: 'トイレ', kanji: '', romaji: 'toire', en: 'toilet', cat: 'Places' },
+    { kana: 'でんしゃ', kanji: '電車', romaji: 'densha', en: 'train', cat: 'Places' },
+    { kana: 'ほん', kanji: '本', romaji: 'hon', en: 'book', cat: 'Places' },
+    { kana: 'ねこ', kanji: '猫', romaji: 'neko', en: 'cat', cat: 'Places' },
+    { kana: 'いぬ', kanji: '犬', romaji: 'inu', en: 'dog', cat: 'Places' },
+    // time
+    { kana: 'いま', kanji: '今', romaji: 'ima', en: 'now', cat: 'Time' },
+    { kana: 'きょう', kanji: '今日', romaji: 'kyou', en: 'today', cat: 'Time' },
+    { kana: 'あした', kanji: '明日', romaji: 'ashita', en: 'tomorrow', cat: 'Time' },
+    { kana: 'きのう', kanji: '昨日', romaji: 'kinou', en: 'yesterday', cat: 'Time' },
+    { kana: 'あさ', kanji: '朝', romaji: 'asa', en: 'morning', cat: 'Time' },
+    { kana: 'よる', kanji: '夜', romaji: 'yoru', en: 'night', cat: 'Time' },
+    // verbs
+    { kana: 'たべる', kanji: '食べる', romaji: 'taberu', en: 'to eat', cat: 'Verbs' },
+    { kana: 'のむ', kanji: '飲む', romaji: 'nomu', en: 'to drink', cat: 'Verbs' },
+    { kana: 'いく', kanji: '行く', romaji: 'iku', en: 'to go', cat: 'Verbs' },
+    { kana: 'くる', kanji: '来る', romaji: 'kuru', en: 'to come', cat: 'Verbs' },
+    { kana: 'みる', kanji: '見る', romaji: 'miru', en: 'to see, to watch', cat: 'Verbs' },
+    { kana: 'する', kanji: '', romaji: 'suru', en: 'to do', cat: 'Verbs' },
+    { kana: 'かう', kanji: '買う', romaji: 'kau', en: 'to buy', cat: 'Verbs' },
+    { kana: 'わかる', kanji: '分かる', romaji: 'wakaru', en: 'to understand', cat: 'Verbs' },
+    // adjectives
+    { kana: 'おおきい', kanji: '大きい', romaji: 'ookii', en: 'big', cat: 'Describing' },
+    { kana: 'ちいさい', kanji: '小さい', romaji: 'chiisai', en: 'small', cat: 'Describing' },
+    { kana: 'おいしい', kanji: '美味しい', romaji: 'oishii', en: 'tasty', cat: 'Describing' },
+    { kana: 'たかい', kanji: '高い', romaji: 'takai', en: 'expensive, tall', cat: 'Describing' },
+    { kana: 'やすい', kanji: '安い', romaji: 'yasui', en: 'cheap', cat: 'Describing' },
+    { kana: 'あつい', kanji: '暑い', romaji: 'atsui', en: 'hot (weather)', cat: 'Describing' },
+    { kana: 'さむい', kanji: '寒い', romaji: 'samui', en: 'cold (weather)', cat: 'Describing' },
+    { kana: 'いい', kanji: '', romaji: 'ii', en: 'good', cat: 'Describing' },
+  ];
+
+  const phrases = [
+    { jp: 'こんにちは', romaji: 'konnichiwa', en: 'Hello', cat: 'Greetings', note: 'The は here is read "wa".' },
+    { jp: 'おはようございます', romaji: 'ohayou gozaimasu', en: 'Good morning', cat: 'Greetings' },
+    { jp: 'こんばんは', romaji: 'konbanwa', en: 'Good evening', cat: 'Greetings' },
+    { jp: 'さようなら', romaji: 'sayounara', en: 'Goodbye', cat: 'Greetings', note: 'Sounds final. With friends, say じゃあね (jaa ne).' },
+    { jp: 'おやすみなさい', romaji: 'oyasuminasai', en: 'Good night', cat: 'Greetings' },
+    { jp: 'はじめまして', romaji: 'hajimemashite', en: 'Nice to meet you', cat: 'Meeting people' },
+    { jp: 'よろしくおねがいします', romaji: 'yoroshiku onegaishimasu', en: 'I look forward to working with you', cat: 'Meeting people', note: 'Said after introducing yourself.' },
+    { jp: 'わたしは〇〇です', romaji: 'watashi wa ___ desu', en: 'I am ___', cat: 'Meeting people', say: 'わたしは たなか です', note: 'Put your name in the gap.' },
+    { jp: 'ありがとうございます', romaji: 'arigatou gozaimasu', en: 'Thank you', cat: 'Everyday' },
+    { jp: 'すみません', romaji: 'sumimasen', en: 'Excuse me / Sorry', cat: 'Everyday', note: 'Also used to call a waiter.' },
+    { jp: 'はい', romaji: 'hai', en: 'Yes', cat: 'Everyday' },
+    { jp: 'いいえ', romaji: 'iie', en: 'No', cat: 'Everyday' },
+    { jp: 'おねがいします', romaji: 'onegaishimasu', en: 'Please', cat: 'Everyday' },
+    { jp: 'だいじょうぶです', romaji: 'daijoubu desu', en: "I'm OK / It's fine", cat: 'Everyday' },
+    { jp: 'わかりません', romaji: 'wakarimasen', en: "I don't understand", cat: 'Everyday' },
+    { jp: 'もういちど おねがいします', romaji: 'mou ichido onegaishimasu', en: 'One more time, please', cat: 'Everyday' },
+    { jp: 'これを ください', romaji: 'kore o kudasai', en: 'This one, please', cat: 'Shopping & food' },
+    { jp: 'これは いくらですか', romaji: 'kore wa ikura desu ka', en: 'How much is this?', cat: 'Shopping & food' },
+    { jp: 'いただきます', romaji: 'itadakimasu', en: '(said before eating)', cat: 'Shopping & food' },
+    { jp: 'ごちそうさまでした', romaji: 'gochisousama deshita', en: '(said after eating) Thank you for the meal', cat: 'Shopping & food' },
+    { jp: 'おいしいです', romaji: 'oishii desu', en: "It's delicious", cat: 'Shopping & food' },
+    { jp: 'トイレは どこですか', romaji: 'toire wa doko desu ka', en: 'Where is the toilet?', cat: 'Getting around' },
+    { jp: 'えきは どこですか', romaji: 'eki wa doko desu ka', en: 'Where is the station?', cat: 'Getting around' },
+    { jp: 'えいごを はなせますか', romaji: 'eigo o hanasemasu ka', en: 'Can you speak English?', cat: 'Getting around' },
+  ];
+
+  return { toKata, kana, hints, words, phrases };
+})();
