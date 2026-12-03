@@ -550,3 +550,6 @@ Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent�
 Posted via creator.rednote.com (发布成功) · public · video 12:10 · first-frame cover · AI synthesis declaration on · topics #AIAgent #企业级Agent #AI编程 #从零做Agent
 Slot: off-plan
 Post file: x-assistant/xhs-s2-ep5-post.md · upload copy: avatar-video/videos/2026-12-03-agent-s2-ep5/renders/ep5-xhs.mp4
+
+## 2026-12-03 (小红书 comment) — ep4 note 26种攻击，沙盒挡住几种
+Comment (Michael: "Comment first"): "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent", posted as the author, verified on the note page (1 comment). Ep5 note was still 审核中 (23:28): post the same comment when it passes.
