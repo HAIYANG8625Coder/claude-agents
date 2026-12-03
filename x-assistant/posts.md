@@ -507,6 +507,7 @@ Video: avatar-video/videos/2026-11-29-agent-s2-ep3/renders/agent-s2-ep3-upload.m
 Style: video (series 2 dark console, 16:9, voice-video, no avatar)
 Slot: off-plan (Michael: "Publish it for me both xhs and YouTube"; published 2026/12/1 23:41 SGT, note list showed 审核中; second note today after AI做网站 at 12:30) · Topic: main
 AI-content declaration: 笔记含AI合成内容 · public · auto-linked campaign "独立开发者·报上Demo来" unlinked before publishing
+Comment: 源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent (posted 2026-12-03 17:2x SGT after the note passed review; 0 comments before; an accidental star on the note was removed)
 
 ## 2026-12-01 (YouTube) — 我们用 20 种攻击打自己的 Agent 权限规则｜从零做企业级 Agent 第 3 集
 Link: https://youtu.be/40Sa2Lb7-Lg · Public · video, 19:40
