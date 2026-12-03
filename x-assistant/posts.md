@@ -553,3 +553,6 @@ Post file: x-assistant/xhs-s2-ep5-post.md · upload copy: avatar-video/videos/20
 
 ## 2026-12-03 (小红书 comment) — ep4 note 26种攻击，沙盒挡住几种
 Comment (Michael: "Comment first"): "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent", posted as the author, verified on the note page (1 comment). Ep5 note was still 审核中 (23:28): post the same comment when it passes.
+
+## 2026-12-04 (YouTube comments) — source link on ep4 and ep5
+Comment "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent" posted as the channel owner on https://youtu.be/t20R_wEbNR4 (ep4) and https://youtu.be/q7lU0XIdEOM (ep5). Both verified on the watch page.
