@@ -539,3 +539,14 @@ Link: https://youtu.be/t20R_wEbNR4 · Public · video, 14:49
 Post file: x-assistant/yt-s2-ep4-post.md
 Video: avatar-video/videos/2026-12-03-agent-s2-ep4/renders/agent-s2-ep4-xhs.mp4 (9.6 MB, 720p copy of the 50.8 MB render)
 Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail renders/cover.png
+
+## 2026-12-03 (YouTube) — 我们把密钥从 Agent 手里拿走：10 种偷法，8 种对 0 种｜从零做企业级 Agent 第 5 集
+Link: https://youtu.be/q7lU0XIdEOM · Public · video, 12:10
+Post file: x-assistant/yt-s2-ep5-post.md
+Video: avatar-video/videos/2026-12-03-agent-s2-ep5/renders/ep5-xhs.mp4 (7.6 MB, 720p copy of the 41.8 MB render)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · thumbnail renders/cover.png
+
+## 2026-12-03 (小红书) — 10种偷法，钥匙放哪里
+Posted via creator.rednote.com (发布成功) · public · video 12:10 · first-frame cover · AI synthesis declaration on · topics #AIAgent #企业级Agent #AI编程 #从零做Agent
+Slot: off-plan
+Post file: x-assistant/xhs-s2-ep5-post.md · upload copy: avatar-video/videos/2026-12-03-agent-s2-ep5/renders/ep5-xhs.mp4

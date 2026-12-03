@@ -347,3 +347,9 @@ Platform: xhs + YouTube (published 2026-12-03, Michael: "both") · Length: 14:49
 Source: our own code and 26-attack test (ep04), plus official sandbox docs (avatar-video/series/S2-EP4-RESEARCH.md). 72 slides, 11 chapters.
 Voice: one HeyGen take per chapter, pace 0.92; ch6 failed twice (likely usage limit) and was redone by resuming run_takes.py. Render: renders/2026-12-03-agent-s2-ep4_2026-12-03_09-35-07.mp4 (50.8 MB; upload copy 9.6 MB at crf 38, mono 40k audio, to fit the 10 MB Chrome limit). YouTube: https://youtu.be/t20R_wEbNR4
 What to improve next time: a 15-min video needs crf 38 to fit 10 MB, so the upload copy looks soft; ask for a direct file route for long videos. The outline said "16 changes" for the switch-off check; final is 17.
+
+## 2026-12-03 — 从零做企业级 Agent S2 第 5 集：一把引擎看不到的密钥
+Style: H · article deep-dive · Platform: YouTube (public, https://youtu.be/q7lU0XIdEOM); XHS public (3 Dec) · Length: 12:10 · Folder: videos/2026-12-03-agent-s2-ep5
+Source: our own ep05 code and tests (key proxy, 10 attacks 8 vs 0, 13 switch-offs, 10 real DeepSeek runs) + Anthropic secure-deployment docs
+Chapters: 开场 · 问题 · 概念 · 系统架构 · 官方文档 · 代码和测法 · 10 种攻击 · 坑 · 代价 · 真实模型 · 还没挡住 · 结尾
+What to improve next time: check the XHS domain resolves before the render; 12 min is long, consider splitting.
