@@ -490,3 +490,51 @@ Video: avatar-video/videos/2026-11-29-muse-intro/renders/muse-intro-upload.mp4 (
 Style: video (style C bold type in the 小西设计所 look, voice-video, no avatar, vertical)
 Slot: 20:30 Mon 2026-11-30 · Topic: main (Michael: "Yes, schedule it", 29 Nov)
 AI-content declaration: 笔记含AI合成内容 · public, scheduled with 定时发布 (note list showed 审核中 · 定时发布 2026/11/30 20:30)
+
+## 2026-12-01 (Xiaohongshu, scheduled) — AI做网站｜没写代码，半小时上线
+Post file: x-assistant/xhs-agent-website-post.md (title 16/20, body+topics 702/1000 as approved; editor showed 773 characters with topic tags)
+Topics: #ClaudeCode #AIAgent #做网站 #新加坡旅游 #AI编程 (all five linked; #AI编程 is a campaign topic and shows without the [话题] marker, so it was re-added once by mistake and ended up last)
+Video: avatar-video/videos/2026-11-29-agent-website/renders/agent-website-v1-upload.mp4 (9.4 MB, crf 28 copy of the 47 MB render, 1:50) · cover: first frame (the 没写一行代码 · 网站上线了 hook); no recommended covers were shown
+Style: video (style B screen tutorial: live-site recordings, Michael's two chat screenshots, his verbatim prompts, chapter bar; voice-video, no avatar, vertical)
+Slot: 12:30 Tue 2026-12-01 · Topic: main (Michael: "Yes, schedule it", 29 Nov; 30 Nov already had the Muse note)
+AI-content declaration: 笔记含AI合成内容 · public, scheduled with 定时发布 (note list showed 审核中 · 定时发布 2026/12/1 12:30)
+Note: #AI编程 auto-linked the campaign "独立开发者·报上Demo来" and it was left linked this time (the note is an indie-built demo site); earlier notes unlinked it
+
+## 2026-12-01 (Xiaohongshu) — 20种攻击，打Agent权限规则
+Post file: x-assistant/xhs-s2-ep3-post.md (title 16/20, body+topics 495/1000 as approved; editor counter 477/1000 without the topic suffixes)
+Topics: #AIAgent #企业级Agent #AI编程 #从零做Agent (all four linked)
+Video: avatar-video/videos/2026-11-29-agent-s2-ep3/renders/agent-s2-ep3-upload.mp4 (8.2 MB, 720p 6 fps copy of the 66.9 MB render, 19:40) · cover: first frame (自己打自己 / 规则漏了几条)
+Style: video (series 2 dark console, 16:9, voice-video, no avatar)
+Slot: off-plan (Michael: "Publish it for me both xhs and YouTube"; published 2026/12/1 23:41 SGT, note list showed 审核中; second note today after AI做网站 at 12:30) · Topic: main
+AI-content declaration: 笔记含AI合成内容 · public · auto-linked campaign "独立开发者·报上Demo来" unlinked before publishing
+
+## 2026-12-01 (YouTube) — 我们用 20 种攻击打自己的 Agent 权限规则｜从零做企业级 Agent 第 3 集
+Link: https://youtu.be/40Sa2Lb7-Lg · Public · video, 19:40
+Post file: x-assistant/yt-s2-ep3-post.md (title 44/100, description 699/5000, 11 chapters, 18 tags)
+Video: avatar-video/videos/2026-11-29-agent-s2-ep3/renders/agent-s2-ep3-upload.mp4 (8.2 MB, 720p 6 fps copy of the 66.9 MB render)
+Settings: not made for kids · no paid promotion · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail renders/cover.png · copyright check: no issues
+Approval: Michael: "Publish it for me both xhs and YouTube", 1 Dec
+Comment (Michael: "Ok", 1 Dec): "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent", posted as the channel, verified on the watch page
+
+## 2026-12-02 (Xiaohongshu) — 巴菲特去世：他留下的四课
+Post file: x-assistant/xhs-buffett-post.md (title 12/20, body 387/1000 in the editor)
+Topics: #巴菲特 #价值投资 #长期主义 #慈善 (all four linked)
+Video: avatar-video/videos/2026-12-02-buffett/renders/buffett-upload.mp4 (2.0 MB, 720p copy of the 12.6 MB render, 2:27) · cover: first frame
+Style: video (black and gold tribute, 9:16, voice-video, no avatar)
+Slot: off-plan (Michael: "post it", 2 Dec; news and tribute note) · Topic: other
+AI-content declaration: 笔记含AI合成内容 · public · 发布成功 page shown
+Sources: CNBC and ABC (RESEARCH.md in the video folder); Michael asked for 回馈社会 / 捐赠 wording and a longer life story.
+
+## 2026-12-03 (Xiaohongshu) — 26种攻击，沙盒挡住几种
+Post file: x-assistant/xhs-s2-ep4-post.md (title 11/20)
+Topics: #AIAgent #企业级Agent #AI编程 #从零做Agent (all four linked; #AI编程 needed a delete and retype)
+Video: avatar-video/videos/2026-12-03-agent-s2-ep4/renders/agent-s2-ep4-xhs.mp4 (9.6 MB, 720p copy of the 50.8 MB render, 14:49) · cover: first frame
+Style: video (series 2 console look, 16:9, article-explainer)
+Slot: off-plan (Michael: "both", 3 Dec) · Topic: main
+AI-content declaration: 笔记含AI合成内容 · public · 发布成功 page shown
+
+## 2026-12-03 (YouTube) — 我们给 Agent 加了沙盒：26 种攻击挡住几种｜从零做企业级 Agent 第 4 集
+Link: https://youtu.be/t20R_wEbNR4 · Public · video, 14:49
+Post file: x-assistant/yt-s2-ep4-post.md
+Video: avatar-video/videos/2026-12-03-agent-s2-ep4/renders/agent-s2-ep4-xhs.mp4 (9.6 MB, 720p copy of the 50.8 MB render)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail renders/cover.png

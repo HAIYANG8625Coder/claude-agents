@@ -323,9 +323,27 @@ Voice: one HeyGen take, first try, pace 0.92. HeyGen squeezed "叫 Sentinel / Me
 Render: renders/2026-11-29-muse-intro_2026-11-29_21-35-47.mp4 · qa: 107.87 s, peak -1.1 dB, no long silences.
 What to improve next time: a template .html with data-composition-id in the video folder counts as a second root composition (check error); keep builder files in build/. Placeholder timing at 0.2 s per character guessed 114 s; the real read was 108 s.
 
+## 2026-11-29 · agent-website (我没写一行代码，AI Agent 半小时做出新加坡旅游网站)
+Platform: xhs (SCHEDULED for 2026-12-01 12:30 SGT) · Length: 109.9 s (1:50) · 9:16 · Folder: videos/2026-11-29-agent-website · Style: B · screen tutorial (warm paper, six-chapter bar, real phone + desktop recordings of the live site captured with Puppeteer at 3x, Michael's two chat screenshots zoomed, his verbatim prompts as 我发的 bubbles, drawn GitHub Pages and timeline cards)
+Script: 24 lines, "Full story" version approved by Michael (script.json): 结果 → 我怎么说 → 它怎么做 → 为什么用 GitHub → 花了多久 (21:49→22:05 ≈16 分钟, 22:09→22:15 6 分钟, 不到半小时, from the session's timestamps) → 三件事 (说目标，答问题，想加东西就再说一句) → 你最想让它做个什么网站？
+What to improve next time: ask for chat screenshots before the storyboard (Michael had only two; scenes without one show only his own prompts, never agent messages); Chrome's screencast sends no frames while the page is still, so record.mjs must hold the last frame until stop; videos inside a timed #stage are a lint error, keep the stage untimed; the first script was approved at 70 s and then rewritten to 2 min when Michael added three asks, so ask "anything else to cover?" before approving a script.
+
 ## 2026-11-30 — 20种攻击，打Agent权限规则 (从零做企业级 Agent 第 3 集)
-Platform: xhs + YouTube (rendered; Michael uploads, not logged as posted yet) · Length: 19:40 · 16:9 · Folder: videos/2026-11-29-agent-s2-ep3 · Style: series 2 dark console (preset H structure)
+Platform: xhs (published 2026-12-01 23:41 SGT) + YouTube https://youtu.be/40Sa2Lb7-Lg (public 2026-12-01) · Length: 19:40 · 16:9 · Folder: videos/2026-11-29-agent-s2-ep3 · Style: series 2 dark console (preset H structure)
 Script: 90 slides, approved by Michael (script.approved.json): 问题 → 概念 → 架构 → 官方文档 → 代码和测法 → 二十种攻击 → 一个坑 → 真实模型 (105 runs) → 还没挡住什么 → 结尾
 Texts: x-assistant/xhs-s2-ep3-post.md, yt-s2-ep3-post.md
 Render: renders/2026-11-29-agent-s2-ep3_2026-11-30_19-56-48.mp4 (66.9 MB; cover renders/cover.png) · qa: 1179.60 s, peak -1.5 dB, longest pause 1.6 s.
 What to improve next time: judge real runs from the saved conversation, not the service reply cut at 500 characters (the first set of real runs had to be thrown away).
+
+## 2026-12-02 — 巴菲特去世：他留下的四课 (tribute)
+Platform: xhs (published 2026-12-02, "post it") · Length: 2:27 · 9:16 · Folder: videos/2026-12-02-buffett · Style: tribute (black and gold, serif, no photos)
+Script: 25 lines, approved by Michael ("Ok"): life, Berkshire, four lessons (时间, 看得懂, 简单, 回馈社会). First short version (50 s, 9 lines) kept in v1-short/ (Michael asked for more about him and for 回馈社会/捐赠 wording).
+Sources: CNBC, ABC (Wikipedia only where they agree). Conflicts left out: house year, first-stock sale.
+Voice: one HeyGen take, first try, pace 0.92. Render: renders/2026-12-02-buffett_2026-12-02_09-45-27.mp4 (12.6 MB; upload copy 2.0 MB)
+What to improve next time: data-say must cover every spoken word between captions or sync.py stops; .cap needs visibility:hidden in CSS, not opacity:0 (sync toggles visibility).
+
+## 2026-12-03 — 我们给 Agent 加了沙盒：26 种攻击挡住几种 (series 2, ep 4)
+Platform: xhs + YouTube (published 2026-12-03, Michael: "both") · Length: 14:49 · 16:9 · Folder: videos/2026-12-03-agent-s2-ep4 · Style: H · article deep-dive (series 2 console look)
+Source: our own code and 26-attack test (ep04), plus official sandbox docs (avatar-video/series/S2-EP4-RESEARCH.md). 72 slides, 11 chapters.
+Voice: one HeyGen take per chapter, pace 0.92; ch6 failed twice (likely usage limit) and was redone by resuming run_takes.py. Render: renders/2026-12-03-agent-s2-ep4_2026-12-03_09-35-07.mp4 (50.8 MB; upload copy 9.6 MB at crf 38, mono 40k audio, to fit the 10 MB Chrome limit). YouTube: https://youtu.be/t20R_wEbNR4
+What to improve next time: a 15-min video needs crf 38 to fit 10 MB, so the upload copy looks soft; ask for a direct file route for long videos. The outline said "16 changes" for the switch-off check; final is 17.
