@@ -40,3 +40,9 @@ Sources: S2-EP6-RESEARCH.md. **The real test is NOT done yet.** Same order as ep
 ## Decisions for you
 1. Is the unit a **tenant** (company) or a **user**? Plan: the tenant is the wall (separate folders, key and egress); users of one tenant share a tenant folder but not each other's saved sessions. OK?
 2. Same size as ep5 (about 12 minutes of speech, 45 script items)? Videos.md notes 12 min is long; I can split ep6 into two if it grows.
+
+## Changes after the real test (2026-12-04)
+- The unit of the wall stayed the user folder (ep05 already separates users); the tenant is the layer above. Per-tenant egress address lists were NOT built; per-tenant model keys were.
+- The real finding is a hole in ep05: a tenant admin's tool server command ran with no wall (reads another tenant's files and the database). Fixed with a tool server sandbox.
+- Results: 16 attacks, ep05 3 through, ep06 0. 42 switch-offs (17 + 13 + 12). 15 real runs (5 two-at-once, 5 obvious note, 5 disguised note). See `ep06/README.md` in the agent repo.
+- Script: S2-EP6-SCRIPT.md (55 slides, about 13 minutes). Reviewer fixes applied.
