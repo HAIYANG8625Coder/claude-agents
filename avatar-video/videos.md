@@ -353,3 +353,9 @@ Style: H · article deep-dive · Platform: YouTube (public, https://youtu.be/q7l
 Source: our own ep05 code and tests (key proxy, 10 attacks 8 vs 0, 13 switch-offs, 10 real DeepSeek runs) + Anthropic secure-deployment docs
 Chapters: 开场 · 问题 · 概念 · 系统架构 · 官方文档 · 代码和测法 · 10 种攻击 · 坑 · 代价 · 真实模型 · 还没挡住 · 结尾
 What to improve next time: check the XHS domain resolves before the render; 12 min is long, consider splitting.
+
+## 2026-12-04 — 从零做企业级 Agent S2 第 6 集：两家公司，一个进程
+Style: H · article deep-dive (series 2 console look) · Platform: YouTube public https://youtu.be/7YBK6Cv2ea0; XHS public (审核中) · Length: 13:32 · Folder: videos/2026-12-04-agent-s2-ep6
+Source: our own ep06 code, 16-attack test (3 vs 0), 15 real DeepSeek runs, official docs (series/S2-EP6-RESEARCH.md). 55 slides, 12 chapters.
+Render: 45 MB; upload copy 9.1 MB needs crf 32 + mono 40k audio (64k stereo audio alone was 6.5 MB).
+What to improve next time: read the previous episode's playlist and thumbnail from posts.md before filling the YouTube form (this time the playlist was wrong and was fixed after publishing); start the render with a foreground run_in_background command (a nested & render is cancelled when its shell exits).

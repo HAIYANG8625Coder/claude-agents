@@ -556,3 +556,15 @@ Comment (Michael: "Comment first"): "源码:https://github.com/HAIYANG8625Coder/
 
 ## 2026-12-04 (YouTube comments) — source link on ep4 and ep5
 Comment "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent" posted as the channel owner on https://youtu.be/t20R_wEbNR4 (ep4) and https://youtu.be/q7lU0XIdEOM (ep5). Both verified on the watch page.
+
+## 2026-12-04 (YouTube) — 两家公司，一个进程：16 种偷法，3 种对 0 种｜从零做企业级 Agent 第 6 集
+Link: https://youtu.be/7YBK6Cv2ea0 · Public · video, 13:32
+Post file: x-assistant/yt-s2-ep6-post.md
+Video: avatar-video/videos/2026-12-04-agent-s2-ep6/renders/ep6-xhs.mp4 (9.1 MB, 720p copy of the 45 MB render, mono 40k audio)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · thumbnail renders/cover.png · language Chinese (Simplified). Copyright check: no issues. (First published with the wrong playlist and auto thumbnail; fixed right after.)
+
+## 2026-12-04 (小红书) — 两家公司一个服务，偷得到吗
+Posted via creator.rednote.com (published=true) · public · video 13:31 · first-frame cover · AI synthesis declaration on · topics #AIAgent #企业级Agent #AI编程 #从零做Agent (all four linked; #AI编程 needed delete and retype)
+Slot: off-plan
+Post file: x-assistant/xhs-s2-ep6-post.md · upload copy: avatar-video/videos/2026-12-04-agent-s2-ep6/renders/ep6-xhs.mp4
+Status at 20:45: 审核中. Ep5 note passed review (127 views), so its source comment can go up.
