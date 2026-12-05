@@ -1,0 +1,10 @@
+{
+  "name": "playlet",
+  "version": "0.1.0",
+  "description": "AI vertical short dramas (短剧) in Chinese: story bible, storyboard with a cold-open hook, keyframes, Seedance clips, whisper review, ffmpeg edit and mix, then TikTok posting after approval.",
+  "author": {
+    "name": "Michael Yang"
+  },
+  "repository": "https://github.com/HAIYANG8625Coder/claude-agents",
+  "keywords": ["short-drama", "seedance", "buzzy", "tiktok", "video"]
+}

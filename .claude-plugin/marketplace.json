@@ -24,6 +24,11 @@
       "name": "diagrams",
       "source": "./plugins/diagrams",
       "description": "Clean architecture, workflow and timeline diagrams as hand-written SVG, in the style of Anthropic's always-on agents article, with an automatic overlap check."
+    },
+    {
+      "name": "playlet",
+      "source": "./plugins/playlet",
+      "description": "AI vertical short dramas in Chinese with Buzzy (gpt-image-2 + Seedance): storyboard with a hook, keyframes, review, edit, mix and TikTok posting."
     }
   ]
 }
