@@ -1,7 +1,7 @@
 {
   "name": "playlet",
-  "version": "0.2.0",
-  "description": "Make AI vertical short dramas (短剧) from series plan to posted episode: story bible, hook-first storyboards, character sheets and keyframes, video clips, review, cheap fixes, ffmpeg edit and mix, posting after approval.",
+  "version": "0.3.0",
+  "description": "Make AI vertical short dramas (短剧) from series plan to posted episode: story bible, hook-first storyboards, character sheets and keyframes, video clips, review, cheap fixes, one locked voice per character, ffmpeg edit and mix, posting after approval.",
   "author": {
     "name": "Michael Yang"
   },

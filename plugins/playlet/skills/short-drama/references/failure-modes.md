@@ -19,7 +19,9 @@ What goes wrong with AI video for short drama, how to prevent it, and how to fix
 | 13 | Colour or face artifact near the end of a clip | Ask for only the length you need | Trim and fade |
 | 14 | Line too quiet under music | Clear delivery asked for in the prompt | Raise that segment; duck the music with sidechain |
 | 15 | On-screen text (phone, report) wrong or unreadable | Don't generate readable text | Add it in the edit with drawbox + drawtext |
-| 16 | Voice changes between clips of the same character | No reliable prevention: an audio reference only fixes timing | Accept it, or dub all of that character's lines with one TTS voice |
+| 16 | Voice changes between clips of the same character | No reliable prevention at generation: an audio reference only fixes timing | Speech-to-speech every clip into the character's locked voice (SKILL step 7b); check with `voice-check.py` |
+| 21 | Background sound jumps at every cut | One room-tone bed per location | Re-voiced clips go over the same bed (`voice-lock.sh`) |
+| 22 | Mix clips after a positive final gain | Gain before the limiter (`mix.sh`) | Re-run mix with a lower gain; peak must stay below 0 dBFS |
 | 17 | Over-acted expressions (wide eyes, open mouth) | "restrained", "small movements", "composed" in the prompt | Use the calmer part of the clip, or regenerate |
 | 18 | Whisper says a line is wrong when it isn't | Use medium on the stretch; initial_prompt "以下是普通话。" | Trust medium plus your own check of the picture |
 | 19 | Whisper invents text on silence ("请点赞订阅") | vad_filter | Ignore it once the picture confirms there's no speech |
