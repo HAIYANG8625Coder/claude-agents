@@ -568,3 +568,6 @@ Posted via creator.rednote.com (published=true) · public · video 13:31 · firs
 Slot: off-plan
 Post file: x-assistant/xhs-s2-ep6-post.md · upload copy: avatar-video/videos/2026-12-04-agent-s2-ep6/renders/ep6-xhs.mp4
 Status at 20:45: 审核中. Ep5 note passed review (127 views), so its source comment can go up.
+
+## 2026-12-05 (YouTube + 小红书 renames) — series 2 titles follow the series 1 pattern
+Michael: "change it" (msg 1708). New pattern `从零做企业级 Agent 第N集：<主题名词>｜<一句话>`. YouTube titles changed (links unchanged): 导读 `从零做企业级 Agent 导读｜给公司用，要补哪八件事`; ep1 多用户隔离, ep2 权限规则, ep3 规则防攻击, ep4 沙盒, ep5 密钥保护, ep6 多租户隔离 (full titles in Studio). Playlist 从零做企业级 Agent（第二季） kept. XHS: ep6 note retitled `企业级Agent第6集：多租户隔离` as a test; it went back to 审核中 and kept its 37 views. Other XHS notes (ep1 to ep5, intro) wait for Michael's yes. Rule written into article-explainer, youtube-post and xhs-post skills.

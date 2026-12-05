@@ -21,6 +21,7 @@ This skill only publishes. It doesn't make videos (`/avatar-video`, `/voice-vide
 - **Short or long video:** vertical (height > width) and 3 minutes or less → it becomes a **Short** on its own; add `#Shorts` at the end of the description. Anything else is a normal video.
 - **Language:** write in the language the video speaks (Chinese video → Chinese title and description). If Michael asks for another language or bilingual, do that. For a Chinese video, add one English line at the end of the description so English search finds it, unless he says no.
 - **Series:** if the video is an episode (e.g. "从零做Agent第N集"), look in `x-assistant/posts.md` for the earlier episodes' YouTube entries and keep the same title pattern and playlist.
+- **Series naming:** follow the episode-name rule in the `article-explainer` skill (step 2): `<series name> 第N集：<topic noun>｜<one line>`, topic noun first, same series name as the earlier episodes (check `x-assistant/posts.md`). Renamed all of series 2 this way on 2026-12-05.
 
 ## 2. Write the post
 Save it to `x-assistant/yt-<slug>-post.md` with three sections:
