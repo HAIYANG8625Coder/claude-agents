@@ -14,7 +14,8 @@ claude-agents/
 │  ├─ avatar-video/
 │  ├─ outlook-email/
 │  ├─ diagrams/                    chart-draw: clean SVG diagrams for docs
-│  └─ playlet/                       short-drama: AI vertical short-drama episodes, Seedance → TikTok
+│  ├─ playlet/                       short-drama: AI vertical short-drama episodes, Seedance → TikTok
+│  └─ app-builder/                   mobile-app: idea → H5 prototype review → iOS + Android app
 ├─ agents/                           always-on agents: programs that run on their own schedule
 │  ├─ stats-agent/                   PLAN.md, agent.py, memory/instructions.md
 │  ├─ ai-podcast/                    PLAN.md, podcast.py, capture.py, ledger.py, tts.py, sources.json, memory/
@@ -211,6 +212,27 @@ Worked example: the diagrams in [agents/stats-agent/PLAN.md](agents/stats-agent/
 | `playlet/<series>/` | Data: story bible, storyboards, assets and cuts per episode (media is git-ignored) |
 
 Setup: the Buzzy MCP (`/mcp`), and Claude in Chrome signed in to TikTok for posting.
+
+## App builder (plugin `app-builder`)
+
+`/mobile-app <idea>` turns one requirement into a real iOS + Android app, the way [狮熊账本 · Lion & Panda](https://github.com/HAIYANG8625Coder/lion-panda) was made. The key step is a review gate: the user clicks through an H5 (HTML) prototype and asks for changes until they approve it, and only then is the native app built, from the approved features only.
+
+```
+idea → plan (F1…Fn) → H5 prototype ⇄ user review → approved → Expo app → icon
+     → test on iPhone simulator → test on Android emulator → own repo → App Store + Google Play prep → publish (user's accounts)
+```
+
+| Path | What it is |
+|---|---|
+| `plugins/app-builder/skills/mobile-app/SKILL.md` | The 9 stages and the gates that need the user (approval, licences, accounts, keys, submitting) |
+| `…/references/prototype.md` | How to build the H5 prototype as an Artifact, check it, and run the review loop |
+| `…/references/build.md` | Expo + TypeScript layout, offline SQLite, no mock data, React Compiler lint traps, icon generator |
+| `…/references/test-ios.md`, `test-android.md` | Simulator and emulator setup, checklists, and the platform-only bugs seen so far |
+| `…/references/release.md` | App Store and Google Play: listings, screenshots, signing, Data safety, enrolment problems, the 12-tester closed test |
+| `…/assets/with-release-signing.js` | Expo config plugin: Android release builds signed with the user's own upload key from `~/.gradle/gradle.properties` |
+| `…/scripts/compose-play.js` | Frames phone screenshots as 1080×1920 Google Play images with captions, and draws the feature graphic |
+
+Needs Node, Xcode (iOS) and JDK 17 + the Android SDK (Android); the skill walks through installing them. Each app lives in its own repo, not in this one.
 
 ## Outlook email (plugin `outlook-email`)
 
