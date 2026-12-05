@@ -1,6 +1,6 @@
 ---
 name: short-drama
-description: Make AI vertical short dramas (短剧 / 微短剧 / playlets) from idea to posted episode - plan a new series (premise, characters, episode arcs with hooks), write each episode as a storyboard with a 3-second hook and an ending cliffhanger, build character sheets, location plates and one keyframe per shot with an image model, generate the clips with a video model (Seedance 2.0 through Buzzy by default), review every clip for face, outfit, text and speech, fix the bad seconds cheaply, cut and mix the episode with ffmpeg, and post it to TikTok (or another platform) after the user approves. Use when Michael asks for a new short drama / 短剧 / playlet / micro-drama series, says "开始做 EPn", "next episode", "重拍 EPn", works on any playlet series in playlet/, or says "发到 TikTok" for a finished episode.
+description: Make AI vertical short dramas (短剧 / 微短剧 / playlets) from idea to posted episode - plan a new series (premise, characters, episode arcs with hooks), write each episode as a storyboard with a 3-second hook and an ending cliffhanger, build character sheets, location plates and one keyframe per shot with an image model, generate the clips with a video model (Seedance 2.0 through Buzzy by default), review every clip for face, outfit, text and speech, fix the bad seconds cheaply, lock each character to one voice with speech-to-speech, cut and mix the episode with ffmpeg, and post it to TikTok (or another platform) after the user approves. Use when Michael asks for a new short drama / 短剧 / playlet / micro-drama series, says "开始做 EPn", "next episode", "重拍 EPn", works on any playlet series in playlet/, or says "发到 TikTok" for a finished episode.
 ---
 
 # short-drama
@@ -78,19 +78,30 @@ Use the prompt shapes in `references/prompts.md`:
 | Wrong outfit, face or set | Regenerate with a frame from a good clip as the reference |
 | Copyright refusal | Remove the brand or famous item, or split two people into separate clips |
 
+## 7b. Lock each character's voice (every episode)
+Seedance gives the same character a slightly different voice in every clip, and an audio reference doesn't fix it (it only follows the reference's timing). The fix creators use is **speech-to-speech re-voicing**: keep Seedance's performance and timing, and swap only the voice for a fixed one per character. The words and the timing stay the same, so lip sync is unchanged. In our EP6 test, the lowest speaker similarity between two clips of the same character rose from 0.73 to 0.87, the timing stayed within 20 ms, and whisper heard the same words before and after.
+1. **Voice cast (once per series)**: for each speaking character, cut 10–20 s of their best, cleanest lines from the first episode (or a TTS voice the user picks), and clone it with HeyGen `clone_voice` (name `<series>-<character>`, language zh). Wait until `list_voices` shows ACTIVE. Write the voice ids into `story.md` and the series memory, and reuse them in every episode.
+2. **Convert**: after step 7, extract each dialogue clip's audio (mono wav), export it, and run HeyGen `convert_speech` with that character's voice id and `removeBackgroundNoise: true`. Each call returns a wav of the same length. One clip shows one speaker, so one call per clip is enough.
+3. **Room tone**: the converted voice is dry. Make one ambience bed per location (`generate_audio` sound_effect, 30 s, "<place> room tone, no voices in focus, no music, loopable") and put it under every clip of that scene, so the background doesn't change at every cut either.
+4. `scripts/voice-lock.sh <clip.mp4> <converted.wav> <roomtone>` matches the original loudness, lays the bed at −24 dB and writes `<clip>-v.mp4`. Move it over the clip, then run the edit list as usual.
+5. **Check**: transcribe the converted clips with whisper medium (the words must match), and run `scripts/voice-check.py <character> <wavs…>` (resemblyzer speaker similarity). Same character, every pair at about 0.85 or above. A clip still below about 0.80 gets converted again, or its line gets a pickup clip.
+- Pickup clips and earlier episodes go through the same voice, so the voice stays the same across the whole series.
+- If HeyGen is unavailable, ElevenLabs Voice Changer, or Seed-VC / RVC (open source, GitHub) do the same job.
+
 ## 8. Edit and mix
 Copy `scripts/build-lib.sh`, then write the episode's edit list from `references/edit-template.sh`: `seg` (a piece of a clip), `jseg` (picture from one clip, sound from another), `wseg` (picture over a prepared wav), `black` (cards), with `lab`, `title_card`, `end_card` and `bubble` overlays. Every piece is normalised to 720×1280, 30 fps, 48 kHz.
 - Cold open → short black → title card → story → cliffhanger → end card with the next episode.
 - Put a place/time label on the first 3 s of each new location. Phone messages are a drawn box with text.
 - Cut every 2–5 s in dialogue. Break any shot longer than about 8 s with a reaction cutaway.
-- `scripts/mix.sh`: dialogue ×1.6; score ×0.28 starting at the title card, ducked under the dialogue (sidechain), 3 s fade; limiter; final gain to about −15 LUFS.
+- `scripts/mix.sh`: dialogue ×1.6; score ×0.28 starting at the title card, ducked under the dialogue (sidechain), 3 s fade; final gain, then a limiter at −1 dB; about −15 LUFS. Check the printed peak stays below 0 dBFS.
 
 ## 9. Final check, then hand off
 Before reporting the episode as done:
 - a contact sheet of the whole cut at 1 frame every 2 s
 - a full transcript
 - full-size frames of the title card, labels and overlays
-- the loudness value
+- the loudness and peak values
+- the voice check for each speaking character (step 7b)
 
 Export the episode and download it to `playlet/<series>/epN/`. Tell the user what happens in it, what you fixed and what small flaws remain. Update the series memory with new asset URLs, outfits and lessons.
 
@@ -107,4 +118,5 @@ Posting is public. Post each episode only when the user asks for that episode.
 - Don't put two characters in one generated dialogue shot.
 - Don't burn in subtitles or generate on-screen text unless the user asks.
 - Don't hand over a clip you haven't looked at and transcribed.
-- Don't count on an audio reference to keep a character's voice: Seedance follows its timing but speaks in its own voice. For a truly fixed voice, dub each character with one TTS voice afterwards, which costs some lip-sync accuracy.
+- Don't count on an audio reference to keep a character's voice: Seedance follows its timing but speaks in its own voice. Re-voice every dialogue clip into the character's locked voice (step 7b) instead.
+- Don't hand over an episode where a character's voice hasn't been through step 7b.

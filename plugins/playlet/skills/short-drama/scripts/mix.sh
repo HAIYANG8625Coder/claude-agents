@@ -13,9 +13,11 @@ ffmpeg -y -loglevel error -i "$cut" -i "$score" -filter_complex \
  "[0:a]volume=1.6,asplit=2[d][sc];\
   [1:a]atrim=0:$ML,asetpts=PTS-STARTPTS,volume=0.28,afade=t=out:st=$FO:d=3,adelay=$DMS|$DMS[m];\
   [m][sc]sidechaincompress=threshold=0.015:ratio=6:attack=20:release=400[md];\
-  [d][md]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95,volume=${gain}dB[a]" \
+  [d][md]amix=inputs=2:normalize=0:duration=first,volume=${gain}dB,alimiter=limit=0.89:level=false[a]" \
  -map 0:v -map "[a]" -c:v libx264 -crf 20 -preset medium -c:a aac -b:a 192k -movflags +faststart "$out"
 ls -la "$out"
-ffmpeg -i "$out" -af ebur128 -f null - 2>&1 | grep "I:" | tail -1
+ffmpeg -i "$out" -af ebur128=peak=true -f null - 2>&1 | grep -E "^\s+(I|Peak):" | tail -2
+# The gain is applied before the limiter, so a positive gain can't clip. Re-voiced (denoised)
+# dialogue is quieter than raw Seedance audio: expect a gain near +1 instead of -2.
 # A line that is still too quiet: raise just that stretch in the edit, e.g. on its seg:
 #   -af "volume=enable='between(t,9.5,13)':volume=4"

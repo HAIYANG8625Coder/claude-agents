@@ -40,6 +40,11 @@ For each episode:
 ## 6. Voices and language
 How each character speaks (accent, catchphrases, mixed languages). Which on-screen text may stay in another language (system screens, signs).
 
+| Character | Locked voice id (HeyGen clone, step 7b) | Source of the voice (clip + seconds, or TTS voice) |
+|---|---|---|
+| | | |
+
+
 ## 7. Visual style
 - Grade per mood: [e.g. night = cool cyan-grey; flashback = warm gold]
 - Title card: [series name colour, font size, subtitle line]
