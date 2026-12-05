@@ -1,37 +1,34 @@
-<!-- Worked example: the real EP6 storyboard of 《凌晨三点的K线》. Copy its shape for a new episode: header, generated clips (one character per dialogue clip), edit order (cold open first). -->
+# 《剧名》第N集 · 标题（约 1 分 40 秒）
 
-# 《凌晨三点的K线》第六集 · 旧雨（约 1 分 40 秒）
+Save as `playlet/<series>/epN/epN-storyboard.md`.
 
-9:16 · 全中文，无字幕
-人物：林晓雨（周末装：燕麦色针织开衫、白T恤、牛仔裤、头发放下）、陈浩（新）、Arif（周末装）
-场景：吉隆坡国际机场到达大厅（新）、满家乐公寓（ep3 帧参考）、孟沙咖啡馆，下雨的下午（新）
-画面标签：周六下午 · 吉隆坡国际机场 ／ 下午 4:00 · 孟沙
+9:16 · [video model] · [language], no subtitles
+Characters: [name (this episode's outfit)], …
+Locations: [location (asset file or "new")], …
+Labels: [time · place] for each new location
+Previous episode ended on: [cliffhanger], so the cold open should [answer / continue / contrast it]
 
-## 这一集用上的改进（对比 EP1–EP5）
-1. **短镜头**：每 2–5 秒一刀，不再一个镜头撑 15 秒。
-2. **黄金三秒**：开头直接用全集最狠的两句（冷开场），再进片头标题。
-3. **先出关键帧再动画**：每个片段先用 gpt-image-2 画一张 9:16 关键帧，定好构图、服装、道具，再交给 Seedance。
-4. **正反打**：咖啡馆对话拆成“只拍晓雨”和“只拍陈浩”两组片段，剪辑时交叉剪。不再让两人同框说话（避开版权拦截，也不会把台词给错人）。
-5. **固定声音测试**：晓雨的长独白（片段 X2）先用固定 TTS 声音生成台词，再作为音频参考给 Seedance 对口型。效果好就推广。
-6. **结尾钩子**：Arif 在窗外看见两人，转身走掉。
+## Clips to generate (raw material, not final order)
+One location per clip. Dialogue clips show **one speaking character**. Keep each clip only as long as it needs.
 
-## 生成片段（素材，剪辑时打散重排）
-- **K1 机场**（12s，无对白）：自动门打开，陈浩推着银色铝制行李箱走出到达大厅（4s）；他停下，拿出手机打字（4s）；手机屏幕特写，聊天界面（4s，文字后期叠加）。
-- **K2 公寓**（8s）：晓雨坐在沙发上，手机震动，她低头看，愣住，小声：“陈浩……”
-- **K3 进门**（8s，无对白）：雨中的孟沙街景，咖啡馆玻璃窗（3s）；晓雨推门进来，收起伞，看见某人，停住（5s）。
-- **X1 晓雨**（12s）：坐得笔直：“我妈叫你来的。”（停 4 秒，听）“因为如果我打电话，我就走不了了。”
-- **H1 陈浩**（15s）：“她担心你，叫我带你回家。”（停顿）“我自己也想见你。两年了，你走的时候只发了一条短信。”（停）“……是因为别人吗？”
-- **X2 晓雨独白**（15s，固定声音测试）：“是因为我自己。我不想变成我妈。安稳的工作，安稳的老公，安稳的房子，然后五十八岁，每个礼拜天给女儿打电话，因为女儿是她唯一的东西。”
-- **H2 陈浩**（8s）：轻声：“汇鑫的事，不是你的错。”然后沉默看着她。
-- **X3 晓雨**（15s）：“签字的人是我。”沉默；从包里拿出黑色 U 盘放到桌上（手部特写）；“你还在做证券律师吗？”（停）“那我需要你。不是前未婚夫，是律师。”
-- **H3 陈浩**（10s）：“……是啊。”（停）低头看 U 盘，再抬头看她，嘴角一点笑：“你一点都没变。连声招呼都不好好打。”
-- **A1 Arif**（10s，无对白）：从咖啡馆里往外拍，雨中的窗外，Arif 在屋檐下拿着两杯外带咖啡走过，停住，看着窗内，脸色一沉，转身走进雨里。
+| Clip | Length | Keyframe | Who | Content (timed) |
+|---|---|---|---|---|
+| K1 | 12 s | kf-k1 | A | Multi-shot, no dialogue: Shot 1 (0-4s) … Shot 2 (4-8s) … Shot 3 (8-12s) … |
+| X1 | 12 s | kf-x | B | (0-3s) “line” (3-7s) listens, looks down (7-12s) “line” |
+| H1 | 15 s | kf-h | C | (0-4s) “line” (4-6s) pause (6-11s) “line” (11-15s) “line” |
+| I1 | 6 s | kf-x | B's hands | insert: hand puts the object on the table |
+| E1 | 10 s | kf-e | D | ending hook, no dialogue: … |
 
-## 剪辑顺序
-1. **冷开场（约 4s）**：H2“汇鑫的事，不是你的错。” → X3“签字的人是我。” → 硬切黑。
-2. 片头：凌晨三点的K线 / 第6集 · 旧雨
-3. K1 机场 + 标签“周六下午 · 吉隆坡国际机场” + 聊天气泡“我到吉隆坡了。你妈给了我你的地址。”
-4. K2 公寓：“陈浩……”
-5. K3 进门 + 标签“下午 4:00 · 孟沙”
-6. 对话正反打：X1 → H1 → X1 → H1（是因为别人吗）→ X2 → H2 → X3（签字的人是我）→ X3 U 盘 → H3“是啊” → X3“那我需要你” → H3“你一点都没变”
-7. A1 Arif 转身走进雨里 → 切黑 → 片尾
+## Edit order
+1. **Cold open (≈3–4 s)**: [clip + seconds] “sharpest line” → [clip + seconds] “answer” → cut to black
+2. Title card: 《剧名》 / 第N集 · 标题
+3. [establishing clip] + label “[time · place]”
+4. Dialogue, shot/reverse-shot: X1 → H1 → X1 (listening) → H1 → …
+   - Cut every 2–5 s. Put each long pause on the listener's face.
+   - Use a J-cut wherever a stumble or a long shot needs covering.
+5. A turn every 20–30 s: [list the beats and where they land]
+6. **Cliffhanger**: [clip] → cut to black → end card “下一集 · [next title]”
+
+## Text added in the edit
+- Message bubble at [clip, seconds]: sender “…”, lines “…” / “…”
+- Labels: [list]
