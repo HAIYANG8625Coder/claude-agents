@@ -1,4 +1,4 @@
-# Prompt shapes that worked (EP6)
+# Prompt shapes
 
 Replace the bracketed parts. English prompt, Chinese dialogue in quotes.
 
