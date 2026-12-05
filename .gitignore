@@ -42,3 +42,10 @@ __pycache__/
 
 # local link to the private agent-from-scratch code (not public yet)
 avatar-video/series/agent-from-scratch
+
+# Short drama: generated media stays on this laptop
+playlet/**/*.mp4
+playlet/**/*.mp3
+playlet/**/*.wav
+playlet/**/*.png
+playlet/**/*.jpg

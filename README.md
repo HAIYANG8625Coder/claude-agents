@@ -13,7 +13,8 @@ claude-agents/
 │  ├─ x-assistant/                   .claude-plugin/plugin.json, skills/, agents/
 │  ├─ avatar-video/
 │  ├─ outlook-email/
-│  └─ diagrams/                    chart-draw: clean SVG diagrams for docs
+│  ├─ diagrams/                    chart-draw: clean SVG diagrams for docs
+│  └─ playlet/                       short-drama: AI vertical short-drama episodes, Seedance → TikTok
 ├─ agents/                           always-on agents: programs that run on their own schedule
 │  ├─ stats-agent/                   PLAN.md, agent.py, memory/instructions.md
 │  ├─ ai-podcast/                    PLAN.md, podcast.py, capture.py, ledger.py, tts.py, sources.json, memory/
@@ -22,6 +23,7 @@ claude-agents/
 │                                    plus HeyGen's third-party skills pinned in skills-lock.json
 ├─ x-assistant/                      data for x-assistant: playbook, posts log, cards
 ├─ avatar-video/                     data for avatar-video: brand, video templates (9:16 and 16:9), tools
+├─ playlet/                          data for playlet: series bibles, storyboards, episode assets (media git-ignored)
 └─ kana-start/                       Kana Start: Japanese learning website for beginners (web + H5), no build step
 ```
 
@@ -172,6 +174,44 @@ Setup: Node.js 22+ (`npm install` in `avatar-video/` adds FFmpeg), a HeyGen plan
 | `plugins/diagrams/skills/chart-draw/scripts/check.py` | `python3 -I check.py *.svg --github`: PNG previews + layout check: overlaps, labels on lines, text or boxes spilling over edges (exit 1 on a problem) |
 
 Worked example: the diagrams in [agents/stats-agent/PLAN.md](agents/stats-agent/PLAN.md).
+
+## Short drama (plugin `playlet`)
+
+`short-drama` makes one episode of an AI vertical short drama (短剧) in Chinese and posts it to TikTok after I approve it. It's the workflow behind 《凌晨三点的K线》 (Candles at 3 AM). Images come from gpt-image-2 and clips from Seedance 2.0, both through the Buzzy MCP; ffmpeg and faster-whisper run in Buzzy's sandbox.
+
+```
+"开始做 EPn"
+  story bible + last storyboard → storyboard: cold-open hook, one character per dialogue clip, edit order
+  → 3-panel character sheets + location plates → one keyframe per clip (gpt-image-2)
+  → Seedance clips (Fast for most, standard for the hook) + score
+  → review every clip: contact sheet + whisper word timestamps (medium for doubtful words)
+  → cheap fixes: J-cut over stumbles, 7 s pickup for one bad line, trim dissolves
+  → edit in 2–5 s cuts (seg / jseg / black) → mix (dialogue ×1.6, ducked score, −15 LUFS)
+"发到 TikTok"
+  → 2-pass copy under 10 MB → TikTok Studio in Chrome: Chinese caption, AI-generated label, post
+```
+
+**What EP6 changed compared with EP1–EP5** (full table in `references/ep1-5-vs-ep6.md`):
+- **Cold open.** The episode starts on its two sharpest lines, then shows the title card. It no longer starts slowly.
+- **Short cuts.** Dialogue is cut every 2–5 s from clips used as raw material, not shown as one 15 s take per clip.
+- **One character per clip.** The two sides of a conversation are shot separately and cut together, with J-cuts. Seedance stopped refusing them as "copyright", and no line went to the wrong face.
+- **Keyframe per clip.** Each clip starts from a drawn keyframe (character sheet + location as references), which fixes costume, props and eyelines.
+- **Better references and model.** Character sheets have three panels, and the hook clips use the standard Seedance model.
+- **Cheaper fixes.** A bad line gets a 7 s pickup clip instead of regenerating the whole clip, and on-screen text is added in the edit.
+- **Ending hook.** The episode ends on a hook, and the end card names the next episode.
+- **Tested and dropped.** An audio reference for a fixed voice: Seedance follows its timing but keeps its own voice.
+
+| Path | What it is |
+|---|---|
+| `plugins/playlet/skills/short-drama/SKILL.md` | The flow, with every rule learned from EP1–EP6 |
+| `plugins/playlet/skills/short-drama/references/ep1-5-vs-ep6.md` | What changed in EP6 and why, what was tested and dropped, what's still open |
+| `plugins/playlet/skills/short-drama/references/prompts.md` | Prompt shapes for sheets, locations, keyframes, dialogue, multi-shot and pickup clips, and the score |
+| `plugins/playlet/skills/short-drama/references/storyboard-template.md` | The real EP6 storyboard as a template |
+| `plugins/playlet/skills/short-drama/references/ep6-edit.sh` | The real EP6 edit list, which rebuilds the episode from its clips |
+| `plugins/playlet/skills/short-drama/scripts/` | `review.sh` (contact sheet + transcript), `build-lib.sh` (seg/jseg/wseg/black, labels, title, bubble), `mix.sh`, `tiktok-copy.sh` |
+| `playlet/<series>/` | Data: story bible, storyboards, assets and cuts per episode (media is git-ignored) |
+
+Setup: the Buzzy MCP (`/mcp`), and Claude in Chrome signed in to TikTok for posting.
 
 ## Outlook email (plugin `outlook-email`)
 
