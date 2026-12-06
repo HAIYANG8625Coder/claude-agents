@@ -574,3 +574,6 @@ Michael: "change it" (msg 1708). New pattern `从零做企业级 Agent 第N集�
 
 ## 2026-12-06 (rename follow-up) — XHS titles and YouTube thumbnails for series 2
 Michael: "xhs changed, also change the cover of youbute if no need to rerender" (msg 1712). XHS titles now `企业级Agent第N集：<主题名词>` for ep1 to ep6 (多用户隔离, 权限规则, 规则防攻击, 沙盒, 密钥保护, 多租户隔离) and `企业级Agent导读：要补哪8件事`; each edit sends the note back to 审核中 and keeps views (ep3 needed a second try: the first publish click missed; the button sits at about x=713). YouTube thumbnails for the intro and ep1 to ep6 replaced with `renders/cover-topic.png` in each video folder (topic noun in cyan on line 1, hook on line 2), made by editing `#cover` in each index.html and `hyperframes snapshot --at 0`; no re-render, the in-video cover frame is unchanged.
+
+## 2026-12-06 (source comments) — ep6 YouTube, ep5 and ep6 XHS
+Michael: "1 2" (msg 1718). Comment "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent" posted as the author on https://youtu.be/7YBK6Cv2ea0 (ep6, verified on the watch page), on the XHS ep5 note 企业级Agent第5集：密钥保护 and on the XHS ep6 note 企业级Agent第6集：多租户隔离 (each shows 1 comment). All series 2 source comments are now done for ep2 to ep6 on both platforms (ep1 not asked).
