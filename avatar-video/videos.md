@@ -359,3 +359,27 @@ Style: H · article deep-dive (series 2 console look) · Platform: YouTube publi
 Source: our own ep06 code, 16-attack test (3 vs 0), 15 real DeepSeek runs, official docs (series/S2-EP6-RESEARCH.md). 55 slides, 12 chapters.
 Render: 45 MB; upload copy 9.1 MB needs crf 32 + mono 40k audio (64k stereo audio alone was 6.5 MB).
 What to improve next time: read the previous episode's playlist and thumbnail from posts.md before filling the YouTube form (this time the playlist was wrong and was fixed after publishing); start the render with a foreground run_in_background command (a nested & render is cancelled when its shell exits).
+
+## 2026-12-06 · 狮熊账本 App intro (XHS, product-intro preset J) · v4 APPROVED, published on XHS 6 Dec
+- Folder `videos/2026-12-06-lion-panda-intro/`; render `renders/2026-12-06-lion-panda-intro_2026-12-06_17-05-38.mp4` (2:28, 28.5 MB).
+- Story (Michael's idea): result first — real Android emulator screen recording as the hook (`assets/hook.mp4`, inserted by `post.py`), 0 行代码 twist, features on iPhone + Android, "大多数人直接让 AI 写代码，我没有", steps 0–4 (tools, H5 prototype + before/after slider, build, test bugs, stores), the open-source mobile-app skill and how to install it, ending 你学会自己做一个想要的 App 了吗？
+- One HeyGen take (free model) at pace 0.92; music fd9688e1 at 0.11 + 11 effects. Earlier chronological script kept in `v3-chronological/`.
+- heygen_take.sh's nested `claude -p` couldn't save the files (permission prompts); saved by hand from its tool-result JSON.
+
+## 2026-12-06 · 微波炉 science animation — first preset K video (科普动画) · 16:9 · sample approved, full v1 waiting for review
+- Folder `videos/2026-12-06-microwave-sample/`; sample render `renders/2026-12-06-microwave-sample_2026-12-06_21-52-23.mp4` (0:29, scenes 0–2 of 11, no voice, music bbafd3cf at 0.7 + 2 effects).
+- New preset K, learned from 许先森Ai (`brand/SCIENCE-ANIMATION-PLAYBOOK.md`); builder `voice-video/scripts/science_anim.py`, how-to `voice-video/references/science-anim.md`.
+- Fixed before showing: oven too small and off-centre, no hook on frame 0, zoom turned the frame white, charges too small, 28 radial gradients (black-frame risk), subtitles shown too briefly.
+- Full v1: `renders/2026-12-06-microwave-sample_2026-12-06_22-01-11.mp4` (1:58, 33 MB, 11 scenes, 57 subtitles, peak −1.0 dB, no black frames). Fixed before showing: molecule ids `f4`/`f9` clashed with the tag ids (rotated the 49亿 tag), thermometer and patent card overlaps, three subtitles/tags shown too briefly.
+
+## 2026-12-06 · 微波炉 v2 — rebuilt as a chase, with Michael's voice (preset K) · 16:9 · v2 APPROVED, published on XHS 7 Dec
+- Folder `videos/2026-12-06-microwave-v2/` (v1 stays in `2026-12-06-microwave-sample/`). Preview without voice: `renders/microwave-v2-preview-no-voice.mp4` (2:23 placeholder timing).
+- Why: Michael found v1 weaker than 许先森's fibre video in music rhythm, beats and storytelling (measured in `brand/SCIENCE-ANIMATION-PLAYBOOK.md`, second pass).
+- Changes: script rewritten as one journey with 可… obstacles, a compass analogy, 倒回去 and —— cliffhangers, an emotional ending; voice on; camera flies scene to scene ("fly": true); music stitched from 3 catalog tracks (driving → calm under the history → building finale) and ducked under the voice; 5 bass hits on the reveals; pops snapped to the beat with B().
+- Tooling added: science_anim.py `fly`, `B()`, `〔shown|spoken〕`, duplicate-id check; product_intro_mix.py `music` plan, `hits`, sidechain ducking, beats.json.
+- Voiced: one HeyGen take (free model, 98 s) at pace 0.92 + 12 holds (+10.8 s) → `renders/2026-12-06-microwave-v2_2026-12-06_23-02-05.mp4` (1:58, peak −1.1 dB, no black frames, no gaps). Music 7.5 dB under the voice in pauses; hits turned down to 0.3 after they peaked 10 dB over the voice. Fixed: heat-scene molecule ids `w*` clashed with wave paths `#w2`/`#w7`.
+
+## 2026-12-08 — 新加坡找工作，10 个网站 (waiting for Michael's verdict)
+Platform: xhs · Length: 84.1 s · 9:16 · Folder: videos/2026-12-08-sg-job-sites (build.py writes script.json + index.html) · Render: renders/sg-jobs.mp4 (9.8 MB)
+Source: WeChat article by 新加坡狮城椰子 (2026-12-07) as a lead, each site opened on its own domain; MOM pass rules; SPF mid-year 2026 scam brief. Dropped unverified claims (Indeed MRT search, year-on-year vacancy drop); FreelanceZone showed 16 jobs and the article's /fz-jobs link was dead.
+Voice: one HeyGen take, pace 0.92. LinkedIn screenshot had the Google sign-in box with Michael's email: removed from the page before the shot used.
