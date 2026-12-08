@@ -606,3 +606,10 @@ Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent�
 ## 2026-12-08 (小红书) — 企业级Agent第7集：审计日志
 Posted via creator.rednote.com (published=true, 12:30 SGT, 审核中 at posting) · public · video 9:35 · first-frame cover · AI synthesis declaration on · topics #AIAgent #企业级Agent #AI编程 #从零做Agent (all four linked) · auto-linked to the campaign 独立开发者 · 报上Demo来
 Post file: x-assistant/xhs-s2-ep7-post.md
+
+## 2026-12-08 (小红书) — 个人主页怎么做？AI帮我免费上线
+Posted via creator.rednote.com (发布成功, 21:37 SGT) · public · video 2:36 · first-frame cover (no 智能推荐封面 offered; frame 0 is the live site's hero full screen) · AI synthesis declaration on (笔记含AI合成内容) · auto-linked to the campaign 独立开发者 · 报上Demo来 · topics #个人主页 #ClaudeCode #AI编程 #GitHub平台 #个人网站 (all five linked; #GitHub had no topic, so #GitHub平台 was used; #AI编程 needed a retype)
+Style: video
+Slot: off-plan (Michael: "Push and post now", 8 Dec; the planned slot was 12:30 Wed 2026-12-09) · Topic: main
+Post file: x-assistant/xhs-personal-site-post.md · upload copy: avatar-video/videos/2026-12-08-personal-site/renders/personal-site-xhs.mp4 (8 MB, 720p of the 30.7 MB render)
+The personal-site skill was pushed to claude-agents (286e4ce) before posting, so the install commands in the video work.

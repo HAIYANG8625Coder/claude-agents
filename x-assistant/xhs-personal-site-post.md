@@ -31,4 +31,4 @@ claude plugin install app-builder@claude-agents
 
 如果你有自己的主页，第一屏会放什么？评论区聊聊～
 
-#个人主页 #ClaudeCode #AI编程 #GitHub #个人网站
+#个人主页 #ClaudeCode #AI编程 #GitHub平台 #个人网站
