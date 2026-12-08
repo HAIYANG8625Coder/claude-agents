@@ -613,3 +613,10 @@ Style: video
 Slot: off-plan (Michael: "Push and post now", 8 Dec; the planned slot was 12:30 Wed 2026-12-09) · Topic: main
 Post file: x-assistant/xhs-personal-site-post.md · upload copy: avatar-video/videos/2026-12-08-personal-site/renders/personal-site-xhs.mp4 (8 MB, 720p of the 30.7 MB render)
 The personal-site skill was pushed to claude-agents (286e4ce) before posting, so the install commands in the video work.
+
+## 2026-12-09 (小红书) — AI短剧怎么拍？从想法到成片6步
+Scheduled via creator.rednote.com (定时发布 2026-12-09 12:30 Asia/Singapore; note list showed 审核中 + 定时发布 2026/12/9 12:30 at 22:3x on 8 Dec) · public · video 2:35 · first-frame cover (no 智能推荐封面 offered; frame 0 is Xiaoyu's shocked close-up from EP6) · AI synthesis declaration on (笔记含AI合成内容) · auto-linked to the campaign 独立开发者 · 报上Demo来 · topics #AI短剧 #ClaudeCode #AI编程 #短剧 #AI视频 (all five linked; #AI编程 needed two retypes, and the first #短剧 Return picked #短剧在线追踪, replaced by picking #短剧 from the list)
+Style: video
+Slot: 12:30 Wed 2026-12-09 · Topic: main
+Post file: x-assistant/xhs-short-drama-skill-post.md · upload copy: avatar-video/videos/2026-12-08-short-drama-skill/renders/short-drama-xhs.mp4 (6.7 MB, 720p of the 35 MB render)
+The playlet plugin (short-drama skill) is on GitHub main, so the install commands in the video work.
