@@ -2,7 +2,29 @@
 
 A 9:16 video that introduces one product (an app, an AI tool, a gadget, a new feature) the way the Xiaohongshu tech creator 小西设计所 does: start from an everyday annoyance, admit what you expected, then show what the product really does, how it works, a step-by-step demo, how popular it is, what went wrong, your own take, and a question. Michael's cloned voice over bright cards, no face.
 
-Worked example: `avatar-video/brand/product-intro/muse/` (the Meta Muse video, 2026-11-29, 1:48, approved and scheduled on Xiaohongshu). Use it whenever Michael asks for "a product intro", "introduce <product> like the Muse video", "小西的风格", or a 产品介绍 / 测评风格 video.
+Worked examples:
+- `avatar-video/brand/product-intro/muse/`: the Meta Muse video (2026-11-29, 1:48), a product Michael hasn't used, so every screen is a card.
+- `avatar-video/brand/product-intro/personal-site/`: the personal-site tutorial (2026-12-08, 2:36, published on Xiaohongshu), a product Michael built, so **the real page plays full screen** in the opening and in the tour. Use this one whenever the product has a page, site or app you can open.
+
+Use the preset whenever Michael asks for "a product intro", "introduce <product> like the Muse video", "小西的风格", a 产品介绍 / 测评风格 video, or a tutorial video for something he built (an app, a site, a skill).
+
+## The whole flow, start to Xiaohongshu
+1. **Script** (pattern below), with facts from the session logs, files and live pages only. Michael approves the script and the cards **before** the voice.
+2. **Real product footage:** if the product has a page you can open, record it full screen with `record_page.mjs` (next section). Mock cards are for what you can't show.
+3. **Cards:** `intro.json` + `scenes.html` + `beats.js`, then a placeholder build, contact sheets of every scene, Michael's OK.
+4. **Voice:** one HeyGen take, slowed to 0.92, `build_vo.py`.
+5. **Re-time the footage to the real words** (record again with new waits), rebuild, sync.
+6. **Music and effects**, `check`, render, `qa.py`, look at the frames, send the MP4.
+7. **Post** with `xhs-post` after his yes: a 720p upload copy, title + short body + 5 topics, AI declaration on. If the video tells people to install something, push it to GitHub **before** the note goes live and check the file is there.
+
+## Show the real product full screen
+Michael's note on the personal-site video (2026-12-08): the first version played the site in a small phone frame next to the text, and "looks unclear". Viewers understand a product when they see its real page, big. So:
+- **Record the real page at video size.** `node $S/record_page.mjs <folder> <clip>` opens the page in headless Chrome at a 9:16 phone size (390 × 693 CSS px at 2.77×, i.e. 1080 × 1920) and records real screen frames while it runs the steps in `<folder>/record.json`: `wait`, `scroll` to a section, `lift` an element above the caption band, `click` (a language toggle, a tab). It writes `assets/<clip>.mp4` and holds the last frame 4 s so a longer scene never goes blank. Worked example: `brand/product-intro/personal-site/record.json`.
+- **Put it on the scene with `"clip"`.** In `intro.json`, `{"lines": [...], "clip": "assets/tour.mp4"}` makes `product_intro.py` lay the muted clip over the whole frame for that scene, add a dark band at the bottom, and move the captions into it in white while it plays. Leave that scene's `<div class="scene">` empty and give it no beats. The pill stays on top.
+- **Where to use it:** the hook (scene 0: the real result first; frame 0 is the Xiaohongshu cover, so start the clip on the page's best screen), and one "tour" scene that walks through what the product does. Keep the step-by-step cards (how it was built, install commands, what to prepare) as cards.
+- **Time the footage to the words.** The placeholder take only guesses. After the real take, read each phrase's time from the `AT` table in `index.html` (minus the scene start) and set the `wait` steps so every part of the page is on screen while it is named: on the personal-site tour, the terminal on "终端里", the screenshots on "真实截图", the EN switch on "中英文切换". Record again, then rebuild. Sample frames at those times (`ffmpeg -vf select=...`) before rendering.
+- **Captions can hide the page's bottom.** The band covers the bottom ~420 px; use `lift` so the element being talked about sits above it.
+- **Privacy:** record public pages only, in a clean browser (headless, no logins). Check every frame for names, emails or anything Michael didn't publish; cover it (ffmpeg `drawbox`) or use another page.
 
 ## What we learned from 小西设计所 (read 2026-11-29, about 15 notes)
 - **Titles:** a question hook ("火遍全球的UI UX Pro Max你用上了吗？", "手机背面加块屏，能玩出多少花样？") or a line with a twist ("十代，确实先于时代，但后来时代拐了个弯"). Keyword first.
@@ -69,6 +91,15 @@ Every scene but the hook and the question carries a `.src` source line. Each sce
    python3 -I $S/sync.py <folder> --karaoke --push --cut
    ```
    Then `check`, render, `qa.py`. On Muse the script's mix matched the hand-made one sample for sample.
+
+## Pitfalls seen (personal site, 2026-12-08)
+- A small phone frame of the site was "unclear": play the real page full screen (`"clip"`).
+- Michael didn't want the "I wrote no code / 15 minutes" angle as the story. For a tutorial, the story is **why** the viewer wants the thing, **how** to make it (the real steps), and **the tool** they can use (what it does, how to install it, what to prepare).
+- A screen recording only gets frames when the page changes, so the clip came out shorter than its scene (6.8 s for 8.35 s). `record_page.mjs` holds the last frame 4 s.
+- The first EN switch came after "中英文切换" was said: re-time the waits after the real take.
+- An old screenshot showed a Chinese name that had been guessed: cover it, and never guess a name.
+- The video's install commands pointed at a skill that wasn't pushed yet: push and check (`api.github.com/repos/<owner>/<repo>/contents/<path>` returns 200) before posting. raw.githubusercontent.com can return 404 for a minute after a push.
+- On Xiaohongshu, `#GitHub` had no topic (it offered 新建话题), so `#GitHub平台` was used; `#AI编程` only linked when picked with Return while its suggestion list was open.
 
 ## Pitfalls seen (Muse, 2026-11-29)
 - HeyGen squeezed the word times of "叫 Sentinel … Meta 说" into 0.3 s, so a caption showed a second early. Check odd gaps in `words.aligned.json` against the audio loudness (50 ms RMS frames) and fix the times by hand; keep a copy as `words.aligned.fixed.json`, because `build_vo.py` rewrites the file.

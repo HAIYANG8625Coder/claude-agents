@@ -1,0 +1,144 @@
+        <style>
+          .col { display:flex; flex-direction:column; gap:24px; align-items:flex-start; }
+          .step { position:absolute; top:-6px; left:50%; transform:translateX(-50%); }
+          .win { width:900px; border-radius:22px; overflow:hidden; background:#fff; box-shadow:0 26px 60px rgba(40,40,90,.25); }
+          .win .wb { display:flex; gap:8px; align-items:center; padding:12px 16px; background:#e9ecf1; }
+          .win .wb i { width:13px; height:13px; border-radius:50%; display:block; }
+          .win .wb span { margin-left:10px; font-size:22px; color:#6b7280; background:#fff; border-radius:8px; padding:4px 14px; }
+          .win img { display:block; width:100%; }
+          .shot2 { width:420px; border-radius:18px; box-shadow:0 18px 40px rgba(40,40,90,.22); }
+          .av { width:170px; height:170px; border-radius:50%; object-fit:cover; border:8px solid #fff; box-shadow:0 0 0 6px #f0a35e, 0 20px 50px rgba(0,0,0,.25); }
+          .arrowR { font-size:90px; font-weight:900; color:#f06a2c; }
+          .ref { font-size:38px; font-weight:800; }
+          .ref small { display:block; font-size:28px; font-weight:500; color:#5b6779; }
+        </style>
+        <div class="scene" id="sc0"></div>
+
+        <div class="scene" id="sc1">
+          <div class="mid pop">为什么要做</div>
+          <div class="big grad pop" style="font-size:110px">个人主页？</div>
+          <div class="row" style="gap:18px;flex-wrap:wrap;max-width:980px">
+            <span class="chip hid" id="p1">🐙 GitHub</span><span class="chip hid" id="p2">▶️ YouTube</span>
+            <span class="chip hid" id="p3">📕 小红书</span><span class="chip hid" id="p4">✍️ X</span>
+          </div>
+          <div class="chip red hid" id="p5">😵 一个一个平台地翻</div>
+        </div>
+
+        <div class="scene" id="sc2">
+          <div class="big grad pop" style="font-size:140px">1 个链接</div>
+          <div class="card ck hid" id="k1" style="gap:20px;width:760px">
+            <div style="font-size:48px"><b>👤</b>你是谁</div>
+            <div style="font-size:48px"><b>🧩</b>做过什么</div>
+            <div style="font-size:48px"><b>📮</b>怎么找到你</div>
+          </div>
+          <div class="row" style="gap:16px"><span class="chip hid" id="k2">📄 简历</span><span class="chip hid" id="k3">🤝 合作方</span><span class="chip dark hid" id="k4">🔗 各平台简介</span></div>
+        </div>
+
+        <div class="scene" id="sc3">
+          <div class="mid pop">它是<span class="grad">你自己的</span></div>
+          <div class="card ck pop" style="gap:24px;width:860px">
+            <div class="hid" id="o1" style="font-size:50px"><b>✓</b>不靠平台推荐</div>
+            <div class="hid" id="o2" style="font-size:50px"><b>✓</b>长什么样，你说了算</div>
+            <div class="hid" id="o3" style="font-size:50px"><b>✓</b>GitHub Pages 免费</div>
+          </div>
+        </div>
+
+        <div class="scene" id="sc4">
+          <div class="big pop">怎么做？</div>
+          <div class="row"><span class="chip dark hid" id="q1" style="font-size:50px">Claude Code · 5 步</span></div>
+          <div class="chip hid" id="q2" style="font-size:46px">🧩 + 开源 skill，直接用</div>
+        </div>
+
+        <div class="scene" id="sc5">
+          <span class="chip dark pop step">第 1 步 / 5 · 收集资料</span>
+          <div class="bubble hid" id="f0" style="margin-top:60px">“根据我的主页来做”</div>
+          <div class="card ck hid" id="f1" style="gap:22px;width:880px">
+            <div style="font-size:40px"><b>🐙</b>GitHub 简介 + 7 个仓库</div>
+            <div class="hid" id="f2" style="font-size:40px"><b>▶️</b>视频链接 → YouTube 频道</div>
+            <div class="hid" id="f3" style="font-size:40px"><b>📕</b>小红书：我自己补的</div>
+          </div>
+        </div>
+
+        <div class="scene" id="sc6">
+          <span class="chip dark pop step">第 2 步 / 5 · 看别人怎么做</span>
+          <div class="term hid" id="g1" style="margin-top:50px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><pre style="font-size:30px">🔍 GitHub · YouTube · Google
+   热门的个人主页</pre></div>
+          <div class="card hid" id="g2" style="gap:18px;padding:28px 40px">
+            <div class="ref">Brittany Chiang v4<small>GitHub 约 8k ⭐</small></div>
+            <div class="ref">Lee Robinson<small>GitHub 约 7.5k ⭐</small></div>
+          </div>
+          <span class="chip hid" id="g3">👤 介绍自己 ＋ 🧩 展示作品</span>
+          <div class="src">星数来自第三方榜单，约数</div>
+        </div>
+
+        <div class="scene" id="sc7">
+          <span class="chip dark pop step">第 3 步 / 5 · 第一版</span>
+          <div class="win pop" style="margin-top:110px;position:relative;width:1000px"><div class="wb"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>v1</span></div><img src="assets/v1-desktop.jpg"><div class="x hid" id="v1x" style="position:absolute;right:40px;top:90px">✕</div></div>
+          <div class="bubble hid" id="v1b">太干了，像一份简历 😐</div>
+        </div>
+
+        <div class="scene" id="sc8">
+          <span class="chip dark pop step">第 4 步 / 5 · 让它更好看</span>
+          <div class="bubble hid" id="w0" style="margin-top:110px">“让它更好看一点”</div>
+          <div class="row" style="gap:30px;align-items:center">
+            <img class="av hid" id="w1" src="assets/avatar.jpg">
+            <span class="arrowR hid" id="w2">→</span>
+            <span class="chip dark hid" id="w3" style="font-size:40px">🌅 滨海湾日落 = 配色</span>
+          </div>
+        </div>
+
+        <div class="scene" id="sc9"></div>
+
+        <div class="scene" id="sc10">
+          <span class="chip dark pop step">第 5 步 / 5 · 上线</span>
+          <div class="term hid" id="u1" style="margin-top:50px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><pre style="font-size:28px">$ git push origin main
+✓ GitHub Pages
+  https://haiyang8625coder.github.io/</pre></div>
+          <div class="row"><span class="chip green hid" id="u2" style="color:#0b2a1a">🌐 GitHub Pages</span><span class="chip hid" id="u3">🔗 挂到 GitHub 主页</span></div>
+          <div class="stamp hid" id="u4">先问我 ✓</div>
+        </div>
+
+        <div class="scene" id="sc11">
+          <div class="ico pop">🧩</div>
+          <div class="big pop" style="font-size:110px">personal-site</div>
+          <div class="mid pop">一个 Claude Code <span class="grad">skill</span></div>
+          <div class="row"><span class="chip dark hid" id="s1">开源 · GitHub</span></div>
+          <div class="src">github.com/HAIYANG8625Coder/claude-agents</div>
+        </div>
+
+        <div class="scene" id="sc12">
+          <div class="chip dark pop">personal-site 会做什么</div>
+          <div class="card ck pop" style="gap:20px;width:960px;padding:36px 44px">
+            <div class="hid" id="m1" style="font-size:42px"><b>①</b>读你各平台的公开主页</div>
+            <div class="hid" id="m2" style="font-size:42px"><b>②</b>头像 → 配色，中英双语</div>
+            <div class="hid" id="m3" style="font-size:42px"><b>③</b>查不到的事：不编，先问你</div>
+            <div class="hid" id="m4" style="font-size:42px"><b>④</b>私下预览，你说可以才上线</div>
+            <div class="hid" id="m5" style="font-size:42px"><b>⑤</b>GitHub Pages + 挂到主页</div>
+          </div>
+        </div>
+
+        <div class="scene" id="sc13">
+          <div class="row"><span class="chip hid" id="i1">① 装好 Claude Code</span><span class="chip dark hid" id="i2">② 两行命令装插件</span></div>
+          <div class="term hid" id="i3"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><pre style="font-size:32px">$ claude plugin marketplace add \
+    HAIYANG8625Coder/claude-agents
+$ claude plugin install \
+    app-builder@claude-agents</pre></div>
+          <div class="term hid" id="i4"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><pre style="font-size:38px">&gt; <span style="color:#f0a35e">帮我做一个个人主页</span>
+  github.com/你的用户名 …</pre></div>
+          <div class="sub hid" id="i5" style="font-size:32px">③ 再把你的链接发给它</div>
+        </div>
+
+        <div class="scene" id="sc14">
+          <div class="chip dark pop">你要准备的</div>
+          <div class="card ck pop" style="gap:22px">
+            <div class="hid" id="y1" style="font-size:46px"><b>🐙</b>一个 GitHub 账号</div>
+            <div class="hid" id="y2" style="font-size:46px"><b>🔗</b>各平台的主页链接</div>
+            <div class="hid" id="y3" style="font-size:46px"><b>🖼</b>一张你喜欢的头像</div>
+          </div>
+        </div>
+
+        <div class="scene" id="sc15">
+          <div class="big pop" style="font-size:96px">你的主页</div>
+          <div class="big pop" style="font-size:96px"><span class="grad">第一屏</span>放什么？</div>
+          <div class="chip dark hid" id="e1">评论区聊聊 💬</div>
+        </div>

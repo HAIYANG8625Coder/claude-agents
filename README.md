@@ -156,12 +156,13 @@ Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edit
 | `plugins/avatar-video/agents/video-scripter.md`, `video-reviewer.md` | Script writer and independent script check |
 | `plugins/avatar-video/skills/article-explainer/` | 4–8 min 16:9 deep-dive of one article or paper (style preset H), plus `scripts/takes.py` for one take per chapter |
 | `avatar-video/template-explainer/` | The 16:9 starter project for article-explainer |
-| `plugins/avatar-video/skills/voice-video/` | Cloned-voice videos over graphics; `scripts/whiteboard.py` builds the whiteboard hand-drawing style (preset I) from a `boards.json`, how-to in `references/whiteboard.md`; `scripts/product_intro.py` builds the product-intro style (preset J, after 小西设计所) from `intro.json` + `scenes.html` + `beats.js`, `scripts/product_intro_mix.py` mixes its music and sound effects; how-to in `references/product-intro.md` |
+| `plugins/avatar-video/skills/voice-video/` | Cloned-voice videos over graphics; `scripts/whiteboard.py` builds the whiteboard hand-drawing style (preset I) from a `boards.json`, how-to in `references/whiteboard.md`; `scripts/product_intro.py` builds the product-intro style (preset J, after 小西设计所) from `intro.json` + `scenes.html` + `beats.js`, `scripts/product_intro_mix.py` mixes its music and sound effects, `scripts/record_page.mjs` records a real product page full screen for a scene's `"clip"`; how-to in `references/product-intro.md` |
 | `plugins/avatar-video/skills/science-explainer/` | 16:9 animated science explainers (style preset K, after 许先森Ai's "Vibe知识大赏"): `scripts/science_anim.py` builds the video from `anim.json` + `scenes.html` + `beats.js` (fly-through camera, beat snapping, pauses after scenes), `scripts/new_video.py` starts a folder; uses voice-video's take, sync, mix and QA scripts |
 | `avatar-video/template-science/` | The starter project for science-explainer |
 | `avatar-video/brand/SCIENCE-ANIMATION-PLAYBOOK.md` | What makes these videos work, measured against our first try (music tempo and shape, beats, storytelling) |
 | `avatar-video/brand/whiteboard/` | Preset I's AI-generated marker hand and an example `boards.json` |
 | `avatar-video/brand/product-intro/muse/` | Preset J's worked example: the Meta Muse intro video's `intro.json`, `scenes.html` and `beats.js` |
+| `avatar-video/brand/product-intro/personal-site/` | Preset J with the real product full screen: the personal-site tutorial's `intro.json` (with `"clip"`), `scenes.html`, `beats.js` and `record.json` |
 | `avatar-video/brand/DESIGN.md` | Video look: colors, safe zones, captions, the 3 effects, style presets A–K |
 | `avatar-video/brand/EXPLAINER-PLAYBOOK.md` | How the deep-dive format works (learned from a Xiaohongshu AI creator, 2026-11-15) |
 | `avatar-video/videos.md` | Every video made (avoids repeats, notes what to improve) |

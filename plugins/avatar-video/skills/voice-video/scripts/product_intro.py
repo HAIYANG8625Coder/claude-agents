@@ -2,8 +2,12 @@
 
 Inputs in <video folder> (how-to: ../references/product-intro.md, worked example: avatar-video/brand/product-intro/muse/):
   intro.json   {"pill": "Meta Muse 是什么？",
-                "scenes": [{"lines": ["spoken line", ...], "bg": "#ffe3ec,#fff5e1" (optional)}, ...]}
+                "scenes": [{"lines": ["spoken line", ...], "bg": "#ffe3ec,#fff5e1" (optional),
+                            "clip": "assets/hook.mp4" (optional)}, ...]}
                One scene per entry; its lines are spoken in one go (one script.json sentence).
+               "clip": a 1080x1920 screen recording of the real product (record_page.mjs) that fills the whole
+               frame for that scene, muted; the captions move to a dark band at the bottom and turn white while
+               it plays. Leave that scene's div in scenes.html empty.
   scenes.html  the scene cards, <div class="scene" id="sc0"> ... in order, using the kit classes in the template.
                A sequence diagram arrow is a macro: {{arrow q1 0 1 205 "① 找出不用的订阅"}} (lanes 0-3, y in px,
                optional classes after the label: hot, dash).
@@ -83,10 +87,35 @@ for i in range(n):
     if k != 1:
         sys.exit("scenes.html needs exactly one <div class=\"scene\" id=\"sc%d\"> (found %d)" % (i, k))
 
+# full-screen product clips: a muted 1080x1920 video over the stage for the whole scene, a dark band at the
+# bottom, and white captions in that band while it plays (times from timing.json, so re-run after the real take)
+clips_html, clip_js = "", []
+for i, sc in enumerate(cfg["scenes"]):
+    if not sc.get("clip"):
+        continue
+    if not os.path.exists(os.path.join(D, sc["clip"])):
+        sys.exit("scene %d: clip %s not found (record it with record_page.mjs)" % (i, sc["clip"]))
+    a = 0.0 if i == 0 else round(timing["lines"][i]["start"] - 0.05, 3)
+    b = round(timing["lines"][i + 1]["start"] - 0.05, 3) if i + 1 < n else total
+    clips_html += ('      <video id="clip%d" class="clip" src="%s" muted playsinline data-start="%s" data-duration="%s" '
+                   'data-track-index="%d" style="position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;'
+                   'background:#0e131a"></video>\n' % (i, sc["clip"], a, round(b - a, 3), 10 + i))
+    clips_html += ('      <div id="clipband%d" class="clip" data-start="%s" data-duration="%s" data-track-index="%d" '
+                   'style="position:absolute;left:0;right:0;bottom:0;height:420px;'
+                   'background:linear-gradient(180deg,rgba(8,10,20,0),rgba(8,10,20,.82) 45%%,rgba(8,10,20,.9))"></div>\n'
+                   % (i, a, round(b - a, 3), 40 + i))
+    clip_js.append('      capsOn(%s); capsOff(%s);' % (a, b))
+if clip_js:
+    beats = ('      // full-screen clips (intro.json "clip"): captions sit in the dark band and turn white\n'
+             '      const capsOn = (t) => { tl.set("#caps", { top: 1650 }, t); tl.set(".cap", { color: "#fff", textShadow: "0 4px 18px rgba(0,0,0,.6)" }, t); };\n'
+             '      const capsOff = (t) => { tl.set("#caps", { top: 1150 }, t); tl.set(".cap", { color: "#16161d", textShadow: "none" }, t); };\n'
+             + "\n".join(clip_js) + "\n" + beats)
+
 audio = "assets/mix.wav" if os.path.exists(os.path.join(D, "assets", "mix.wav")) else "assets/vo.wav"
 html = open(os.path.join(here, "product_intro_template.html")).read()
 for k, v in {"{{TOTAL}}": str(total), "{{PILL}}": cfg["pill"], "{{SCENES}}": scenes_html, "{{CAPS}}": cap_html,
-             "{{BEATS}}": beats, "{{AUDIO}}": audio, "{{BG0}}": cfg["scenes"][0].get("bg") or PALETTE[0]}.items():
+             "{{BEATS}}": beats, "{{AUDIO}}": audio, "{{CLIPS}}": clips_html, "{{BG0}}": cfg["scenes"][0].get("bg") or PALETTE[0]}.items():
     html = html.replace(k, v)
 open(os.path.join(D, "index.html"), "w").write(html)
-print("scenes %d · captions %d · length %.1f s%s · audio %s" % (n, len(caps), total, " (placeholder)" if placeholder else "", audio))
+print("scenes %d · captions %d · length %.1f s%s · audio %s%s" % (n, len(caps), total, " (placeholder)" if placeholder else "", audio,
+      " · full-screen clips in scenes " + ", ".join(str(i) for i, sc in enumerate(cfg["scenes"]) if sc.get("clip")) if clip_js else ""))

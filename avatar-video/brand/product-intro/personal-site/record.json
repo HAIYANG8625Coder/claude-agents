@@ -1,0 +1,10 @@
+{
+ "url": "https://haiyang8625coder.github.io/",
+ "dark": true,
+ "localStorage": {"lang": "zh"},
+ "clips": {
+  "hook": [["wait", 3300], ["scroll", "#series", 1900, -40], ["wait", 300], ["scroll", "#projects", 1200, -40], ["wait", 3000]],
+  "tour": [["wait", 2100], ["lift", "#term", 230, 1200], ["wait", 2700], ["scroll", "#projects", 1500, -40], ["wait", 1400],
+           ["click", "#lang-en"], ["wait", 1600], ["click", "#lang-zh"], ["wait", 800], ["scroll", "#videos", 3500, -40], ["wait", 5000]]
+ }
+}
