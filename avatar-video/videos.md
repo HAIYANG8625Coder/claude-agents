@@ -379,7 +379,7 @@ What to improve next time: read the previous episode's playlist and thumbnail fr
 - Tooling added: science_anim.py `fly`, `B()`, `〔shown|spoken〕`, duplicate-id check; product_intro_mix.py `music` plan, `hits`, sidechain ducking, beats.json.
 - Voiced: one HeyGen take (free model, 98 s) at pace 0.92 + 12 holds (+10.8 s) → `renders/2026-12-06-microwave-v2_2026-12-06_23-02-05.mp4` (1:58, peak −1.1 dB, no black frames, no gaps). Music 7.5 dB under the voice in pauses; hits turned down to 0.3 after they peaked 10 dB over the voice. Fixed: heat-scene molecule ids `w*` clashed with wave paths `#w2`/`#w7`.
 
-## 2026-12-08 — 新加坡找工作，10 个网站 (waiting for Michael's verdict)
+## 2026-12-08 — 新加坡找工作，10 个网站 (APPROVED, published on XHS 2026-12-08)
 Platform: xhs · Length: 84.1 s · 9:16 · Folder: videos/2026-12-08-sg-job-sites (build.py writes script.json + index.html) · Render: renders/sg-jobs.mp4 (9.8 MB)
 Source: WeChat article by 新加坡狮城椰子 (2026-12-07) as a lead, each site opened on its own domain; MOM pass rules; SPF mid-year 2026 scam brief. Dropped unverified claims (Indeed MRT search, year-on-year vacancy drop); FreelanceZone showed 16 jobs and the article's /fz-jobs link was dead.
 Voice: one HeyGen take, pace 0.92. LinkedIn screenshot had the Google sign-in box with Michael's email: removed from the page before the shot used.

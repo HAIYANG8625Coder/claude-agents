@@ -595,3 +595,4 @@ Michael: "publish it now, and add all the official websites as the comment" (msg
 Slot: off-plan
 Post file: x-assistant/xhs-sg-job-sites-post.md · video: avatar-video/videos/2026-12-08-sg-job-sites/renders/sg-jobs.mp4
 Comment with the 10 site addresses posted. PROBLEM: shift+Return line breaks were dropped by the comment box, so numbers run into the addresses (e.g. "gov.sg2 sg.jobstreet.com3"). Asked Michael whether to delete it and repost on one line with ｜ separators.
+Update (msg 1742 "delete and comment new"): the broken comment was deleted and reposted on one line with ｜ separators; verified on the note page (1 comment, all 10 addresses separate). Lesson: the rednote web comment box drops line breaks, so write multi-item comments on one line with ｜.
