@@ -15,7 +15,8 @@ claude-agents/
 │  ├─ outlook-email/
 │  ├─ diagrams/                    chart-draw: clean SVG diagrams for docs
 │  ├─ playlet/                       short-drama: AI vertical short dramas, series plan → posted episodes
-│  └─ app-builder/                   mobile-app: idea → H5 prototype review → iOS + Android app
+│  └─ app-builder/                   mobile-app: idea → H5 prototype review → iOS + Android app;
+│                                    personal-site: profiles → self-intro site → GitHub Pages
 ├─ agents/                           always-on agents: programs that run on their own schedule
 │  ├─ stats-agent/                   PLAN.md, agent.py, memory/instructions.md
 │  ├─ ai-podcast/                    PLAN.md, podcast.py, capture.py, ledger.py, tts.py, sources.json, memory/
@@ -232,6 +233,23 @@ idea → plan (F1…Fn) → H5 prototype ⇄ user review → approved → Expo a
 | `…/scripts/compose-play.js` | Frames phone screenshots as 1080×1920 Google Play images with captions, and draws the feature graphic |
 
 Needs Node, Xcode (iOS) and JDK 17 + the Android SDK (Android); the skill walks through installing them. Each app lives in its own repo, not in this one.
+
+### Personal site
+
+`/personal-site` builds a self-introduction website from someone's real public profiles, the way [haiyang8625coder.github.io](https://haiyang8625coder.github.io/) was made: facts from GitHub, X, YouTube and Xiaohongshu, a look taken from their own profile picture, real screenshots and real numbers, a private Artifact preview to review, then GitHub Pages at `<username>.github.io` and a link from their GitHub profile (both only after a yes).
+
+```
+collect facts → pick the look (from the avatar) → build → check (phone, dark, both languages)
+             → Artifact preview ⇄ review → GitHub Pages → link profiles → memory
+```
+
+| Path | What it is |
+|---|---|
+| `plugins/app-builder/skills/personal-site/SKILL.md` | The 8 steps, where each fact comes from, and the gates (public repo, profile changes, no guessed facts) |
+| `…/references/design.md` | The hero and section recipes that made the page feel alive, and the rules that keep it clean |
+| `…/scripts/build.py` | One source page → an Artifact file with inlined images, or a GitHub Pages folder with `img/` and meta tags |
+| `…/scripts/shoot.sh` | Screenshot a live site with headless Chrome as a small JPEG |
+| `…/assets/example-src.html`, `example-site.json` | Michael's real page as the worked example |
 
 ## Outlook email (plugin `outlook-email`)
 

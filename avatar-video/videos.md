@@ -388,3 +388,8 @@ Voice: one HeyGen take, pace 0.92. LinkedIn screenshot had the Google sign-in bo
 Style: H · article deep-dive (series 2 dark console) · Platform: YouTube (https://youtu.be/UzZ9zwvulD0) + 小红书 · Length: 9:36 · Folder: videos/2026-12-08-agent-s2-ep7
 Source: our own ep07 code and runs; Claude Code monitoring docs
 What to improve next time: check polyphonic characters (行 háng) before the take; a homophone in script.json with the right caption fixes one chapter cheaply.
+
+## 2026-12-08 — 个人主页教程：为什么做、怎么做、personal-site skill (v2, waiting for Michael)
+Style: J · product intro · Platform: xhs · Length: 2:36 (156.5 s) · 9:16 · Folder: videos/2026-12-08-personal-site · Render: renders/2026-12-08-personal-site_2026-12-08_21-26-27.mp4 (30.7 MB)
+v1 → v2 (Michael's notes): the live site plays full screen (record_hook.mjs hook|tour, 1080×1920 screen recordings) instead of a small phone frame; dropped the "0 lines of code / 15 minutes" angle; added why (scattered platforms → one link → it's yours, free on GitHub Pages) and a card on what the personal-site skill does.
+Voice: one HeyGen take, pace 0.92. Music fd9688e1 at 0.11 (copied from the lion-panda folder) + 10 effects. Site clips re-timed to the real word times. QA: peak −1.0 dB, no gaps. v1 screenshot: the guessed Chinese name is covered.

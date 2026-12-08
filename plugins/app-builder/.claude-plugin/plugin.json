@@ -1,10 +1,20 @@
 {
   "name": "app-builder",
-  "version": "0.1.0",
-  "description": "Turn one app idea into a real iOS + Android app: plan, H5 prototype the user reviews and approves, Expo build, simulator and emulator tests, App Store and Google Play prep.",
+  "version": "0.2.0",
+  "description": "Turn an idea into a real app or site: iOS + Android apps (plan, H5 prototype the user approves, Expo build, simulator and emulator tests, store prep) and personal self-intro websites deployed to GitHub Pages.",
   "author": {
     "name": "Michael Yang"
   },
   "repository": "https://github.com/HAIYANG8625Coder/claude-agents",
-  "keywords": ["app", "ios", "android", "expo", "react-native", "prototype"]
+  "keywords": [
+    "app",
+    "ios",
+    "android",
+    "expo",
+    "react-native",
+    "prototype",
+    "website",
+    "portfolio",
+    "github-pages"
+  ]
 }

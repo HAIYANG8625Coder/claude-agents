@@ -1,0 +1,13 @@
+{
+  "url": "https://haiyang8625coder.github.io/",
+  "title": "Hai Yang · Michael",
+  "description": "Hai Yang (Michael): big data engineer in Singapore becoming an AI agent engineer in public. Agent video series, code, apps and sites.",
+  "og_image": "img/avatar-big.jpg",
+  "x_handle": "@michaelyang0827",
+  "videos_placeholder": "<div class=\"rail\" id=\"rail\">VIDEOS</div>",
+  "videos_open": "<div class=\"rail\" id=\"rail\">",
+  "videos": [
+    {"id": "W-82Pjn7EEI", "label": "S2 · EP1", "title": "第 1 集：多用户隔离", "sub": "两个人共用一个 Agent，A 读到了 B 的文件"},
+    {"id": "ooUiiyRHx6w", "label": "S2 · EP2", "title": "第 2 集：权限规则", "sub": "公司定的规则，怎么让 Agent 改不掉"}
+  ]
+}
