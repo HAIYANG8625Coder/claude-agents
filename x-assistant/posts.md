@@ -577,3 +577,15 @@ Michael: "xhs changed, also change the cover of youbute if no need to rerender" 
 
 ## 2026-12-06 (source comments) — ep6 YouTube, ep5 and ep6 XHS
 Michael: "1 2" (msg 1718). Comment "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent" posted as the author on https://youtu.be/7YBK6Cv2ea0 (ep6, verified on the watch page), on the XHS ep5 note 企业级Agent第5集：密钥保护 and on the XHS ep6 note 企业级Agent第6集：多租户隔离 (each shows 1 comment). All series 2 source comments are now done for ep2 to ep6 on both platforms (ep1 not asked).
+
+## 2026-12-06 (小红书) — AI做App｜没写代码，苹果安卓都能用
+Posted via creator.rednote.com (发布成功, 17:16 SGT) · public · video 2:28 · first-frame cover (no 智能推荐封面 offered; frame 0 is the "0 行代码" hook) · AI synthesis declaration on (笔记含AI合成内容) · auto-linked to the campaign 独立开发者 · 报上Demo来 · topics #AI编程 #ClaudeCode #App开发 #零代码 #记账App (all five linked; #AI编程 needed a retype)
+Style: video
+Slot: off-plan (Michael: "just post it directly", 6 Dec; the planned slot was 20:30 Sun 2026-12-06) · Topic: main
+Post file: x-assistant/xhs-lion-panda-app-post.md · upload copy: avatar-video/videos/2026-12-06-lion-panda-intro/renders/lion-panda-xhs.mp4 (5 MB, 720p of the 28.5 MB render)
+
+## 2026-12-07 (小红书) — 微波炉没有火，饭为什么会烫？
+Posted via creator.rednote.com (发布成功, 08:24 SGT) · public · video 1:58 (16:9) · first-frame cover (no 智能推荐封面 offered; frame 0 is the hook 没有火，饭为什么会烫？ over the oven) · AI synthesis declaration on (笔记含AI合成内容) · topics #微波炉 #科普 #涨知识 #物理 #AI做视频 (all five linked)
+Style: video (preset K 科普动画, first one)
+Slot: off-plan (Michael: "Publish now", 7 Dec; the planned slot was 12:30 Mon 2026-12-07) · Topic: other
+Post file: x-assistant/xhs-microwave-post.md · upload copy: avatar-video/videos/2026-12-06-microwave-v2/renders/microwave-xhs.mp4 (4.3 MB, 720p of the 36 MB render)

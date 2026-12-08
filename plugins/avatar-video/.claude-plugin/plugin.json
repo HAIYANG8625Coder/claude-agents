@@ -1,7 +1,7 @@
 {
   "name": "avatar-video",
-  "version": "0.6.2",
-  "description": "Videos in my cloned voice (or HeyGen digital twin), scripted, reviewed and edited with HyperFrames: short vertical clips and long 16:9 article deep-dives.",
+  "version": "0.8.0",
+  "description": "Videos in my cloned voice (or HeyGen digital twin), scripted, reviewed and edited with HyperFrames: short vertical clips, long 16:9 article deep-dives and 16:9 science animations.",
   "author": {
     "name": "Michael Yang"
   },

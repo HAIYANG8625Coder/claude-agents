@@ -13,7 +13,7 @@
     {
       "name": "avatar-video",
       "source": "./plugins/avatar-video",
-      "description": "Videos in my cloned voice (or HeyGen digital twin), scripted, reviewed and edited with HyperFrames: short vertical clips and long 16:9 article deep-dives."
+      "description": "Videos in my cloned voice (or HeyGen digital twin), scripted, reviewed and edited with HyperFrames: short vertical clips, long 16:9 article deep-dives and 16:9 science animations."
     },
     {
       "name": "outlook-email",
@@ -29,6 +29,11 @@
       "name": "playlet",
       "source": "./plugins/playlet",
       "description": "AI vertical short dramas in Chinese with Buzzy (gpt-image-2 + Seedance): storyboard with a hook, keyframes, review, edit, mix and TikTok posting."
+    },
+    {
+      "name": "app-builder",
+      "source": "./plugins/app-builder",
+      "description": "Turn one app idea into a real iOS + Android app: plan, H5 prototype the user reviews and approves, Expo build, simulator and emulator tests, App Store and Google Play prep."
     }
   ]
 }
