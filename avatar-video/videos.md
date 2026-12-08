@@ -383,3 +383,8 @@ What to improve next time: read the previous episode's playlist and thumbnail fr
 Platform: xhs · Length: 84.1 s · 9:16 · Folder: videos/2026-12-08-sg-job-sites (build.py writes script.json + index.html) · Render: renders/sg-jobs.mp4 (9.8 MB)
 Source: WeChat article by 新加坡狮城椰子 (2026-12-07) as a lead, each site opened on its own domain; MOM pass rules; SPF mid-year 2026 scam brief. Dropped unverified claims (Indeed MRT search, year-on-year vacancy drop); FreelanceZone showed 16 jobs and the article's /fz-jobs link was dead.
 Voice: one HeyGen take, pace 0.92. LinkedIn screenshot had the Google sign-in box with Michael's email: removed from the page before the shot used.
+
+## 2026-12-08 — 从零做企业级 Agent 第 7 集：审计日志
+Style: H · article deep-dive (series 2 dark console) · Platform: YouTube (https://youtu.be/UzZ9zwvulD0) + 小红书 · Length: 9:36 · Folder: videos/2026-12-08-agent-s2-ep7
+Source: our own ep07 code and runs; Claude Code monitoring docs
+What to improve next time: check polyphonic characters (行 háng) before the take; a homophone in script.json with the right caption fixes one chapter cheaply.

@@ -596,3 +596,13 @@ Slot: off-plan
 Post file: x-assistant/xhs-sg-job-sites-post.md · video: avatar-video/videos/2026-12-08-sg-job-sites/renders/sg-jobs.mp4
 Comment with the 10 site addresses posted. PROBLEM: shift+Return line breaks were dropped by the comment box, so numbers run into the addresses (e.g. "gov.sg2 sg.jobstreet.com3"). Asked Michael whether to delete it and repost on one line with ｜ separators.
 Update (msg 1742 "delete and comment new"): the broken comment was deleted and reposted on one line with ｜ separators; verified on the note page (1 comment, all 10 addresses separate). Lesson: the rednote web comment box drops line breaks, so write multi-item comments on one line with ｜.
+
+## 2026-12-08 (YouTube) — 从零做企业级 Agent 第 7 集：审计日志｜谁做了什么，日志有没有被改过
+Link: https://youtu.be/UzZ9zwvulD0 · Public · video, 9:36
+Post file: x-assistant/yt-s2-ep7-post.md
+Video: avatar-video/videos/2026-12-08-agent-s2-ep7/renders/ep7-upload.mp4 (8.4 MB, 720p copy of the 32 MB render)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · thumbnail renders/cover.png · language Chinese (Simplified). Copyright check: no issues.
+
+## 2026-12-08 (小红书) — 企业级Agent第7集：审计日志
+Posted via creator.rednote.com (published=true, 12:30 SGT, 审核中 at posting) · public · video 9:35 · first-frame cover · AI synthesis declaration on · topics #AIAgent #企业级Agent #AI编程 #从零做Agent (all four linked) · auto-linked to the campaign 独立开发者 · 报上Demo来
+Post file: x-assistant/xhs-s2-ep7-post.md
