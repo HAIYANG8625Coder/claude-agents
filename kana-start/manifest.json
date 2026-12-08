@@ -1,9 +1,0 @@
-{
-  "name": "Kana Start — Japanese for beginners",
-  "short_name": "Kana Start",
-  "start_url": "./index.html#home",
-  "display": "standalone",
-  "background_color": "#f7f3ec",
-  "theme_color": "#f7f3ec",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
-}

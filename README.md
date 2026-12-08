@@ -24,8 +24,7 @@ claude-agents/
 │                                    plus HeyGen's third-party skills pinned in skills-lock.json
 ├─ x-assistant/                      data for x-assistant: playbook, posts log, cards
 ├─ avatar-video/                     data for avatar-video: brand, video templates (9:16, 16:9, science), tools
-├─ playlet/                          data for playlet: series bibles, storyboards, episode assets (media git-ignored)
-└─ kana-start/                       Kana Start: Japanese learning website for beginners (web + H5), no build step
+└─ playlet/                          data for playlet: series bibles, storyboards, episode assets (media git-ignored)
 ```
 
 **Adding something new**
@@ -238,9 +237,9 @@ Needs Node, Xcode (iOS) and JDK 17 + the Android SDK (Android); the skill walks 
 
 Reads, searches and summarizes Outlook email through Claude in Chrome. Read-only unless I say otherwise.
 
-## Kana Start (`kana-start/`)
+## Kana Start (own repo)
 
-A Japanese learning website for complete beginners that works on desktop and phones (H5). It teaches hiragana and katakana five sounds at a time with memory hints and audio, then words and survival phrases. Quizzes bring back missed items sooner. Plain HTML, CSS and JS: serve the folder with any static server. `build_single.py` bundles it into one HTML file for publishing as a Claude artifact. Details in [kana-start/README.md](kana-start/README.md).
+A Japanese learning website for complete beginners that works on desktop and phones (H5): a guide to how Japanese works, hiragana and katakana with audio and memory hints, quizzes, words and survival phrases. It lives in its own repo, [HAIYANG8625Coder/kana-start](https://github.com/HAIYANG8625Coder/kana-start), and is live at https://haiyang8625coder.github.io/kana-start/.
 
 ## Design principles
 
