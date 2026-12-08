@@ -1,0 +1,24 @@
+c1 gt_axAuHv__IV8SSWR-axSvODZIVStCu9CW
+m1 gt_axAuHv__IV8SSWR-axSvODZIVStCu9CX
+x1 gt_axAuHv__IV8SSWR-axSvOBq1WRjhGmKy
+m2a gt_axAuHv__IV8SSWR-axSvORq1WRjhGmKz
+m2b gt_axAuHv__IV8SSWR-axSvOhq1WRjhGmK0
+m3 gt_axAuHv__IV8SSWR-axSvOhq1WRjhGmK1
+x2 gt_axAuHv__IV8SSWR-axSvOxq1WRjhGmK2
+i1 gt_axAuHv__IV8SSWR-axSvOxq1WRjhGmK5
+x3a gt_axAuHv__IV8SSWR-axSvPBq1WRjhGmK7
+p1 gt_axAuHv__IV8SSWR-axSvPBq1WRjhGmK9
+x3b gt_axAuHv__IV8SSWR-axSvPBq1WRjhGmK-
+x4 gt_axAuHv__IV8SSWR-axSvPRq1WRjhGmLA
+score gt_axAuHv__IV8SSWR-axSufTZIVStCu9AQ
+roomtone gt_axAuHv__IV8SSWR-axSufTZIVStCu9AS
+kf haze-city 4316aa9d / m1 1913458a / x1-door 1c4136b3 / m2 f4e0fc08 / x2 bd6bad38 / x3-floor 3912f0c8
+
+STATUS 2026-12-06: Buzzy "insufficient credit". Running: c1, x1, i1. Failed (resubmit with same prompt after top-up): m1, m2a, m2b, m3, x2 (canvas error), x3a, p1, x3b, x4.
+Sandbox /workspace/ep7: build-lib.sh review.sh mix.sh voice-lock.sh voice-check.py score.mp3 roomtone-n.wav (normalised to -19 dB mean)
+Score https://res-prod.buzzy.now/file-service/77d479a9-c9a3-4fd5-b7e2-b8df0917f8ac.mp3
+Room tone https://res-prod.buzzy.now/file-service/d3a29ba8-aff0-48c3-a8e1-a19df5ea98fe.mp3
+c1 done: https://res-prod.buzzy.now/file-service/88151e54-0115-39fe-b887-9e2755a84ff7.mp4 (ep7/c1.mp4)
+x1 done: https://res-prod.buzzy.now/file-service/a6d9ac01-33da-3b13-9c88-dd2f6b6acb24.mp4 (ep7/x1.mp4)
+i1 still running at pause; check its task id first.
+PAUSED until Buzzy monthly credits renew (~12 Dec 2026; Pro plan since 12 Nov). Balance was 79.

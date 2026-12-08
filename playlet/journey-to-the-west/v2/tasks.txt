@@ -1,0 +1,23 @@
+# v2 classic-style assets, Buzzy project 6b135b4c27a65ba533ea6424
+monkey-king gt_axNbTCemW6Uz6mQkaxNtLDZIVStCuulI https://res-prod.buzzy.now/file-service/87fefa5a-89a5-4453-8041-ac61e1ae3c5f.png
+troop-gibbon gt_axNbTCemW6Uz6mQkaxNtrTZIVStCuul2
+heaven-cast gt_axNbTCemW6Uz6mQkaxNtrTZIVStCuul4
+loc-mountain gt_axNbTCemW6Uz6mQkaxNtrTZIVStCuul5
+loc-waterfall gt_axNbTCemW6Uz6mQkaxNtrjZIVStCuul6
+loc-cave gt_axNbTCemW6Uz6mQkaxNtrjZIVStCuul8
+loc-heaven gt_axNbTCemW6Uz6mQkaxNtrjZIVStCuul9
+troop-gibbon https://res-prod.buzzy.now/file-service/b14cbd59-48e5-4a84-91f1-201a8491d827.png
+heaven-cast https://res-prod.buzzy.now/file-service/bc2f4053-928b-4c35-87e1-3030aeccb6c6.png
+loc-mountain https://res-prod.buzzy.now/file-service/b74895dd-4c80-49c7-a297-7fdbdc3dcf83.png
+loc-waterfall https://res-prod.buzzy.now/file-service/8109c50f-bdae-448c-8c82-6616716f9b9c.png
+loc-cave https://res-prod.buzzy.now/file-service/95924d75-ff14-4584-861f-5e033a8328ba.png
+loc-heaven https://res-prod.buzzy.now/file-service/e6c9daef-9168-4ef0-b050-a74f076be6f0.png
+heaven-cast-fix gt_axNbTCemW6Uz6mQkaxNuQTZIVStCuunL
+loc-heaven-fix gt_axNbTCemW6Uz6mQkaxNuQTZIVStCuunN
+kf-c06 gt_axNbTCemW6Uz6mQkaxNuQbFly6R1jtTW
+heaven-cast(fixed) https://res-prod.buzzy.now/file-service/f28521c7-06bf-4672-b8ac-9cb84f228bbe.png
+loc-heaven(fixed) https://res-prod.buzzy.now/file-service/cb413b2f-a4c2-4253-abbf-6d21875c345a.png
+kf-c06 https://res-prod.buzzy.now/file-service/38e429c0-2bb8-4536-8d0f-0d2ca522eee0.png
+test-seedance2-1080p gt_axNbTCemW6Uz6mQkaxNvCLFly6R1jtVR
+test-minimax-h3-2k gt_axNbTCemW6Uz6mQkaxNvCbFly6R1jtVS
+final-v2-1080p https://res-prod.buzzy.now/file-service/240e5db2-26d0-416b-a39f-b27ed0f7f2d2.mp4 (master 213MB only in Buzzy sandbox /workspace/v2/ep1-stone-monkey-v2.mp4)
