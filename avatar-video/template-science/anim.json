@@ -1,0 +1,62 @@
+{
+ "series": "一分钟科普 · 主题",
+ "voice": true,
+ "fly": true,
+ "music": [
+  {
+   "file": "assets/music/journey.wav",
+   "at_scene": 0,
+   "from": 0
+  },
+  {
+   "file": "assets/music/calm.wav",
+   "at_scene": 2,
+   "from": 0,
+   "vol": 0.8
+  },
+  {
+   "file": "assets/music/finale.wav",
+   "at_scene": 3,
+   "from": 18
+  }
+ ],
+ "scenes": [
+  {
+   "lines": [
+    "你每天都用的这个东西，里面没有你以为的那个零件。",
+    "可它却能把事办成。"
+   ],
+   "hits": [
+    [
+     "把事办成",
+     "impact-bass-1"
+    ]
+   ],
+   "hold": 0.6
+  },
+  {
+   "lines": [
+    "我们倒回去，跟上它——",
+    "镜头放大一千万倍，钻进一个小东西。"
+   ],
+   "sfx": "riser",
+   "hold": 1.0
+  },
+  {
+   "lines": [
+    "这一招，最早是一个意外发现的。"
+   ],
+   "sfx": "none",
+   "hold": 0.8
+  },
+  {
+   "lines": [
+    "你用它的那一刻，",
+    "都是它们一起转身，一起碰撞，忙出来的。"
+   ],
+   "sfx": "sparkle",
+   "hold": 2.5
+  }
+ ],
+ "_how": "Replace every scene with your script (SKILL.md step 3). 【keyword】 shows gold; 〔1945|一九四五〕 shows digits, voice reads words."
+}

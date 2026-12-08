@@ -490,3 +490,102 @@ Video: avatar-video/videos/2026-11-29-muse-intro/renders/muse-intro-upload.mp4 (
 Style: video (style C bold type in the 小西设计所 look, voice-video, no avatar, vertical)
 Slot: 20:30 Mon 2026-11-30 · Topic: main (Michael: "Yes, schedule it", 29 Nov)
 AI-content declaration: 笔记含AI合成内容 · public, scheduled with 定时发布 (note list showed 审核中 · 定时发布 2026/11/30 20:30)
+
+## 2026-12-01 (Xiaohongshu, scheduled) — AI做网站｜没写代码，半小时上线
+Post file: x-assistant/xhs-agent-website-post.md (title 16/20, body+topics 702/1000 as approved; editor showed 773 characters with topic tags)
+Topics: #ClaudeCode #AIAgent #做网站 #新加坡旅游 #AI编程 (all five linked; #AI编程 is a campaign topic and shows without the [话题] marker, so it was re-added once by mistake and ended up last)
+Video: avatar-video/videos/2026-11-29-agent-website/renders/agent-website-v1-upload.mp4 (9.4 MB, crf 28 copy of the 47 MB render, 1:50) · cover: first frame (the 没写一行代码 · 网站上线了 hook); no recommended covers were shown
+Style: video (style B screen tutorial: live-site recordings, Michael's two chat screenshots, his verbatim prompts, chapter bar; voice-video, no avatar, vertical)
+Slot: 12:30 Tue 2026-12-01 · Topic: main (Michael: "Yes, schedule it", 29 Nov; 30 Nov already had the Muse note)
+AI-content declaration: 笔记含AI合成内容 · public, scheduled with 定时发布 (note list showed 审核中 · 定时发布 2026/12/1 12:30)
+Note: #AI编程 auto-linked the campaign "独立开发者·报上Demo来" and it was left linked this time (the note is an indie-built demo site); earlier notes unlinked it
+
+## 2026-12-01 (Xiaohongshu) — 20种攻击，打Agent权限规则
+Post file: x-assistant/xhs-s2-ep3-post.md (title 16/20, body+topics 495/1000 as approved; editor counter 477/1000 without the topic suffixes)
+Topics: #AIAgent #企业级Agent #AI编程 #从零做Agent (all four linked)
+Video: avatar-video/videos/2026-11-29-agent-s2-ep3/renders/agent-s2-ep3-upload.mp4 (8.2 MB, 720p 6 fps copy of the 66.9 MB render, 19:40) · cover: first frame (自己打自己 / 规则漏了几条)
+Style: video (series 2 dark console, 16:9, voice-video, no avatar)
+Slot: off-plan (Michael: "Publish it for me both xhs and YouTube"; published 2026/12/1 23:41 SGT, note list showed 审核中; second note today after AI做网站 at 12:30) · Topic: main
+AI-content declaration: 笔记含AI合成内容 · public · auto-linked campaign "独立开发者·报上Demo来" unlinked before publishing
+Comment: 源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent (posted 2026-12-03 17:2x SGT after the note passed review; 0 comments before; an accidental star on the note was removed)
+
+## 2026-12-01 (YouTube) — 我们用 20 种攻击打自己的 Agent 权限规则｜从零做企业级 Agent 第 3 集
+Link: https://youtu.be/40Sa2Lb7-Lg · Public · video, 19:40
+Post file: x-assistant/yt-s2-ep3-post.md (title 44/100, description 699/5000, 11 chapters, 18 tags)
+Video: avatar-video/videos/2026-11-29-agent-s2-ep3/renders/agent-s2-ep3-upload.mp4 (8.2 MB, 720p 6 fps copy of the 66.9 MB render)
+Settings: not made for kids · no paid promotion · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail renders/cover.png · copyright check: no issues
+Approval: Michael: "Publish it for me both xhs and YouTube", 1 Dec
+Comment (Michael: "Ok", 1 Dec): "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent", posted as the channel, verified on the watch page
+
+## 2026-12-02 (Xiaohongshu) — 巴菲特去世：他留下的四课
+Post file: x-assistant/xhs-buffett-post.md (title 12/20, body 387/1000 in the editor)
+Topics: #巴菲特 #价值投资 #长期主义 #慈善 (all four linked)
+Video: avatar-video/videos/2026-12-02-buffett/renders/buffett-upload.mp4 (2.0 MB, 720p copy of the 12.6 MB render, 2:27) · cover: first frame
+Style: video (black and gold tribute, 9:16, voice-video, no avatar)
+Slot: off-plan (Michael: "post it", 2 Dec; news and tribute note) · Topic: other
+AI-content declaration: 笔记含AI合成内容 · public · 发布成功 page shown
+Sources: CNBC and ABC (RESEARCH.md in the video folder); Michael asked for 回馈社会 / 捐赠 wording and a longer life story.
+
+## 2026-12-03 (Xiaohongshu) — 26种攻击，沙盒挡住几种
+Post file: x-assistant/xhs-s2-ep4-post.md (title 11/20)
+Topics: #AIAgent #企业级Agent #AI编程 #从零做Agent (all four linked; #AI编程 needed a delete and retype)
+Video: avatar-video/videos/2026-12-03-agent-s2-ep4/renders/agent-s2-ep4-xhs.mp4 (9.6 MB, 720p copy of the 50.8 MB render, 14:49) · cover: first frame
+Style: video (series 2 console look, 16:9, article-explainer)
+Slot: off-plan (Michael: "both", 3 Dec) · Topic: main
+AI-content declaration: 笔记含AI合成内容 · public · 发布成功 page shown
+
+## 2026-12-03 (YouTube) — 我们给 Agent 加了沙盒：26 种攻击挡住几种｜从零做企业级 Agent 第 4 集
+Link: https://youtu.be/t20R_wEbNR4 · Public · video, 14:49
+Post file: x-assistant/yt-s2-ep4-post.md
+Video: avatar-video/videos/2026-12-03-agent-s2-ep4/renders/agent-s2-ep4-xhs.mp4 (9.6 MB, 720p copy of the 50.8 MB render)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail renders/cover.png
+
+## 2026-12-03 (YouTube) — 我们把密钥从 Agent 手里拿走：10 种偷法，8 种对 0 种｜从零做企业级 Agent 第 5 集
+Link: https://youtu.be/q7lU0XIdEOM · Public · video, 12:10
+Post file: x-assistant/yt-s2-ep5-post.md
+Video: avatar-video/videos/2026-12-03-agent-s2-ep5/renders/ep5-xhs.mp4 (7.6 MB, 720p copy of the 41.8 MB render)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · thumbnail renders/cover.png
+
+## 2026-12-03 (小红书) — 10种偷法，钥匙放哪里
+Posted via creator.rednote.com (发布成功) · public · video 12:10 · first-frame cover · AI synthesis declaration on · topics #AIAgent #企业级Agent #AI编程 #从零做Agent
+Slot: off-plan
+Post file: x-assistant/xhs-s2-ep5-post.md · upload copy: avatar-video/videos/2026-12-03-agent-s2-ep5/renders/ep5-xhs.mp4
+
+## 2026-12-03 (小红书 comment) — ep4 note 26种攻击，沙盒挡住几种
+Comment (Michael: "Comment first"): "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent", posted as the author, verified on the note page (1 comment). Ep5 note was still 审核中 (23:28): post the same comment when it passes.
+
+## 2026-12-04 (YouTube comments) — source link on ep4 and ep5
+Comment "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent" posted as the channel owner on https://youtu.be/t20R_wEbNR4 (ep4) and https://youtu.be/q7lU0XIdEOM (ep5). Both verified on the watch page.
+
+## 2026-12-04 (YouTube) — 两家公司，一个进程：16 种偷法，3 种对 0 种｜从零做企业级 Agent 第 6 集
+Link: https://youtu.be/7YBK6Cv2ea0 · Public · video, 13:32
+Post file: x-assistant/yt-s2-ep6-post.md
+Video: avatar-video/videos/2026-12-04-agent-s2-ep6/renders/ep6-xhs.mp4 (9.1 MB, 720p copy of the 45 MB render, mono 40k audio)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · thumbnail renders/cover.png · language Chinese (Simplified). Copyright check: no issues. (First published with the wrong playlist and auto thumbnail; fixed right after.)
+
+## 2026-12-04 (小红书) — 两家公司一个服务，偷得到吗
+Posted via creator.rednote.com (published=true) · public · video 13:31 · first-frame cover · AI synthesis declaration on · topics #AIAgent #企业级Agent #AI编程 #从零做Agent (all four linked; #AI编程 needed delete and retype)
+Slot: off-plan
+Post file: x-assistant/xhs-s2-ep6-post.md · upload copy: avatar-video/videos/2026-12-04-agent-s2-ep6/renders/ep6-xhs.mp4
+Status at 20:45: 审核中. Ep5 note passed review (127 views), so its source comment can go up.
+
+## 2026-12-05 (YouTube + 小红书 renames) — series 2 titles follow the series 1 pattern
+Michael: "change it" (msg 1708). New pattern `从零做企业级 Agent 第N集：<主题名词>｜<一句话>`. YouTube titles changed (links unchanged): 导读 `从零做企业级 Agent 导读｜给公司用，要补哪八件事`; ep1 多用户隔离, ep2 权限规则, ep3 规则防攻击, ep4 沙盒, ep5 密钥保护, ep6 多租户隔离 (full titles in Studio). Playlist 从零做企业级 Agent（第二季） kept. XHS: ep6 note retitled `企业级Agent第6集：多租户隔离` as a test; it went back to 审核中 and kept its 37 views. Other XHS notes (ep1 to ep5, intro) wait for Michael's yes. Rule written into article-explainer, youtube-post and xhs-post skills.
+
+## 2026-12-06 (rename follow-up) — XHS titles and YouTube thumbnails for series 2
+Michael: "xhs changed, also change the cover of youbute if no need to rerender" (msg 1712). XHS titles now `企业级Agent第N集：<主题名词>` for ep1 to ep6 (多用户隔离, 权限规则, 规则防攻击, 沙盒, 密钥保护, 多租户隔离) and `企业级Agent导读：要补哪8件事`; each edit sends the note back to 审核中 and keeps views (ep3 needed a second try: the first publish click missed; the button sits at about x=713). YouTube thumbnails for the intro and ep1 to ep6 replaced with `renders/cover-topic.png` in each video folder (topic noun in cyan on line 1, hook on line 2), made by editing `#cover` in each index.html and `hyperframes snapshot --at 0`; no re-render, the in-video cover frame is unchanged.
+
+## 2026-12-06 (source comments) — ep6 YouTube, ep5 and ep6 XHS
+Michael: "1 2" (msg 1718). Comment "源码:https://github.com/HAIYANG8625Coder/build-an-enterprise-class-agent" posted as the author on https://youtu.be/7YBK6Cv2ea0 (ep6, verified on the watch page), on the XHS ep5 note 企业级Agent第5集：密钥保护 and on the XHS ep6 note 企业级Agent第6集：多租户隔离 (each shows 1 comment). All series 2 source comments are now done for ep2 to ep6 on both platforms (ep1 not asked).
+
+## 2026-12-06 (小红书) — AI做App｜没写代码，苹果安卓都能用
+Posted via creator.rednote.com (发布成功, 17:16 SGT) · public · video 2:28 · first-frame cover (no 智能推荐封面 offered; frame 0 is the "0 行代码" hook) · AI synthesis declaration on (笔记含AI合成内容) · auto-linked to the campaign 独立开发者 · 报上Demo来 · topics #AI编程 #ClaudeCode #App开发 #零代码 #记账App (all five linked; #AI编程 needed a retype)
+Style: video
+Slot: off-plan (Michael: "just post it directly", 6 Dec; the planned slot was 20:30 Sun 2026-12-06) · Topic: main
+Post file: x-assistant/xhs-lion-panda-app-post.md · upload copy: avatar-video/videos/2026-12-06-lion-panda-intro/renders/lion-panda-xhs.mp4 (5 MB, 720p of the 28.5 MB render)
+
+## 2026-12-07 (小红书) — 微波炉没有火，饭为什么会烫？
+Posted via creator.rednote.com (发布成功, 08:24 SGT) · public · video 1:58 (16:9) · first-frame cover (no 智能推荐封面 offered; frame 0 is the hook 没有火，饭为什么会烫？ over the oven) · AI synthesis declaration on (笔记含AI合成内容) · topics #微波炉 #科普 #涨知识 #物理 #AI做视频 (all five linked)
+Style: video (preset K 科普动画, first one)
+Slot: off-plan (Michael: "Publish now", 7 Dec; the planned slot was 12:30 Mon 2026-12-07) · Topic: other
+Post file: x-assistant/xhs-microwave-post.md · upload copy: avatar-video/videos/2026-12-06-microwave-v2/renders/microwave-xhs.mp4 (4.3 MB, 720p of the 36 MB render)
