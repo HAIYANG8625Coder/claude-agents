@@ -589,3 +589,9 @@ Posted via creator.rednote.com (发布成功, 08:24 SGT) · public · video 1:58
 Style: video (preset K 科普动画, first one)
 Slot: off-plan (Michael: "Publish now", 7 Dec; the planned slot was 12:30 Mon 2026-12-07) · Topic: other
 Post file: x-assistant/xhs-microwave-post.md · upload copy: avatar-video/videos/2026-12-06-microwave-v2/renders/microwave-xhs.mp4 (4.3 MB, 720p of the 36 MB render)
+
+## 2026-12-08 (小红书) — 新加坡找工作，10个网站收藏
+Michael: "publish it now, and add all the official websites as the comment" (msg 1737). Published 08:09 via creator.rednote.com (发布成功; 审核中), public, 84 s 9:16, first-frame cover, AI synthesis declaration, 5 topics.
+Slot: off-plan
+Post file: x-assistant/xhs-sg-job-sites-post.md · video: avatar-video/videos/2026-12-08-sg-job-sites/renders/sg-jobs.mp4
+Comment with the 10 site addresses posted. PROBLEM: shift+Return line breaks were dropped by the comment box, so numbers run into the addresses (e.g. "gov.sg2 sg.jobstreet.com3"). Asked Michael whether to delete it and repost on one line with ｜ separators.
