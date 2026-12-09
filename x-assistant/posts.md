@@ -620,3 +620,9 @@ Style: video
 Slot: 12:30 Wed 2026-12-09 · Topic: main
 Post file: x-assistant/xhs-short-drama-skill-post.md · upload copy: avatar-video/videos/2026-12-08-short-drama-skill/renders/short-drama-xhs.mp4 (6.7 MB, 720p of the 35 MB render)
 The playlet plugin (short-drama skill) is on GitHub main, so the install commands in the video work.
+
+## 2026-12-09 (小红书) — 不用视频模型，AI也能做科普动画
+Posted via creator.rednote.com (发布成功, 22:57 SGT) · public · video 1:33 (9:16) · first-frame cover (no 智能推荐封面 offered; frame 0 shows the 微波炉 clip and "0 个视频模型") · AI synthesis declaration on (笔记含AI合成内容) · auto-linked to the campaign 独立开发者 · 报上Demo来 · topics #ClaudeCode #AI做视频 #科普动画 #AI编程 #开源 (all five linked; #AI编程 needed a retype)
+Style: video (product-intro preset J)
+Slot: off-plan (Michael: "Publish now", 9 Dec; the planned slot was 20:30 Thu 2026-12-10; second note today after the 12:30 one) · Topic: main
+Post file: x-assistant/xhs-science-skill-post.md · upload copy: avatar-video/videos/2026-12-09-science-skill-intro/renders/skill-intro-xhs.mp4 (3 MB, 720p of the render)

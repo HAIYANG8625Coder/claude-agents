@@ -398,3 +398,10 @@ Voice: one HeyGen take, pace 0.92. Music fd9688e1 at 0.11 (copied from the lion-
 Style: J · product intro · Platform: xhs · Length: 2:35 (155.4 s) · 9:16 · Folder: videos/2026-12-08-short-drama-skill
 The product is the drama itself, so real 《凌晨三点的K线》 EP5–EP6 footage plays full screen on the hook and the step-6 edit tour (make_clips.sh cuts it, re-timed to the real words); cards use the real character sheet, EP6/EP7 keyframes and the EP6 review contact sheet. Story: the problem (faces, wrong speaker, burned-in subtitles, voices) → six steps → open source + 22 failure modes → install (playlet@claude-agents) → what to prepare (Buzzy, HeyGen; EP7 ran out of credits) → question.
 Render: renders/2026-12-08-short-drama-skill_2026-12-08_22-11-35.mp4 (35 MB). Voice: one HeyGen take, pace 0.92. The nested take session retyped words.json; replaced with HeyGen's original array from its tool-result file (identical, 642 words). Music fd9688e1 at 0.11 (copied from personal-site) + 12 effects.
+
+## 2026-12-09 · science-explainer skill intro (XHS, product-intro preset J) · 9:16 · v1 APPROVED, published on XHS 9 Dec
+- Folder `videos/2026-12-09-science-skill-intro/`; preview without voice `renders/skill-intro-preview-no-voice.mp4` (1:38 placeholder timing, music fd9688e1).
+- Angle: the 微波炉 video used no video model; 4 steps (research + chase script, pictures as code, cloned voice timed per character, HyperFrames frame-by-frame render), what Michael does (approve, publish), how to use the skill (clone, npm install, clone your voice in HeyGen, /science-explainer <topic>).
+- Hook: a 9.6 s montage of the 微波炉 video in a card (`post.py`), frames from it on the code and render cards.
+- Fixed before showing: scene-4 ids c1–c4 clashed with the caption ids (the captions' timing hid them); scene 4 overflowed the stage.
+- Voiced: one HeyGen take (free model, 85.5 s) at pace 0.92 → `renders/2026-12-09-science-skill-intro_2026-12-09_22-41-16.mp4` (1:33, peak −1.0 dB, no gaps). Music fd9688e1 at 0.11 + 10 effects. The take came back inline, so its words were saved by hand to `.voice-heygen-full/words.json`.
