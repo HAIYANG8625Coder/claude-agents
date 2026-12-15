@@ -1,0 +1,1 @@
+Pre-sales / solutions engineer pay in Singapore: median S$6,000 a month across 107 postings on MyCareersFuture (15 Nov–15 Dec). 5+ years: S$9,500. AI in the title (13 postings): S$11,000 vs S$5,825 for the rest. Advertised ranges, small AI sample. Chinese voice.

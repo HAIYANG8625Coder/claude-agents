@@ -626,3 +626,193 @@ Posted via creator.rednote.com (发布成功, 22:57 SGT) · public · video 1:33
 Style: video (product-intro preset J)
 Slot: off-plan (Michael: "Publish now", 9 Dec; the planned slot was 20:30 Thu 2026-12-10; second note today after the 12:30 one) · Topic: main
 Post file: x-assistant/xhs-science-skill-post.md · upload copy: avatar-video/videos/2026-12-09-science-skill-intro/renders/skill-intro-xhs.mp4 (3 MB, 720p of the render)
+
+## 2026-12-10 (小红书, scheduled) — 多模态模型是什么？和单模态差在哪
+Scheduled via creator.rednote.com (定时发布 2026-12-10 20:30 Asia/Singapore; note list showed 审核中 + 定时发布 2026/12/10 20:30 at 08:2x) · public · video 2:09 (16:9) · first-frame cover (no 智能推荐封面 offered; frame 0 is the fridge photo and the hook 它没有眼睛，怎么看懂这张照片？) · AI synthesis declaration on (笔记含AI合成内容) · topics #多模态 #ai #科普 #涨知识 #人工智能 (all five linked; "#AI" only offered 新建话题, so the existing #ai topic was picked)
+Style: video (preset K 科普动画, second one)
+Slot: 20:30 Thu 2026-12-10 · Topic: main (Michael: "Yes, 20:30 today")
+Post file: x-assistant/xhs-multimodal-post.md · upload copy: avatar-video/videos/2026-12-09-multimodal/renders/multimodal-xhs.mp4 (4.2 MB, 720p of the render)
+
+## 2026-12-10 (小红书) — 企业级Agent第8集：成本控制
+Published via creator.rednote.com (发布成功, 08:3x SGT) · public · video 9:30 (16:9) · first-frame cover (our designed cover card; the "倍" in the stats bar touches the Michael circle) · AI synthesis declaration on (笔记含AI合成内容) · topics #AIAgent #企业级Agent #AI编程 #从零做Agent (all four linked; #AI编程 needed one retype) · auto-linked to 独立开发者·报上Demo来
+Style: video (series 2 deep-dive)
+Slot: off-plan (Michael: "S2 EP8 posts" OK, 10 Dec; published now)
+Post file: x-assistant/xhs-s2-ep8-post.md · upload copy: avatar-video/videos/2026-12-09-agent-s2-ep8/renders/agent-s2-ep8-xhs.mp4 (8.6 MB 720p of the render)
+
+## 2026-12-10 (YouTube) — 从零做企业级 Agent 第 8 集：成本控制｜一天最多花多少钱
+Link: https://youtu.be/oFl6F9xF-to · Public · video, 9:31
+Post file: x-assistant/yt-s2-ep8-post.md
+Video: avatar-video/videos/2026-12-09-agent-s2-ep8/renders/agent-s2-ep8-xhs.mp4 (8.6 MB, 720p copy of the 30 MB render)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · thumbnail frame 0 of the video (cover card, JPG) · language Chinese (Simplified). Copyright check was still running (7%) at publish time; not re-checked.
+
+## 2026-12-10 (小红书, scheduled) — 新加坡AI岗位月薪，扒了758个招聘
+Michael: "Yes, Fri 12:30". Scheduled via creator.rednote.com 定时发布 for 2026-12-11 12:30 (note list shows 审核中 · 定时发布 2026/12/11 12:30). Public, recommended cover (已应用推荐封面), 笔记含AI合成内容, 5 topics.
+Slot: 12:30 Fri 2026-12-11 · Topic: main (AI jobs, Singapore angle)
+Post file: x-assistant/xhs-sg-ai-salaries-post.md · video: avatar-video/videos/2026-12-10-sg-ai-salaries/renders/sg-ai-salaries-xhs.mp4 (5.6 MB, 720p of the 25 MB render)
+Topics: #新加坡AI #新加坡找工作 #新加坡工资 #AI工程师 #新加坡生活
+Style: video
+Data: MyCareersFuture, 758 AI-titled postings 2026-11-10 to 12-10 (avatar-video/videos/2026-12-10-sg-ai-salaries/data/SUMMARY.md)
+
+## 2026-12-12 (小红书) — 新加坡测试岗位月薪，扒了168个招聘
+Michael: "Ok publish now" (12 Dec, after I proposed 12:30). Published via creator.rednote.com at about 08:22 SGT; note list shows 审核中. Public, first-frame cover (hook card), 笔记含AI合成内容, 5 topics read back as real topics.
+Slot: off-plan (Michael: "Ok publish now"; the planned slot was 12:30 Sat 2026-12-12) · Topic: main (Singapore jobs)
+Post file: x-assistant/xhs-sg-qa-salaries-post.md · video: avatar-video/videos/2026-12-11-sg-qa-jobs/renders/sg-qa-salaries-xhs.mp4 (5.3 MB, 720p of the 23.6 MB render 2026-12-11_23-44-58)
+Topics: #新加坡找工作 #新加坡工资 #软件测试 #QA工程师 #新加坡生活
+Style: video
+Data: MyCareersFuture, 168 software QA/test postings 2026-11-11 to 12-11 (avatar-video/videos/2026-12-11-sg-qa-jobs/data/SUMMARY.md; cross-site report REPORT.md)
+
+## 2026-12-12 (YouTube) — 新加坡软件测试QA岗位月薪｜168个招聘数据
+Link: https://youtube.com/shorts/-r_EYyQvJKM · Public · Short, 91 s
+Post file: x-assistant/yt-sg-qa-salaries-post.md
+Video: avatar-video/videos/2026-12-11-sg-qa-jobs/renders/sg-qa-salaries-xhs.mp4 (5.3 MB, 720p copy)
+Settings: not made for kids · AI use Yes · playlist none · category Education · thumbnail auto
+
+## 2026-12-12 (YouTube) — 新加坡AI岗位月薪｜758个招聘，7个岗位从低到高
+Link: https://youtube.com/shorts/lo5sW76Lgu0 · Public · Short, 90 s
+Post file: x-assistant/yt-sg-ai-salaries-post.md
+Video: avatar-video/videos/2026-12-10-sg-ai-salaries/renders/sg-ai-salaries-xhs.mp4 (5.6 MB, 720p copy)
+Settings: not made for kids · AI use Yes · playlist none · category Education · thumbnail auto
+
+## 2026-12-12 (YouTube) — 新加坡找工作｜10个求职网站，按身份分好了
+Link: https://youtube.com/shorts/fAw0CvbIj44 · Public · Short, 85 s
+Post file: x-assistant/yt-sg-job-sites-post.md
+Video: avatar-video/videos/2026-12-08-sg-job-sites/renders/sg-jobs.mp4 (9.6 MB)
+Settings: not made for kids · AI use Yes · playlist none · category Education · thumbnail auto
+
+## 2026-12-12 (X) — SG QA/test salaries video (A)
+Link: https://x.com/michaelyang0827/status/2131573832507125850 · posted now, English text + Chinese video (sg-qa-salaries-xhs.mp4, 5.2 MB)
+Text: "I pulled 168 software QA/test job ads from MyCareersFuture (Singapore, Nov 11 to Dec 11). Median monthly pay: QA engineer S$5,000, senior S$7,000, lead S$9,000. Automation roles pay 17% more. The video is in Chinese."
+Plan: B (AI salaries) and C (10 job sites) a few hours later each, per Michael ("A 先发，B 和 C 分别隔几个小时").
+
+## 2026-12-12 (X) — SG AI salaries video (B), scheduled
+Slot: scheduled in X for Sat 12 Dec 2026, 13:30 SGT (off-plan, Michael's "隔几个小时")
+Text: "What do AI jobs pay in Singapore? I went through 758 AI-titled ads on MyCareersFuture. Median per month: AI/ML engineer S$8,300, LLM/agent engineer S$10,000, AI head S$12,250. TikTok + ByteDance: S$16,875. The video is in Chinese."
+Video: avatar-video/videos/2026-12-10-sg-ai-salaries/renders/sg-ai-salaries-xhs.mp4 (5.6 MB). Link to add after it goes out.
+
+## 2026-12-12 (X) — SG 10 job sites video (C), scheduled
+Slot: scheduled in X for Sat 12 Dec 2026, 17:30 SGT (off-plan)
+Text: "Job hunting in Singapore? I sorted 10 job sites by who you are: citizens/PRs, full-time, students, part-time, freelancers. Plus a work-pass check and a scam warning (2,247 cases, about S$34.9M lost in H1 2026). The video is in Chinese."
+Video: avatar-video/videos/2026-12-08-sg-job-sites/renders/sg-jobs.mp4 (9.6 MB). Link to add after it goes out.
+
+## 2026-12-12 (YouTube) — 新加坡AI产品经理月薪｜238个招聘数据
+Link: https://youtube.com/shorts/PaQvuKCr6dQ · Public · Short, 89 s
+Post file: x-assistant/yt-sg-pm-salaries-post.md
+Video: avatar-video/videos/2026-12-12-sg-pm-jobs/renders/sg-pm-salaries-xhs.mp4 (5.4 MB, 720p copy)
+Settings: not made for kids · AI use Yes · playlist none · category Education · thumbnail auto
+
+## 2026-12-12 (Xiaohongshu) — 新加坡AI产品经理月薪，扒了238个岗位
+Video note, scheduled (定时发布) for 12:30 Sun 2026-12-13 (内容类型声明: 笔记含AI合成内容)
+Post file: x-assistant/xhs-sg-pm-salaries-post.md
+Topics: #新加坡找工作 #新加坡工资 #产品经理 #AI产品经理 #新加坡生活
+Video: avatar-video/videos/2026-12-12-sg-pm-jobs/renders/sg-pm-salaries-xhs.mp4 (5.4 MB, 720p copy of the 24 MB render)
+Style: video
+Slot: 12:30 Sun 2026-12-13 · Topic: other (Singapore jobs; one note a day, QA note took Sat)
+
+## 2026-12-12 (X) — SG PM salaries video (D), scheduled
+Slot: scheduled in X for Sat 12 Dec 2026, 21:30 SGT (off-plan)
+Text: "What do product managers earn in Singapore, and how much more do AI PMs get? I pulled 238 PM job ads from MyCareersFuture (Nov 12 to Dec 11). Median per month: S$8,100 overall, S$9,750 for AI-titled roles, 22% above non-AI. The video is in Chinese."
+Video: avatar-video/videos/2026-12-12-sg-pm-jobs/renders/sg-pm-salaries-xhs.mp4. Link to add after it goes out.
+
+## 2026-12-12 (YouTube) — 新加坡算法工程师月薪｜341个AI岗位招聘数据
+Link: https://youtube.com/shorts/PiGAsxJsvfc · Public · Short, 112 s
+Post file: x-assistant/yt-sg-algo-salaries-post.md
+Video: avatar-video/videos/2026-12-12-sg-algo-jobs/renders/sg-algo-salaries-xhs.mp4 (5.8 MB, 720p copy of the 25.6 MB render)
+Settings: not made for kids · AI use Yes · playlist none · category Education · thumbnail auto
+
+## 2026-12-12 (X) — Algorithm engineer salaries in Singapore
+Scheduled for 10:00 SGT Sun 2026-12-13 · English text, video 112 s (link to add after it posts)
+Video: avatar-video/videos/2026-12-12-sg-algo-jobs/renders/sg-algo-salaries-xhs.mp4
+
+## 2026-12-12 (Xiaohongshu) — 新加坡算法工程师月薪，扒了341个岗位
+Scheduled 定时发布 for 20:30 Sat 2026-12-12 (SGT) · video note, 笔记含AI合成内容
+Slot: 20:30 Sat 2026-12-12 · Topic: other (Michael allowed 2 notes a day)
+Post file: x-assistant/xhs-sg-algo-salaries-post.md
+Topics: #新加坡找工作 #新加坡工资 #算法工程师 #AI工程师 #新加坡生活
+Style: video
+
+## 2026-12-12 (YouTube) — 从零做企业级 Agent 第 9 集：发布门槛｜改一行，怎么知道能不能发
+Link: https://youtu.be/QGHPsMmW2-E · Public · video, 9:51
+Post file: x-assistant/yt-s2-ep9-post.md
+Video: avatar-video/videos/2026-12-12-agent-s2-ep9/renders/agent-s2-ep9-xhs.mp4 (8.4 MB, 720p copy of the 84.5 MB render)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Education · thumbnail auto · language Chinese (Simplified)
+
+## 2026-12-12 (Xiaohongshu) — 企业级Agent第9集：发布门槛
+Scheduled 定时发布 for 20:30 Sun 2026-12-13 (SGT) · video note, 笔记含AI合成内容, cover = first frame (designed cover card)
+Slot: 20:30 Sun 2026-12-13 · Topic: main (Claude Code / AI agents; Michael: "xhs, youtube only", 12 Dec; not X)
+Post file: x-assistant/xhs-s2-ep9-post.md
+Topics: #AIAgent #企业级Agent #AI编程 #从零做Agent
+Style: video · upload copy: avatar-video/videos/2026-12-12-agent-s2-ep9/renders/agent-s2-ep9-xhs.mp4 (8.4 MB 720p)
+Note: 审核中 right after scheduling. Source comment (repo link) and the article not done; only when Michael asks.
+
+## 2026-12-13 (Xiaohongshu) — 新加坡AI工资排名，Infra还是应用
+Scheduled 定时发布 for 12:30 Mon 2026-12-14 (SGT) · video note 3:30, 笔记含AI合成内容, cover = first frame (hook card), 5 topics as real tags
+Slot: 12:30 Mon 2026-12-14 · Topic: main (AI jobs)
+Post file: x-assistant/xhs-sg-ai-infra-vs-applied-post.md
+Style: video · upload copy: avatar-video/videos/2026-12-13-sg-ai-infra-vs-applied/renders/sg-ai-infra-vs-applied-xhs.mp4 (8.3 MB 720p)
+
+## 2026-12-13 (YouTube) — 新加坡AI岗位工资排名｜AI Infra还是AI应用？747个招聘数据
+Link: https://youtu.be/Oaja6tCtFB0 · Public · video (vertical, 3:31, not a Short)
+Post file: x-assistant/yt-sg-ai-infra-vs-applied-post.md
+Video: avatar-video/videos/2026-12-13-sg-ai-infra-vs-applied/renders/sg-ai-infra-vs-applied-xhs.mp4 (8.3 MB, 720p copy)
+Settings: not made for kids · AI use Yes · playlist none · category Education · language Chinese (Simplified) · thumbnail auto
+
+## 2026-12-13 (X) — AI Infra vs applied AI in Singapore
+Link: https://x.com/michaelyang0827/status/2132053537786073507 · posted now, English text + YouTube link (video is 3:31, over X's 2:20 upload limit)
+Text: "AI Infra or applied AI? I pulled 747 AI job ads in Singapore (MyCareersFuture). Median monthly pay: Infra S$9,500, applied S$8,500. But Infra wants 5 years' experience and only 7% take juniors, while applied AI is 66% of all AI jobs. Video (in Chinese): https://youtu.be/Oaja6tCtFB0"
+Note: trimmed from the approved draft to fit 280 (dropped the date range, "Full", "of roles").
+
+## 2026-12-14 (YouTube) — GPT-6.3 Astra 为什么突然火｜价格、Persistent 模式和用户作品
+Link: https://youtube.com/shorts/nkReSLsl_So · Public · Short, 56 s
+Post file: x-assistant/yt-gpt63-astra-post.md
+Video: avatar-video/videos/2026-12-14-gpt63-astra/renders/2026-12-14-gpt63-astra_2026-12-14_09-56-37.mp4 (40 MB; uploaded the 720p copy renders/gpt63-astra-720.mp4, 3.9 MB)
+Settings: not made for kids · AI use Yes · playlist none · category Science & Technology · thumbnail auto
+
+## 2026-12-14 (Xiaohongshu) — GPT-6.3 Astra为什么突然火
+Post file: x-assistant/xhs-gpt63-astra-post.md · published now (off-plan, Michael's choice)
+Topics: #GPT6 #OpenAI #人工智能 #AI编程 #AIAgent · AI declaration 笔记含AI合成内容 · cover = first frame
+Style: video (dark navy + cyan cards, real demo footage)
+Slot: off-plan, published 2026-12-14 ~10:20 SGT
+
+## 2026-12-14 (X) — GPT-6.3 Astra took off for three reasons
+Link: https://x.com/michaelyang0827/status/2132323841372471529 · video 56 s attached · English
+
+## 2026-12-14 (YouTube) — 新加坡 FDE 岗位月薪｜中位数 S$10,500，谁在招
+Link: https://youtube.com/shorts/o5AWpto5Fio · Public · Short, 88 s
+Post file: x-assistant/yt-sg-fde-post.md
+Video: avatar-video/videos/2026-12-14-sg-fde-jobs/renders/2026-12-14-sg-fde-jobs_2026-12-14_13-16-26.mp4 (19 MB, 720p copy renders/sg-fde-720.mp4 3.8 MB)
+Settings: not made for kids · AI use Yes · playlist none · category Science & Technology · thumbnail auto
+
+## 2026-12-14 (Xiaohongshu) — 新加坡FDE岗位月薪多少
+Post file: x-assistant/xhs-sg-fde-post.md · published now (off-plan, Michael said publish all three) · video note, AI declaration 笔记含AI合成内容
+Topics: #FDE #新加坡求职 #新加坡工作 #AI求职 #驻场工程师
+Style: video
+Slot: off-plan
+
+## 2026-12-14 (X) — FDE jobs in Singapore
+Link: https://x.com/michaelyang0827/status/2132345771781685354 · video, English text
+
+## 2026-12-14 (YouTube) — 工程解读 03：Agent 上线流程｜Anthropic 驻场工程师的 5 阶段 13 步
+Link: https://youtu.be/nsr7NqC4Bog · Public · video, 10:59
+Post file: x-assistant/yt-anthropic-agent-launch-post.md
+Video: avatar-video/videos/2026-12-14-anthropic-fde-agents/renders/anthropic-agent-launch-720.mp4 (9.8 MB, 720p copy)
+Settings: not made for kids · AI use Yes · playlist none · category Science & Technology · thumbnail auto · language Chinese (Simplified) · copyright check: no issues
+
+## 2026-12-14 (Xiaohongshu) — 工程解读03：Agent上线流程
+Video note, 工程解读 03 (Anthropic's "How Anthropic's engineers turn ideas into AI agents", 7 Dec 2026). Post file: x-assistant/xhs-anthropic-agent-launch-post.md · published now ("OK all platforms" from Michael) · body+topics 659/1000 · title 16/20
+Video: avatar-video/videos/2026-12-14-anthropic-fde-agents/renders/anthropic-agent-launch-720.mp4 · cover = first frame · 内容类型声明 笔记含AI合成内容 · 6 topics all linked · 发布成功
+Style: video · Slot: off-plan
+
+## 2026-12-15 (YouTube) — 新加坡售前岗位月薪｜中位数 S$6,000，标题带 AI 的高近一倍
+Link: https://youtube.com/shorts/3Eaqg0OC6AU · Public · Short, 2:06
+Post file: x-assistant/yt-sg-presales-post.md
+Video: avatar-video/videos/2026-12-15-sg-presales-jobs/renders/sg-presales-jobs.mp4 (8.4 MB, copy of the render)
+Settings: not made for kids · AI use Yes · playlist none · category Science & Technology · thumbnail auto · language Chinese (Simplified) · 12 tags · copyright check: no issues
+
+## 2026-12-15 (Xiaohongshu) — 新加坡售前岗位月薪多少
+Video note. Post file: x-assistant/xhs-sg-presales-post.md · scheduled for today 20:30 SGT ("OK" from Michael) · body+topics 737/1000 · title 11/20
+Video: avatar-video/videos/2026-12-15-sg-presales-jobs/renders/sg-presales-jobs.mp4 · cover = first frame · 内容类型声明 笔记含AI合成内容 · 5 topics linked (third linked as #新加坡找工作 instead of #新加坡工作) · 发布成功, shows 定时发布 2026/12/15 20:30 in 笔记管理
+Style: video · Slot: 20:30, Tue 15 Dec · topic group: other (Singapore jobs)
+
+## 2026-12-15 (X) — Pre-sales / solutions engineer pay in Singapore
+Link: https://x.com/michaelyang0827/status/2132696486328864946 · video, English text (262 chars)
+Post file: x-assistant/x-sg-presales-post.md

@@ -2,6 +2,17 @@
 
 Every video made with `/avatar-video`. The scripter reads this to avoid repeats; the last line of each entry says what to improve next time.
 
+## 2026-12-11 · 看懂AI 第1集：大模型 (one video per concept) · 9:16 · silent preview, waiting for review
+- Michael wants one short video per concept, deeper than the 10-in-1 short. Scripts for all 10: videos/2026-12-11-ai-top10/SERIES-SCRIPTS.md (7 scenes each: hook, everyday picture, how it works, real example, misunderstanding, summary, next episode).
+- Ep 1 sample: videos/2026-12-11-ai-ep01-llm, flash-card look (blue), 88 s with placeholder timing, renders/ep01-llm-preview-no-voice(-small).mp4.
+- Ep 1 extended (Michael asked): 4 scenes on how the same model reads pictures, sound and video (Gemini docs: small image 258 tokens, audio 32 tokens/s, video 1 fps by default), 11 scenes.
+- Ep 1 v1 voiced (2026-12-11): one HeyGen take, slowed to 0.92, 112.2 s, peak -1.0 dB, no gaps; renders/ep01-llm-v1.mp4 (+ -small). Waiting for Michael's review. Frame 0 shows the hook headline.
+
+## 2026-12-11 · 10个AI热词，一次讲清 · 9:16 · silent preview, waiting for review
+- Folder: videos/2026-12-11-ai-top10 (gen_scenes.py → scenes.html, beats.js, theme.css). New flash-card look, one colour per concept; Michael asked to drop the earlier styles and make one short intro of the top 10 concepts.
+- Concepts: 大模型, token, 训练, 提示词, 幻觉, RAG, Agent, 多模态, 扩散模型, 具身智能. Music: ukulele loop (track A).
+- Preview 2:09 with placeholder timing; renders/ai-top10-preview-no-voice(-small).mp4. Next: Michael approves the script, then the voice.
+
 ## 2026-11-11 — 新加坡小一｜外国人报名5步 (approved by Michael, not posted yet)
 Platform: xhs · Length: 52.8 s · Folder: videos/2026-11-11-sg-p1 · Source: Michael's own note of the same name
 Voice: macOS Tingting (no avatar yet, HeyGen not signed in) · Script: reviewer's fixed Script 2 (mistake-first hook, +86 → +65)
@@ -405,3 +416,102 @@ Render: renders/2026-12-08-short-drama-skill_2026-12-08_22-11-35.mp4 (35 MB). Vo
 - Hook: a 9.6 s montage of the 微波炉 video in a card (`post.py`), frames from it on the code and render cards.
 - Fixed before showing: scene-4 ids c1–c4 clashed with the caption ids (the captions' timing hid them); scene 4 overflowed the stage.
 - Voiced: one HeyGen take (free model, 85.5 s) at pace 0.92 → `renders/2026-12-09-science-skill-intro_2026-12-09_22-41-16.mp4` (1:33, peak −1.0 dB, no gaps). Music fd9688e1 at 0.11 + 10 effects. The take came back inline, so its words were saved by hand to `.voice-heygen-full/words.json`.
+
+## 2026-12-09 · 多模态模型 science animation (preset K) · 16:9 · v2 voiced; XHS note scheduled 20:30 Thu 2026-12-10
+- Folder `videos/2026-12-09-multimodal/`; Michael's topic. v1 (photo journey + history 2014→2026) rejected: Michael wants no history, only 多模态 vs 单模态 explained clearly.
+- v2: hook 拍冰箱照片问 AI 今晚吃什么 → 它没有眼睛，怎么看懂的？ → text-only AI sees nothing → 单模态 = one sense each, can't understand each other → passing notes loses details (几个？熟没熟？还剩多少？) → 多模态 = one brain → photo cut into tiles = words, your sentence too, one row → shared map → comparison table → back to the fridge (只剩半盒) → 你饿了.
+- Preview without voice `renders/multimodal-preview-no-voice.mp4` (2:47 placeholder timing). Music 65afc942 → 2eff3687 → 85c6cfc2. Sources in RESEARCH.md.
+- 2026-12-10: script v2 approved; one HeyGen take (free model, 109.4 s) slowed to 0.92, holds +9.5 s → final `renders/multimodal-v2.mp4`, 2:09, peak −1.1 dB, no gaps. Music raised to 0.60 (pauses −25.8 dB vs speech −18.4; hits −13.4). Cover flash fixed so frame 0 shows the photo clearly.
+
+## 2026-12-10 — 新加坡 AI 岗位月薪多少？7 个岗位从低到高 (v1, replaced by v2 below)
+Platform: xhs · Length: 88.0 s · 9:16 · Folder: videos/2026-12-10-sg-ai-salaries (build.py writes script.json + index.html + review/review.html) · Render: renders/2026-12-10-sg-ai-salaries_2026-12-10_08-24-43.mp4 (24.7 MB)
+Why: follow-up to the 6,230-view job-sites video (same cream/navy/red look, list format, no music). Topic picked by Michael from suggestions (#2).
+Source: MOM Occupational Wages June 2025 via data.gov.sg d_9917e751f7498502f70052a940a3f312 (gross monthly, full-time residents, excl. bonus; P25/median/P75); NodeFlair 2026 Tech Salary Report via Vulcan Post 4 May 2026 (software engineer medians with vs without AI: +25% junior, +13% mid, +18% senior; article is sponsored).
+Cards approved from headless-Chrome stills (review/sheet1-2.jpg) before the voice. Voice: one HeyGen take (free model, 80.3 s raw), pace 0.92, sync.py --push. HeyGen's words wrote 两百 as 二百: script changed to match, no new take.
+QA: peak −1.5 dB, one 0.7 s+ pause inside the closing question (natural).
+
+## 2026-12-10 · 看懂AI 第1集：大模型, office version (option A) · 9:16 · silent preview, waiting for review
+- Folder videos/2026-12-10-llm-office: cream dotted-paper office, robot new employee, chapter bar, white caption stickers (theme.css, gen_office.py). Builder now takes "size", "theme" and "chapter" in anim.json.
+- Real demo in sc4: claude -p asked 今晚吃什么 three times (all 番茄炒蛋, different wording), logged in RESEARCH.md.
+- Short (option B): videos/2026-12-10-llm-short, 一句话讲清 大模型, ~15 s with voice.
+- Music (Michael chose track A, 2026-12-10): HeyGen 7fd3056c ukulele, looped gap-free as assets/music/ukulele-loop.wav (4:50), one track at vol 0.7 of the plan level; cartoon effects (pop, whoosh-short, typing, chime, sparkle) replace the cinematic hits. Sound research in brand/AI-EXPLAINER-RESEARCH.md.
+- Chosen by Michael 2026-12-10 ("Option A + B") after the style research in brand/AI-EXPLAINER-RESEARCH.md; the 16:9 space version below is replaced.
+
+## 2026-12-10 · 看懂AI 第1集：大模型 (preset K, new beginner series) · 16:9 · superseded by the office version
+Folder: videos/2026-12-10-llm-next-word · Series plan (from XHS topic views, 10 Dec): 大模型 → token → 机器学习/训练 → 提示词 → AI幻觉 → RAG → 智能体 → AI画图 → 多模态 (done) → 具身智能.
+Story: 床前明月光 → 疑是地上霜 typed out one character at a time; the phone keyboard also guesses; slowed down, every next character gets a score; one character = one loop; not a database (ask twice, two answers); it read enough text to take a person tens of thousands of years; Q→A in web text + extra training; 参数 as knobs, GPT-3 1750亿; Shannon 1951 letter guessing; 像 ≠ 真 (hallucination teaser); dictionary 查 vs model 猜; back to the poem, next episode: token. 12 scenes, 616 characters. Music: same three catalog tracks as 多模态. Preview: renders/llm-next-word-preview-no-voice.mp4 (placeholder timing, 3:16; the real voice will be about 2:30).
+
+## 2026-12-10 — 新加坡 AI 岗位月薪 v2: job-board data, AI roles only (waiting for Michael's listen)
+Why: Michael found v1 "more like IT, not AI" and asked for exact salary data from job sites. v1 kept in v1-mom/.
+Source: MyCareersFuture public job API, 29 AI search terms → 2,596 open postings → 758 with an AI word in the title and a monthly range, reposts removed (posted 2026-11-10 to 12-10). Pay = median of range midpoints. Scripts + data + SUMMARY.md in data/.
+Roles: intern 1,330 · research 7,000 · AI/ML eng 8,300 · MLOps 9,500 · LLM/GenAI 10,000 · architect/solutions 10,000 · head/director 12,250. Extra card: TikTok+ByteDance 16,875 (63) vs universities/A*STAR 6,150 (43).
+Length 89.3 s · Render: renders/2026-12-10-sg-ai-salaries_2026-12-10_08-47-28.mp4 (25.1 MB). One HeyGen take, pace 0.92, sync.py --push. Avoided 两 in the script (HeyGen writes it as 二).
+QA: check passed after fixing a source-line/caption overlap on the big-tech card; peak −1.5 dB; no gaps.
+
+## 2026-12-11 — 新加坡软件测试 / QA 岗位月薪 v1 (waiting for Michael's listen)
+Platform: xhs · Length: 82.8 s · 9:16 · Folder: videos/2026-12-11-sg-qa-jobs (build.py writes script.json + index.html + review/) · Render: renders/2026-12-11-sg-qa-jobs_2026-12-11_22-22-37.mp4 (21.0 MB)
+Why: Michael asked for an XHS video on the QA/test job-market report, "refer my current xhs version" -> same look and method as 新加坡 AI 岗位月薪 v2.
+Source: MyCareersFuture public API, 19 QA/test terms -> 722 postings -> 114 software QA/test postings with monthly pay (posted 2026-11-11 to 12-11), reposts, interns, part-time and non-software QA removed. Pay = median of range midpoints. data/SUMMARY.md, fetch_qa.py, analyze_qa.py, strict.py.
+Levels: QA/test engineer 5,250 (67) · senior 7,250 (40; 5+ yrs asked 7,500) · lead/manager 8,500 (only 7). Automation title 6,625 (24) vs others 5,950. Skills: automation 55, Selenium 34, performance 21, API 17.
+Script and 10 cards approved by Michael before the voice. One HeyGen take (75.8 s raw), pace 0.92, sync.py --push. QA: peak -1.5 dB, one natural pause in the closing question; line_unread warnings on last two captions only.
+What to improve next time: the broad title filter let non-software QA in; the strict software filter was added afterwards, so build it into analyze from the start.
+
+## 2026-12-11 — 新加坡软件测试 / QA 岗位月薪 v2 (168 postings, + SDET and AI evaluation; waiting for Michael's listen)
+Why: Michael asked whether test developer and AI evaluation roles were included; v1 searched only 19 terms (114 postings). Added 24 terms -> 168 postings. v1 kept in v1-114/ (script, timing, voice, build_v1.py); v1 render replaced.
+Numbers: QA/test 5,000 (102) · senior 7,000 (51) · lead/manager 9,000 (15; 13 ask 5+ yrs) · automation title 6,625 (26) vs others 5,653 (+17%) · SDET 6,950 (6) · AI evaluation 10,500 (5, max 17,000) vs AI voice manual testers 4,500 (10). data/SUMMARY.md, analyze_v2.py.
+Length 85.5 s · Render: renders/2026-12-11-sg-qa-jobs_2026-12-11_23-14-29.mp4 (one HeyGen take, pace 0.92). QA: peak -1.5 dB, no gaps. Script and cards approved by Michael before the voice.
+Caught on review: the automation card said 24 postings but the data said 26 (hard-coded count). What to improve next time: take card counts from the analysis output, not typed by hand.
+
+## 2026-12-11 — 新加坡软件测试 / QA 岗位月薪 v3 (new ending; waiting for Michael's listen)
+Change: Michael confirmed in chat ("确认该结尾") the closing question: 你最近在关注测试相关的岗位嘛？你的理想薪资是多少？ (end card: 你的理想薪资是多少？). Whole voice re-taken (one take, pace 0.92); v2 kept in v2-ending/.
+Length 90.2 s · Render: renders/2026-12-11-sg-qa-jobs_2026-12-11_23-44-58.mp4 · QA: peak -1.5 dB; one pause >0.7 s at 64.9 s after "AI 评测。" (sentence break).
+Final report with JobStreet / LinkedIn / Indeed / Glints findings: videos/2026-12-11-sg-qa-jobs/REPORT.md (Indeed blocked by Cloudflare check, not bypassed).
+Note: the channel message asking for this ending change first arrived flagged as not from the user; asked Michael to confirm before acting, he did.
+v3 APPROVED and published on XHS 2026-12-12 (Michael: "Ok publish now").
+
+## 2026-12-12 — 新加坡AI产品经理月薪，扒了238个岗位
+Platform: xhs (also YouTube Short, X) · Length: 88.9 s · Folder: videos/2026-12-12-sg-pm-jobs
+Script: 11 sentences (data/SUMMARY.md, script.json); closing question "你最近在关注产品经理的岗位嘛？你的理想薪资是多少？"
+Same style as the QA/AI salaries videos (cream/navy/red cards, one HeyGen take at pace 0.92). Approved by Michael 2026-12-12.
+What to improve next time: a "高出 22%" style claim must say what it is compared with (non-AI, not the overall median); build.py with a literal "%" inside a % format string needs "%%".
+
+## 2026-12-12 — 新加坡算法工程师月薪，扒了341个岗位
+Platform: xhs, youtube, x · Length: 112 s · Folder: videos/2026-12-12-sg-algo-jobs
+Script: 11 sentences; 341 algorithm/AI postings on MyCareersFuture, algorithm-title median S$11,750, AI-direction +35% (+15% without ByteDance)
+What to improve next time: ByteDance ranges skew the algorithm numbers; say so on the card, and watch the lone-character wraps in the hook title.
+
+## 2026-12-12 — 从零做企业级 Agent 第 9 集：发布门槛｜改一行，怎么知道能不能发
+Platform: xhs, youtube · Length: 9 min 51 s · Folder: videos/2026-12-12-agent-s2-ep9
+Script: 49 slides, 12 chapters (release gate: pass^k, 150 real runs on DeepSeek flash, GitHub CI red/green proof); approved by Michael 2026-12-12 (script + cards, then voice + texts)
+What to improve next time: HeyGen joins "k：k" and GITHUB_TOKEN into one word, so beat phrases must use words that are spoken separately; make the placeholder timing (preview) before building so the first review already has beats checked at runtime.
+
+## 2026-12-13 — 新加坡 AI 岗位工资排名 + AI Infra 还是 AI 应用
+Platform: xhs (scheduled 14 Dec 12:30), YouTube https://youtu.be/Oaja6tCtFB0, X (link post) · Length: 210 s · Folder: videos/2026-12-13-sg-ai-infra-vs-applied
+Script: 25 sentences, one HeyGen take at pace 0.92; 747 AI roles on MyCareersFuture (2026-11-13 to 12-13), 9-role salary ranking coloured by track, company gap, Infra vs 应用 (pay S$9,500 vs S$8,500, barrier, competition, skills, +27% / +13% vs traditional roles). Data and full report: research/sg-ai-jobs-2026-12/REPORT.md
+Render: videos/2026-12-13-sg-ai-infra-vs-applied/renders/2026-12-13-sg-ai-infra-vs-applied_2026-12-13_17-18-56.mp4 · Script and cards approved by Michael 2026-12-13; APPROVED 2026-12-13
+What to improve next time: check every sub-role's title list before quoting it ("HPC" matched home-and-personal-care jobs and moved the Infra median from S$8,875 to S$9,500).
+
+## 2026-12-14 — GPT-6.3 Astra: why it is hot + user demos
+Platform: not posted yet (waiting for Michael's approval) · Length: 56 s · 9:16 · Folder: videos/2026-12-14-gpt63-astra (build.py writes script.json + index.html + review/)
+Render: renders/2026-12-14-gpt63-astra_2026-12-14_09-56-37.mp4 (40 MB). Dark navy + cyan cards. Scenes 4-5 use real screen recordings of public playable demos (Black Rain by TokenGremlin, Paris Metro simulator by Thomas Ricouard), recorded with rec_game.mjs. Michael removed the 6.2 lines and the caveat line; ending question: "AGI 的时代，真的来了吗？"
+Facts: RESEARCH.md. All user demo numbers are self-reported.
+What to improve next time: the "caveat" line was cut by Michael, so the yellow 作者自述 tags are the only honesty marker; test whether demo pages load in headless Chrome before promising footage.
+Posted 2026-12-14: YouTube Short https://youtube.com/shorts/nkReSLsl_So, Xiaohongshu note (now), X https://x.com/michaelyang0827/status/2132323841372471529. APPROVED by Michael.
+
+## 2026-12-14 — 新加坡 FDE 岗位：月薪、谁在招、要什么技能
+Platform: YouTube Short, XHS, X (all 2026-12-14) · Length: 88 s · 9:16 · Folder: videos/2026-12-14-sg-fde-jobs (build.py writes script.json + index.html + review/)
+Render: renders/2026-12-14-sg-fde-jobs_2026-12-14_13-16-26.mp4. Cream look from the SG QA video. Data: MyCareersFuture API (26 FDE-titled postings, median S$10,500), LinkedIn 99+, JobStreet 28+ (Cloudflare blocked page 2), Glints none; see RESEARCH.md. Michael removed the caveat line.
+What to improve next time: write the caveat into the post text even when cut from the video; say JobStreet count is a floor.
+
+## 2026-12-14 — 工程解读 03：Agent 上线流程（Anthropic 驻场工程师的 5 阶段 13 步）
+Style: H · article deep-dive · Platform: YouTube (https://youtu.be/nsr7NqC4Bog), Xiaohongshu · Length: 10:59 · Folder: videos/2026-12-14-anthropic-fde-agents
+Source: "How Anthropic's engineers turn ideas into AI agents" (Abby Sticha, 2026-12-07), https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents
+Chapters: 开场 · 先问 · 准备 · 设计 · 平台和验收 · 评测集 · 爬山 · 生产和影子模式 · 上线和维护 · 合起来 · 结尾 (43 slides, 6 redrawn architecture charts marked 示意)
+Render: renders/2026-12-14-anthropic-fde-agents_2026-12-14_17-50-21.mp4
+What to improve next time: spoken acronyms ("S O P") come back from the voice as one word, so match phrases on the joined form; check phrase timing right after the real voice, not only with the preview.
+
+## 2026-12-15 — 新加坡售前岗位月薪（解决方案工程师 / Pre-sales）
+Platform: YouTube Short (https://youtube.com/shorts/3Eaqg0OC6AU), Xiaohongshu (scheduled 20:30), X · Length: 2:06 · Folder: videos/2026-12-15-sg-presales-jobs
+Data: fresh MyCareersFuture pull on 15 Dec (data/analyze_fresh2.py): 107 pre-sales / solutions postings with monthly pay, median S$6,000; AI in title 13 postings S$11,000; saved 10 Dec AI-tagged set (75 postings, S$10,000) shown as a second layer.
+Script: 11 slides (hook, what it does, years, level tags, title words, spread, AI, big names, skills, caveats, question); numbers in data/facts_fresh2.json.
+What to improve next time: the government API timed out for hours on 15 Dec and then recovered, so retry later before falling back to saved data; the first cards were too small to read on a phone, so start with big text and send cards two per image; check captions against the real voice right after build_vo (three phrases differed from what was spoken).

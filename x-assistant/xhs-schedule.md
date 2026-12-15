@@ -4,7 +4,7 @@ The `xhs-post` skill reads this file before it asks Michael to publish. All time
 
 ## Rules
 - **Slots:** 12:30 and 20:30. Nothing is published between 23:00 and 07:00.
-- **One note a day.** If today already has a published or scheduled Xiaohongshu note in `posts.md`, the new one takes the next free slot on a later day.
+- **Up to two notes a day** (12:30 and 20:30; Michael's rule from 2026-12-12). If both slots of a day already hold a published or scheduled Xiaohongshu note in `posts.md`, the new one takes the next free slot on a later day.
 - **Never publish straight after a render or a draft.** A finished note is scheduled with 定时发布 for its slot.
 - **AI declaration:** every note with AI-generated video, images or voice sets 内容类型声明 to the AI-generated option before publishing.
 - **Michael's word wins.** If he says "publish now" or names another time, do that, and write `Slot: off-plan` in the log.
