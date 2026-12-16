@@ -816,3 +816,53 @@ Style: video · Slot: 20:30, Tue 15 Dec · topic group: other (Singapore jobs)
 ## 2026-12-15 (X) — Pre-sales / solutions engineer pay in Singapore
 Link: https://x.com/michaelyang0827/status/2132696486328864946 · video, English text (262 chars)
 Post file: x-assistant/x-sg-presales-post.md
+
+## 2026-12-15 (YouTube) — 从零做企业级 Agent 第 10 集：失败处理｜进程被杀了，任务怎么接着跑
+Link: https://youtu.be/vmc4x8lSEPQ · Public · video, 8:14
+Post file: x-assistant/yt-s2-ep10-post.md
+Video: avatar-video/videos/2026-12-15-agent-s2-ep10/renders/ep10-failure-handling-720p.mp4 (7.7 MB, 720p copy of the render)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · thumbnail auto
+
+## 2026-12-15 (Xiaohongshu) — 企业级Agent第10集：失败处理
+Post file: x-assistant/xhs-s2-ep10-post.md · video note, AI declaration 笔记含AI合成内容 · cover = first frame · 发布成功 (scheduled)
+Topics: #AIAgent #企业级Agent #AI编程 #从零做Agent (all linked; #AI编程 needed a retype)
+Style: video
+Slot: 12:30 Wed 2026-12-16 · Topic: main (today's 20:30 held by the pre-sales note)
+
+## 2026-12-16 (Xiaohongshu) — WorkBuddy对比Muse：谁更能干
+Post file: x-assistant/xhs-workbuddy-vs-muse-post.md · video note, 3:07, AI declaration 笔记含AI合成内容 · cover = first frame · scheduled (审核中)
+Video: avatar-video/videos/2026-12-15-workbuddy-vs-muse/renders/workbuddy-vs-muse-xhs.mp4
+Topics: #AIAgent #WorkBuddy #Muse #AI工具 #效率工具 (all linked; #AI工具 needed a retype)
+Style: video
+Slot: 12:30 Thu 2026-12-17 · Topic: main
+
+## 2026-12-16 (Xiaohongshu) — OpenAI Skydive：说话用电脑
+Post file: x-assistant/xhs-openai-skydive-post.md · video note, 2:32, AI declaration 笔记含AI合成内容 · cover = first frame · scheduled (审核中)
+Video: avatar-video/videos/2026-12-16-openai-skydive/renders/skydive-xhs.mp4
+Topics: #AIAgent #OpenAI #Skydive #ChatGPT #AI工具 (all linked)
+Style: video
+Slot: 20:30 Thu 2026-12-17 · Topic: main
+
+## 2026-12-16 (YouTube) — OpenAI Skydive：说句话，AI 就在你的 Mac 上干活｜5 段官方演示
+Link: https://youtube.com/shorts/UCdzUArdcZ8 · Public · Short, 2:32
+Post file: x-assistant/yt-openai-skydive-post.md
+Video: avatar-video/videos/2026-12-16-openai-skydive/renders/skydive-xhs.mp4 (6.7 MB, 720p copy)
+Settings: not made for kids · AI use Yes · playlist none · category Science & Technology · thumbnail auto
+
+## 2026-12-16 (X) — OpenAI Skydive
+Link: https://x.com/michaelyang0827/status/2133213135054184691 · video 2:32 attached, English text (258 chars)
+Post file: x-assistant/x-openai-skydive-post.md
+
+## 2026-12-16 (YouTube) — 工程解读 04：Skydive 原理｜OpenAI 的 AI 是怎么实时操作你电脑的
+Link: https://youtu.be/YRPZQqmcmG0 · Public · video, 7:35
+Post file: x-assistant/yt-skydive-how-post.md
+Video: avatar-video/videos/2026-12-16-skydive-how/renders/skydive-how-upload.mp4 (6.8 MB, 720p 15 fps copy of 2026-12-16-skydive-how_2026-12-16_23-20-50.mp4)
+Settings: not made for kids · AI use Yes · playlist none · category Science & Technology · thumbnail auto
+
+## 2026-12-16 (Xiaohongshu) — 工程解读04：Skydive原理
+Scheduled for Fri 2026-12-18 20:30
+Post file: x-assistant/xhs-skydive-how-post.md
+Topics: #OpenAI #Skydive #AIAgent #ComputerUse #AI编程
+Video: avatar-video/videos/2026-12-16-skydive-how/renders/skydive-how-upload.mp4
+Style: video
+Slot: 20:30 Fri 2026-12-18 · main

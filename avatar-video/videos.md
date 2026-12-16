@@ -515,3 +515,22 @@ Platform: YouTube Short (https://youtube.com/shorts/3Eaqg0OC6AU), Xiaohongshu (s
 Data: fresh MyCareersFuture pull on 15 Dec (data/analyze_fresh2.py): 107 pre-sales / solutions postings with monthly pay, median S$6,000; AI in title 13 postings S$11,000; saved 10 Dec AI-tagged set (75 postings, S$10,000) shown as a second layer.
 Script: 11 slides (hook, what it does, years, level tags, title words, spread, AI, big names, skills, caveats, question); numbers in data/facts_fresh2.json.
 What to improve next time: the government API timed out for hours on 15 Dec and then recovered, so retry later before falling back to saved data; the first cards were too small to read on a phone, so start with big text and send cards two per image; check captions against the real voice right after build_vo (three phrases differed from what was spoken).
+
+## 2026-12-15 — 从零做企业级 Agent 第 10 集：失败处理
+Style: H · article deep-dive (own code, real kill test) · Platform: YouTube + Xiaohongshu · Length: 8:14 · Folder: videos/2026-12-15-agent-s2-ep10
+Source: own code and runs (ep10/ in build-an-enterprise-class-agent); docs: Claude Code Errors (Automatic retries), Agent SDK hosting. Chapters: 开场, 问题, 概念, 系统架构, 官方文档, 代码和测法, 假模型检查, 真实模型, 坑, 还没做到, 结尾. YouTube https://youtu.be/vmc4x8lSEPQ; XHS scheduled 16 Dec 12:30.
+What to improve next time: results showed no clear saving from resume (5 trials); a task whose progress lives only in the conversation would test it better.
+
+## 2026-12-16 — OpenAI Skydive 产品介绍
+Style: J · product intro + 5 full-screen clips screen-recorded from OpenAI's launch page (labelled 画面来源：OpenAI 官方演示) · Length: 2:32 · Folder: videos/2026-12-16-openai-skydive
+Render: renders/2026-12-16-openai-skydive_2026-12-16_22-37-53.mp4; upload copy renders/skydive-xhs.mp4. APPROVED 2026-12-16; Xiaohongshu scheduled 17 Dec 20:30.
+What to improve next time: look for official demo footage before the first cards go out. Vimeo embeds locked to openai.com can be screen-recorded from the real page; other windows can cover the capture, so check the frames for private content before cutting.
+
+## 2026-12-16 — 工程解读 04：Skydive 原理｜AI 怎么实时操作电脑 (APPROVED)
+- Style: H · article deep-dive, 16:9, 7:35, Michael's cloned voice (9 takes, one per chapter, pace 0.92)
+- Folder: avatar-video/videos/2026-12-16-skydive-how/
+- Source: OpenAI "Meet Skydive" https://openai.com/index/meet-skydive/ + GPT-6.1 Terra system card §10 + OpenAI Help Center
+- Chapters: 用电脑 / 为什么慢 / 视频流 / 声音 / 安全 / 代价 / 合起来 / 结尾
+- Render: renders/2026-12-16-skydive-how_2026-12-16_23-20-50.mp4
+- Platforms: YouTube public https://youtu.be/YRPZQqmcmG0 ; Xiaohongshu scheduled Fri 18 Dec 20:30
+- Note: the short Skydive intro of the same day overstates "move the mouse and you take over"; the help page says some actions may continue. This deep-dive states the precise version.
