@@ -532,5 +532,5 @@ What to improve next time: look for official demo footage before the first cards
 - Source: OpenAI "Meet Skydive" https://openai.com/index/meet-skydive/ + GPT-6.1 Terra system card §10 + OpenAI Help Center
 - Chapters: 用电脑 / 为什么慢 / 视频流 / 声音 / 安全 / 代价 / 合起来 / 结尾
 - Render: renders/2026-12-16-skydive-how_2026-12-16_23-20-50.mp4
-- Platforms: YouTube public https://youtu.be/YRPZQqmcmG0 ; Xiaohongshu scheduled Fri 18 Dec 20:30
+- Platforms: YouTube public https://youtu.be/YRPZQqmcmG0 ; Xiaohongshu scheduled Thu 17 Dec 12:30
 - Note: the short Skydive intro of the same day overstates "move the mouse and you take over"; the help page says some actions may continue. This deep-dive states the precise version.

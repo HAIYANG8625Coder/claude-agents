@@ -834,14 +834,14 @@ Post file: x-assistant/xhs-workbuddy-vs-muse-post.md · video note, 3:07, AI dec
 Video: avatar-video/videos/2026-12-15-workbuddy-vs-muse/renders/workbuddy-vs-muse-xhs.mp4
 Topics: #AIAgent #WorkBuddy #Muse #AI工具 #效率工具 (all linked; #AI工具 needed a retype)
 Style: video
-Slot: 12:30 Thu 2026-12-17 · Topic: main
+Slot: 20:30 Thu 2026-12-17 · Topic: main
 
 ## 2026-12-16 (Xiaohongshu) — OpenAI Skydive：说话用电脑
 Post file: x-assistant/xhs-openai-skydive-post.md · video note, 2:32, AI declaration 笔记含AI合成内容 · cover = first frame · scheduled (审核中)
 Video: avatar-video/videos/2026-12-16-openai-skydive/renders/skydive-xhs.mp4
 Topics: #AIAgent #OpenAI #Skydive #ChatGPT #AI工具 (all linked)
 Style: video
-Slot: 20:30 Thu 2026-12-17 · Topic: main
+Slot: 12:30 Fri 2026-12-18 · Topic: main
 
 ## 2026-12-16 (YouTube) — OpenAI Skydive：说句话，AI 就在你的 Mac 上干活｜5 段官方演示
 Link: https://youtube.com/shorts/UCdzUArdcZ8 · Public · Short, 2:32
@@ -860,9 +860,9 @@ Video: avatar-video/videos/2026-12-16-skydive-how/renders/skydive-how-upload.mp4
 Settings: not made for kids · AI use Yes · playlist none · category Science & Technology · thumbnail auto
 
 ## 2026-12-16 (Xiaohongshu) — 工程解读04：Skydive原理
-Scheduled for Fri 2026-12-18 20:30
+Scheduled for Thu 2026-12-17 12:30
 Post file: x-assistant/xhs-skydive-how-post.md
 Topics: #OpenAI #Skydive #AIAgent #ComputerUse #AI编程
 Video: avatar-video/videos/2026-12-16-skydive-how/renders/skydive-how-upload.mp4
 Style: video
-Slot: 20:30 Fri 2026-12-18 · main
+Slot: 12:30 Thu 2026-12-17 · main
