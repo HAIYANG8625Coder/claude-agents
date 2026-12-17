@@ -534,3 +534,12 @@ What to improve next time: look for official demo footage before the first cards
 - Render: renders/2026-12-16-skydive-how_2026-12-16_23-20-50.mp4
 - Platforms: YouTube public https://youtu.be/YRPZQqmcmG0 ; Xiaohongshu scheduled Thu 17 Dec 12:30
 - Note: the short Skydive intro of the same day overstates "move the mouse and you take over"; the help page says some actions may continue. This deep-dive states the precise version.
+
+## 2026-12-17 — 工程解读 05：Skydive 逆向｜安装包里藏着什么，快在哪 (APPROVED)
+- Style: H · article deep-dive, 16:9, 9:42, Michael's cloned voice (10 takes, one per chapter, pace 0.92)
+- Folder: avatar-video/videos/2026-12-17-skydive-reverse/
+- Source: 公众号深思圈 "逆向 Skydive 背后的技术实现" https://mp.weixin.qq.com/s/Ap17VdjKzntVR7wvY_ws9Q (community developer's static analysis) + OpenAI Meet Skydive / system card / help page
+- Chapters: 信息来源 / 架构 / 一次点击 / 速度真相 / 鼠标与安全 / 代价 / 复刻与补充 / 合起来 / 结尾
+- Render: renders/2026-12-17-skydive-reverse_2026-12-17_19-58-37.mp4; upload copy renders/skydive-reverse-up.mp4
+- Platforms: YouTube public https://youtu.be/aoGkVj5eqQg ; Xiaohongshu scheduled Fri 18 Dec 20:30
+- Note: every claim labelled article / OpenAI / author's estimate. The ch7 tab label still says 复刻与更正 while the slide says 补充 (cosmetic). Run the reviewer earlier next time: it found 8 must-fixes in the script.

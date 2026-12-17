@@ -866,3 +866,17 @@ Topics: #OpenAI #Skydive #AIAgent #ComputerUse #AI编程
 Video: avatar-video/videos/2026-12-16-skydive-how/renders/skydive-how-upload.mp4
 Style: video
 Slot: 12:30 Thu 2026-12-17 · main
+
+## 2026-12-17 (YouTube) — 工程解读 05：Skydive 逆向｜安装包里藏着什么，快在哪
+Link: https://youtu.be/aoGkVj5eqQg · Public · video, 9:42
+Post file: x-assistant/yt-skydive-reverse-post.md
+Video: avatar-video/videos/2026-12-17-skydive-reverse/renders/skydive-reverse-up.mp4 (8.6 MB, 720p copy of 2026-12-17-skydive-reverse_2026-12-17_19-58-37.mp4)
+Settings: not made for kids · AI use Yes · playlist none (no 工程解读 playlist yet) · category Science & Technology · thumbnail auto · language Chinese (Simplified)
+
+## 2026-12-17 (Xiaohongshu) — 工程解读05：Skydive逆向
+Scheduled for Fri 2026-12-18 20:30
+Post file: x-assistant/xhs-skydive-reverse-post.md
+Topics: #OpenAI #Skydive #AIAgent #ComputerUse #AI编程
+Video: avatar-video/videos/2026-12-17-skydive-reverse/renders/skydive-reverse-up.mp4
+Style: video
+Slot: 20:30 Fri 2026-12-18 · main
