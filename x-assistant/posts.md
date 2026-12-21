@@ -901,3 +901,16 @@ Link: https://youtu.be/2NXTV025O0g · Public · video, 9:37
 Post file: x-assistant/yt-s2-ep11-post.md
 Video: avatar-video/videos/2026-12-18-agent-s2-ep11/renders/ep11-send.mp4 (9.8 MB, 720p copy of the render)
 Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail auto
+
+## 2026-12-21 (Xiaohongshu) — 企业级Agent第12集：部署
+Post file: x-assistant/xhs-s2-ep12-post.md · video note, AI declaration 笔记含AI合成内容 · cover = first frame · scheduled Tue 2026-12-22 20:30 (note list shows 定时发布)
+Topics: #AIAgent #企业级Agent #AI编程 #从零做Agent (all linked; #AI编程 needed a retype; auto-linked to the campaign 独立开发者·报上Demo来)
+Video: avatar-video/videos/2026-12-21-agent-s2-ep12/renders/ep12-send.mp4 (8.6 MB, 720p copy of 2026-12-21-agent-s2-ep12_2026-12-21_21-13-06.mp4)
+Style: video
+Slot: 20:30 Tue 2026-12-22 · Topic: main (12:30 that day holds EP11)
+
+## 2026-12-21 (YouTube) — 从零做企业级 Agent 第 12 集：部署｜搬进容器以后，哪几道墙还在
+Link: https://youtu.be/g0nWG0HzOxQ · Public · video, 10:02
+Post file: x-assistant/yt-s2-ep12-post.md
+Video: avatar-video/videos/2026-12-21-agent-s2-ep12/renders/ep12-send.mp4 (8.6 MB, 720p copy of the render)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail auto

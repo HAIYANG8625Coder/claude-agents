@@ -553,3 +553,9 @@ What to improve next time: build.py only adds the <audio> tag if assets/vo.wav e
 ## 2026-12-21 — 从零做企业级 Agent 第11集：人工审批 (APPROVED, "Ok" 21 Dec)
 Platform: YouTube public 21 Dec (https://youtu.be/2NXTV025O0g), xhs scheduled 22 Dec 12:30 · Length: 576 s · Folder: videos/2026-12-18-agent-s2-ep11
 Voice: 11 chapter takes (ch0-3, 5 recorded 18 Dec; ch4, 6-10 recorded 21 Dec after the HeyGen refill), takes.py merge, slow_take 0.92. ch7 and ch9 audio recovered from saved tool results (helper could not write files). Render: renders/2026-12-18-agent-s2-ep11_2026-12-21_13-41-19.mp4 (87 MB), review copy renders/ep11-send.mp4 (9.8 MB). QA: peak -1.4 dB, length OK.
+
+## 2026-12-21 — 从零做企业级 Agent 第12集：部署 (APPROVED, "Okay" / "Yes both" 21 Dec)
+Platform: YouTube public 21 Dec (https://youtu.be/g0nWG0HzOxQ), xhs scheduled 22 Dec 20:30 · Length: 601 s · Folder: videos/2026-12-21-agent-s2-ep12
+Voice: 14 chapter takes (all recorded 21 Dec, 14 HeyGen calls, 593 credits before), takes.py merge, slow_take 0.92. Render: renders/2026-12-21-agent-s2-ep12_2026-12-21_21-13-06.mp4 (33.7 MB), upload copy renders/ep12-send.mp4 (8.6 MB, crf 34). QA: peak -1.5 dB, length OK.
+Cards: 51 slides, script approved ("Ok" 2405) and cards approved ("Ok" 2416) before the voice. Cover fix: the 第12集 badge wrapped to two lines and the box emoji overlapped the title (nowrap + hide the emoji).
+Not done: humanizer pass on the post texts, a video-reviewer run, a full watch of the render. Article, diagrams and README row for EP12 in the series repo; EP12 code (ep12/, ci.yml) not committed or pushed.
