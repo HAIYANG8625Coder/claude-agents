@@ -880,3 +880,24 @@ Topics: #OpenAI #Skydive #AIAgent #ComputerUse #AI编程
 Video: avatar-video/videos/2026-12-17-skydive-reverse/renders/skydive-reverse-up.mp4
 Style: video
 Slot: 20:30 Fri 2026-12-18 · main
+
+## 2026-12-21 (Xiaohongshu) — 新加坡数据分析师月薪，扒了105个岗位
+Scheduled for Mon 2026-12-21 20:30 (Michael: "OK post it to xhs")
+Post file: x-assistant/xhs-sg-da-salaries-post.md
+Topics: #新加坡找工作 #新加坡工资 #数据分析师 #ai #新加坡生活
+Video: avatar-video/videos/2026-12-20-sg-da-jobs/renders/da-upload.mp4 (6.5 MB, 720p copy of 2026-12-20-sg-da-jobs_2026-12-20_21-05-31.mp4) · cover = first frame · AI declaration set
+Style: video
+Slot: 20:30 Mon 2026-12-21 · Topic: other (Singapore jobs)
+
+## 2026-12-21 (Xiaohongshu) — 企业级Agent第11集：人工审批
+Post file: x-assistant/xhs-s2-ep11-post.md · video note, AI declaration 笔记含AI合成内容 · cover = first frame · scheduled Tue 2026-12-22 12:30 (note list shows 定时发布)
+Topics: #AIAgent #企业级Agent #AI编程 #从零做Agent (all linked; #AI编程 needed a retype; auto-linked to the campaign 独立开发者·报上Demo来)
+Video: avatar-video/videos/2026-12-18-agent-s2-ep11/renders/ep11-send.mp4 (9.8 MB, 720p copy of 2026-12-18-agent-s2-ep11_2026-12-21_13-41-19.mp4)
+Style: video
+Slot: 12:30 Tue 2026-12-22 · Topic: main
+
+## 2026-12-21 (YouTube) — 从零做企业级 Agent 第 11 集：人工审批｜没人守在终端前，谁来点同意
+Link: https://youtu.be/2NXTV025O0g · Public · video, 9:37
+Post file: x-assistant/yt-s2-ep11-post.md
+Video: avatar-video/videos/2026-12-18-agent-s2-ep11/renders/ep11-send.mp4 (9.8 MB, 720p copy of the render)
+Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail auto

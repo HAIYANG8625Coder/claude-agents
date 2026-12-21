@@ -543,3 +543,13 @@ What to improve next time: look for official demo footage before the first cards
 - Render: renders/2026-12-17-skydive-reverse_2026-12-17_19-58-37.mp4; upload copy renders/skydive-reverse-up.mp4
 - Platforms: YouTube public https://youtu.be/aoGkVj5eqQg ; Xiaohongshu scheduled Fri 18 Dec 20:30
 - Note: every claim labelled article / OpenAI / author's estimate. The ch7 tab label still says 复刻与更正 while the slide says 补充 (cosmetic). Run the reviewer earlier next time: it found 8 must-fixes in the script.
+
+## 2026-12-20 — 新加坡数据分析师月薪，扒了105个岗位（含 AI 部分）
+Platform: xhs, youtube, x (xhs scheduled 21 Dec 20:30) · Length: 153 s · Folder: videos/2026-12-20-sg-da-jobs
+Script and 15 cards approved by Michael ("looks not bad") before the voice. One HeyGen take (140.4 s raw), pace 0.92, sync.py --push. Render: renders/2026-12-20-sg-da-jobs_2026-12-20_21-05-31.mp4 (36.9 MB). QA: peak -1.5 dB, no silences.
+Data: 105 data/BI/analytics postings, 42 titled Data Analyst, median S$6,375; 5+ yrs S$10,375 vs 0-2 yrs S$5,375; SQL tag +30%; AI part: 7 of 56 mention AI, median 5,250 vs 5,750 (data/SUMMARY.md). The AI-can-do and replace cards are opinion, labelled as such.
+What to improve next time: build.py only adds the <audio> tag if assets/vo.wav exists, so re-run build.py (then sync.py) after build_vo; the first render had no audio. heygen_take.sh's nested claude -p could not run Bash to extract the take: I finished it from the tool-result JSON by hand (no second paid call).
+
+## 2026-12-21 — 从零做企业级 Agent 第11集：人工审批 (APPROVED, "Ok" 21 Dec)
+Platform: YouTube public 21 Dec (https://youtu.be/2NXTV025O0g), xhs scheduled 22 Dec 12:30 · Length: 576 s · Folder: videos/2026-12-18-agent-s2-ep11
+Voice: 11 chapter takes (ch0-3, 5 recorded 18 Dec; ch4, 6-10 recorded 21 Dec after the HeyGen refill), takes.py merge, slow_take 0.92. ch7 and ch9 audio recovered from saved tool results (helper could not write files). Render: renders/2026-12-18-agent-s2-ep11_2026-12-21_13-41-19.mp4 (87 MB), review copy renders/ep11-send.mp4 (9.8 MB). QA: peak -1.4 dB, length OK.
