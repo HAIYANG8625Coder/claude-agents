@@ -54,7 +54,7 @@ publish   tiktok-publisher: TikTok Studio, posted at once, AI-generated content 
 ```
 It has its own folder (`runs/<date>-tiktok/`) and holds (`approve <date>-tiktok`), so it can't disturb the Chinese note. No comment replies or numbers on TikTok yet. The agent never deletes posts (Michael had his older short-drama posts removed on 2026-12-23, outside the agent).
 
-First test, 2026-12-23: the OpenAI story from 22 Dec in English, 52.8 s, both reviews passed after five fix rounds. The reviewer caught "lead agent" sounding like a human manager. Posting on TikTok by the agent itself has not been tried yet.
+First test, 2026-12-23: the OpenAI story from 22 Dec in English, 52.8 s, both reviews passed after five fix rounds. The reviewer caught "lead agent" sounding like a human manager. The agent then posted it itself at 00:57, after Michael said yes. TikTok shows a new post as Private with "Content under review" at first; the agent leaves that alone.
 
 ## Learning from competitors (the scout)
 Our own notes are too few to learn from alone, so a **scout** role studies other tech-news accounts once a week. The timer checks daily at 07:50, and the scout starts a model only when `competitors.md` is 7+ days old; `event scout` forces a run.
