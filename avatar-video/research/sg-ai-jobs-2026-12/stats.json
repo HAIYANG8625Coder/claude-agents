@@ -1,0 +1,2718 @@
+{
+ "total_relevant": 747,
+ "with_salary": 731,
+ "vacancies": 1604,
+ "dates": [
+  "2026-11-13",
+  "2026-12-13"
+ ],
+ "buckets": {
+  "infra": {
+   "label": "AI Infra",
+   "n": 99,
+   "share": 13.3,
+   "vac": 166,
+   "interns": 0,
+   "sal": {
+    "n": 98,
+    "p25": 7500.0,
+    "med": 9500.0,
+    "p75": 12375.0,
+    "p90": 15000.0
+   },
+   "comp": {
+    "apps_med": 10.0,
+    "apps_per_week_med": 4.375,
+    "views_med": 126.0,
+    "apps_per_vac_med": 8.0
+   },
+   "years_med": 5.0,
+   "years_dist": {
+    "2-3": 29,
+    "4-6": 41,
+    "7+": 22,
+    "0-1": 7
+   },
+   "levels": [
+    [
+     "Professional",
+     43
+    ],
+    [
+     "Senior Executive",
+     17
+    ],
+    [
+     "Executive",
+     15
+    ],
+    [
+     "Manager",
+     11
+    ],
+    [
+     "Junior Executive",
+     6
+    ],
+    [
+     "Middle Management",
+     5
+    ],
+    [
+     "Fresh/entry level",
+     1
+    ],
+    [
+     "Senior Management",
+     1
+    ]
+   ],
+   "contract_pct": 19.2,
+   "agency_pct": 43.4,
+   "fwa_pct": 14.1,
+   "reposted_pct": 16.2,
+   "eqa": [
+    [
+     "7",
+     90
+    ],
+    [
+     "5",
+     7
+    ],
+    [
+     "6",
+     1
+    ],
+    [
+     "4",
+     1
+    ]
+   ],
+   "industry": [
+    [
+     "招聘 / 外包中介",
+     43
+    ],
+    [
+     "IT / 软件服务",
+     29
+    ],
+    [
+     "贸易 / 电商",
+     7
+    ],
+    [
+     "金融",
+     5
+    ],
+    [
+     "管理咨询",
+     3
+    ],
+    [
+     "电信",
+     3
+    ],
+    [
+     "其他行业",
+     3
+    ],
+    [
+     "工程 / 技术咨询",
+     2
+    ],
+    [
+     "半导体 / 电子制造",
+     2
+    ],
+    [
+     "科研机构",
+     1
+    ]
+   ],
+   "companies": [
+    [
+     "TIKTOK PTE. LTD.",
+     3
+    ],
+    [
+     "UMELIFE (SINGAPORE) PTE. LTD.",
+     3
+    ],
+    [
+     "NCS PTE. LTD.",
+     3
+    ],
+    [
+     "RED ALPHA CYBERSECURITY PTE. LTD.",
+     3
+    ],
+    [
+     "KUAILU SOFTWARE (SINGAPORE) PTE. LTD.",
+     2
+    ],
+    [
+     "NTT SINGAPORE PTE. LTD.",
+     2
+    ],
+    [
+     "ARYAN SOLUTIONS PTE. LTD.",
+     2
+    ],
+    [
+     "INFERACT SINGAPORE PTE. LTD.",
+     2
+    ],
+    [
+     "OMNIVISION TECHNOLOGIES SINGAPORE PTE. LTD.",
+     2
+    ],
+    [
+     "SIVANTOS PTE. LTD.",
+     2
+    ],
+    [
+     "MICHAEL PAGE INTERNATIONAL PTE LTD",
+     1
+    ],
+    [
+     "PURVIEW ASIA PACIFIC PTE. LTD.",
+     1
+    ]
+   ],
+   "tools": {
+    "Python": 46.5,
+    "Agents": 37.4,
+    "CI/CD": 32.3,
+    "Kubernetes": 31.3,
+    "Azure": 28.3,
+    "Docker": 27.3,
+    "AWS": 24.2,
+    "Monitoring": 19.2,
+    "RAG": 17.2,
+    "SQL": 16.2,
+    "GCP": 15.2,
+    "Linux": 15.2,
+    "MCP": 12.1,
+    "Java": 11.1,
+    "Terraform": 11.1,
+    "C++": 10.1,
+    "TypeScript/JS": 10.1,
+    "Databricks": 9.1,
+    "Prompt engineering": 8.1,
+    "vLLM": 8.1,
+    "NCCL/InfiniBand": 8.1,
+    "Go": 7.1,
+    "Claude/Anthropic": 7.1,
+    "Spark": 7.1,
+    "Kafka": 7.1,
+    "LangGraph": 6.1,
+    "Evaluation/evals": 6.1,
+    "TensorRT": 6.1,
+    "Gemini": 5.1,
+    "Fine-tuning": 5.1,
+    "React": 4.0,
+    "PyTorch": 4.0,
+    "LangChain": 4.0,
+    "OpenAI API": 4.0,
+    "Llama": 4.0,
+    "Vector DB": 4.0,
+    "Airflow": 4.0,
+    "SageMaker": 4.0,
+    "Bedrock": 4.0,
+    "Azure OpenAI": 4.0,
+    "MLflow": 3.0,
+    "Kubeflow": 3.0,
+    "RLHF": 2.0,
+    "Triton": 2.0,
+    "Slurm": 2.0,
+    "Ray": 2.0,
+    "Snowflake": 2.0,
+    "Rust": 1.0,
+    "TensorFlow": 1.0,
+    "JAX": 1.0,
+    "LlamaIndex": 1.0,
+    "CUDA": 1.0,
+    "scikit-learn": 0.0,
+    "Hugging Face": 0.0,
+    "LoRA/PEFT": 0.0
+   },
+   "req": {
+    "PhD": 3.0,
+    "Master's": 7.1,
+    "Bachelor's": 40.4,
+    "Mandarin/Chinese": 7.1,
+    "SG citizen/PR only": 1.0,
+    "Publications": 1.0,
+    "Security clearance": 1.0,
+    "Hybrid/remote": 11.1,
+    "Startup": 3.0,
+    "Stock/equity": 2.0,
+    "Bonus": 5.1,
+    "Travel": 12.1
+   },
+   "mcf_skills": [
+    [
+     "Computer Science",
+     23
+    ],
+    [
+     "Ai",
+     15
+    ],
+    [
+     "Kubernetes",
+     14
+    ],
+    [
+     "Computer Engineering",
+     13
+    ],
+    [
+     "Python",
+     12
+    ],
+    [
+     "AWS",
+     11
+    ],
+    [
+     "GPU Programming",
+     11
+    ],
+    [
+     "LLMs",
+     11
+    ],
+    [
+     "AI Agents",
+     11
+    ],
+    [
+     "AI Safety",
+     10
+    ],
+    [
+     "GPU",
+     9
+    ],
+    [
+     "Design",
+     9
+    ],
+    [
+     "Programming",
+     8
+    ],
+    [
+     "Java",
+     8
+    ],
+    [
+     "Information Technology",
+     7
+    ],
+    [
+     "Machine Learning",
+     7
+    ],
+    [
+     "CI/CD",
+     7
+    ],
+    [
+     "Azure AI",
+     6
+    ],
+    [
+     "Networking",
+     6
+    ],
+    [
+     "vLLM",
+     6
+    ]
+   ]
+  },
+  "applied": {
+   "label": "Applied AI",
+   "n": 495,
+   "share": 66.3,
+   "vac": 1193,
+   "interns": 20,
+   "sal": {
+    "n": 467,
+    "p25": 6500.0,
+    "med": 8500.0,
+    "p75": 11500.0,
+    "p90": 16800.000000000004
+   },
+   "comp": {
+    "apps_med": 17.0,
+    "apps_per_week_med": 8.12,
+    "views_med": 165.0,
+    "apps_per_vac_med": 11.5
+   },
+   "years_med": 4.0,
+   "years_dist": {
+    "7+": 88,
+    "4-6": 169,
+    "0-1": 74,
+    "2-3": 144
+   },
+   "levels": [
+    [
+     "Professional",
+     164
+    ],
+    [
+     "Executive",
+     113
+    ],
+    [
+     "Senior Executive",
+     84
+    ],
+    [
+     "Fresh/entry level",
+     32
+    ],
+    [
+     "Manager",
+     30
+    ],
+    [
+     "Junior Executive",
+     27
+    ],
+    [
+     "Middle Management",
+     23
+    ],
+    [
+     "Senior Management",
+     14
+    ],
+    [
+     "Non-executive",
+     8
+    ]
+   ],
+   "contract_pct": 25.9,
+   "agency_pct": 30.1,
+   "fwa_pct": 8.1,
+   "reposted_pct": 16.4,
+   "eqa": [
+    [
+     "7",
+     396
+    ],
+    [
+     "9",
+     43
+    ],
+    [
+     "5",
+     27
+    ],
+    [
+     "6",
+     14
+    ],
+    [
+     "N",
+     10
+    ],
+    [
+     "0",
+     2
+    ],
+    [
+     "3",
+     2
+    ],
+    [
+     "2",
+     1
+    ]
+   ],
+   "industry": [
+    [
+     "IT / 软件服务",
+     151
+    ],
+    [
+     "招聘 / 外包中介",
+     149
+    ],
+    [
+     "其他行业",
+     41
+    ],
+    [
+     "管理咨询",
+     26
+    ],
+    [
+     "科研机构",
+     23
+    ],
+    [
+     "金融",
+     22
+    ],
+    [
+     "贸易 / 电商",
+     19
+    ],
+    [
+     "半导体 / 电子制造",
+     18
+    ],
+    [
+     "工程 / 技术咨询",
+     10
+    ],
+    [
+     "信息服务 / 互联网",
+     10
+    ]
+   ],
+   "companies": [
+    [
+     "TIKTOK PTE. LTD.",
+     17
+    ],
+    [
+     "MOTIONAL SINGAPORE PTE. LIMITED",
+     9
+    ],
+    [
+     "MICRON SEMICONDUCTOR ASIA OPERATIONS PTE. LTD.",
+     7
+    ],
+    [
+     "BYTEDANCE PTE. LTD.",
+     7
+    ],
+    [
+     "OPTIMUM SOLUTIONS (SINGAPORE) PTE LTD",
+     6
+    ],
+    [
+     "REFINERY MEDIA PTE. LTD.",
+     5
+    ],
+    [
+     "SOLVERMIND HOLDING (SINGAPORE) PTE. LTD.",
+     5
+    ],
+    [
+     "RED ALPHA CYBERSECURITY PTE. LTD.",
+     5
+    ],
+    [
+     "BLACK SESAME TECHNOLOGIES (SINGAPORE) PTE. LTD.",
+     5
+    ],
+    [
+     "WEBSPARKS PTE. LTD.",
+     5
+    ],
+    [
+     "HUMAN UNION DATA SINGAPORE PTE. LTD.",
+     5
+    ],
+    [
+     "KEYSIGHT TECHNOLOGIES SINGAPORE (SALES) PTE. LTD.",
+     4
+    ]
+   ],
+   "tools": {
+    "Python": 61.0,
+    "Agents": 51.3,
+    "RAG": 36.6,
+    "CI/CD": 28.7,
+    "Docker": 28.5,
+    "TypeScript/JS": 23.6,
+    "AWS": 23.4,
+    "Azure": 23.4,
+    "SQL": 21.4,
+    "PyTorch": 21.4,
+    "Prompt engineering": 18.8,
+    "Monitoring": 17.4,
+    "GCP": 16.4,
+    "Vector DB": 16.2,
+    "TensorFlow": 15.2,
+    "Kubernetes": 14.5,
+    "Claude/Anthropic": 14.3,
+    "OpenAI API": 13.9,
+    "React": 13.5,
+    "LangChain": 13.1,
+    "LangGraph": 12.7,
+    "Java": 12.1,
+    "Fine-tuning": 11.3,
+    "Evaluation/evals": 10.7,
+    "C++": 10.1,
+    "MCP": 9.9,
+    "Azure OpenAI": 7.1,
+    "scikit-learn": 5.7,
+    "Spark": 4.6,
+    "Linux": 4.6,
+    "LlamaIndex": 4.4,
+    "Databricks": 4.4,
+    "Gemini": 4.0,
+    "Go": 3.8,
+    "Terraform": 3.6,
+    "Bedrock": 3.6,
+    "CUDA": 3.0,
+    "Kafka": 3.0,
+    "MLflow": 2.6,
+    "TensorRT": 2.4,
+    "vLLM": 2.0,
+    "Hugging Face": 1.8,
+    "Snowflake": 1.8,
+    "LoRA/PEFT": 1.6,
+    "Ray": 1.6,
+    "Llama": 1.4,
+    "RLHF": 1.2,
+    "Kubeflow": 1.2,
+    "Rust": 1.0,
+    "Airflow": 1.0,
+    "SageMaker": 1.0,
+    "JAX": 0.8,
+    "Triton": 0.2,
+    "NCCL/InfiniBand": 0.0,
+    "Slurm": 0.0
+   },
+   "req": {
+    "PhD": 8.7,
+    "Master's": 6.3,
+    "Bachelor's": 55.2,
+    "Mandarin/Chinese": 2.2,
+    "SG citizen/PR only": 1.0,
+    "Publications": 8.5,
+    "Security clearance": 0.6,
+    "Hybrid/remote": 12.7,
+    "Startup": 5.1,
+    "Stock/equity": 1.8,
+    "Bonus": 5.5,
+    "Travel": 2.2
+   },
+   "mcf_skills": [
+    [
+     "Computer Science",
+     156
+    ],
+    [
+     "Ai",
+     100
+    ],
+    [
+     "Python",
+     88
+    ],
+    [
+     "Artificial Intelligence",
+     77
+    ],
+    [
+     "Machine Learning",
+     70
+    ],
+    [
+     "AI Agents",
+     69
+    ],
+    [
+     "Computer Engineering",
+     64
+    ],
+    [
+     "LLMs",
+     63
+    ],
+    [
+     "PyTorch",
+     58
+    ],
+    [
+     "Generative AI",
+     53
+    ],
+    [
+     "Software Engineering",
+     48
+    ],
+    [
+     "TensorFlow",
+     48
+    ],
+    [
+     "AI Evaluation",
+     46
+    ],
+    [
+     "AWS",
+     44
+    ],
+    [
+     "Generative AI Application Development and Deployment",
+     40
+    ],
+    [
+     "Design",
+     40
+    ],
+    [
+     "Data Science",
+     39
+    ],
+    [
+     "Programming",
+     39
+    ],
+    [
+     "C++",
+     33
+    ],
+    [
+     "Data Pipeline",
+     32
+    ]
+   ]
+  },
+  "research": {
+   "label": "AI Research",
+   "n": 70,
+   "share": 9.4,
+   "vac": 104,
+   "interns": 4,
+   "sal": {
+    "n": 66,
+    "p25": 6000.0,
+    "med": 7125.0,
+    "p75": 8887.5,
+    "p90": 12350.0
+   },
+   "comp": {
+    "apps_med": 4.0,
+    "apps_per_week_med": 1.5452127659574468,
+    "views_med": 128.0,
+    "apps_per_vac_med": 3.25
+   },
+   "years_med": 2.0,
+   "years_dist": {
+    "0-1": 31,
+    "2-3": 27,
+    "4-6": 7,
+    "7+": 1
+   },
+   "levels": [
+    [
+     "Professional",
+     51
+    ],
+    [
+     "Senior Executive",
+     5
+    ],
+    [
+     "Fresh/entry level",
+     5
+    ],
+    [
+     "Executive",
+     4
+    ],
+    [
+     "Manager",
+     3
+    ],
+    [
+     "Junior Executive",
+     1
+    ],
+    [
+     "Middle Management",
+     1
+    ]
+   ],
+   "contract_pct": 37.9,
+   "agency_pct": 5.7,
+   "fwa_pct": 1.4,
+   "reposted_pct": 25.7,
+   "eqa": [
+    [
+     "9",
+     40
+    ],
+    [
+     "7",
+     30
+    ]
+   ],
+   "industry": [
+    [
+     "高校 / 教育",
+     30
+    ],
+    [
+     "IT / 软件服务",
+     12
+    ],
+    [
+     "科研机构",
+     9
+    ],
+    [
+     "管理咨询",
+     5
+    ],
+    [
+     "招聘 / 外包中介",
+     4
+    ],
+    [
+     "金融",
+     4
+    ],
+    [
+     "贸易 / 电商",
+     3
+    ],
+    [
+     "其他行业",
+     2
+    ],
+    [
+     "信息服务 / 互联网",
+     1
+    ]
+   ],
+   "companies": [
+    [
+     "NATIONAL UNIVERSITY OF SINGAPORE",
+     15
+    ],
+    [
+     "NANYANG TECHNOLOGICAL UNIVERSITY",
+     12
+    ],
+    [
+     "A*STAR RESEARCH ENTITIES",
+     6
+    ],
+    [
+     "ERNST & YOUNG ADVISORY PTE. LTD.",
+     4
+    ],
+    [
+     "PENTAS VISION PTE. LTD.",
+     3
+    ],
+    [
+     "ILLINOIS ADVANCED RESEARCH CENTER AT SINGAPORE LTD.",
+     2
+    ],
+    [
+     "TORCHCAST AI PTE. LTD.",
+     2
+    ],
+    [
+     "SINGAPORE INSTITUTE OF TECHNOLOGY",
+     2
+    ],
+    [
+     "HUMAN UNION DATA SINGAPORE PTE. LTD.",
+     2
+    ],
+    [
+     "CYNAPSE PTE. LTD.",
+     2
+    ],
+    [
+     "WILMAR INTERNATIONAL LIMITED",
+     2
+    ],
+    [
+     "SAP ASIA PTE. LTD.",
+     1
+    ]
+   ],
+   "tools": {
+    "Python": 72.9,
+    "PyTorch": 48.6,
+    "Agents": 31.4,
+    "C++": 24.3,
+    "Fine-tuning": 22.9,
+    "TensorFlow": 21.4,
+    "AWS": 10.0,
+    "Evaluation/evals": 8.6,
+    "Docker": 8.6,
+    "Linux": 8.6,
+    "Java": 7.1,
+    "React": 7.1,
+    "LangChain": 7.1,
+    "Azure": 7.1,
+    "JAX": 5.7,
+    "Hugging Face": 4.3,
+    "CUDA": 4.3,
+    "SQL": 2.9,
+    "RAG": 2.9,
+    "Prompt engineering": 2.9,
+    "CI/CD": 2.9,
+    "TypeScript/JS": 1.4,
+    "scikit-learn": 1.4,
+    "LangGraph": 1.4,
+    "Vector DB": 1.4,
+    "Triton": 1.4,
+    "TensorRT": 1.4,
+    "vLLM": 1.4,
+    "Kubernetes": 1.4,
+    "GCP": 1.4,
+    "Bedrock": 1.4,
+    "Monitoring": 1.4,
+    "Go": 0.0,
+    "Rust": 0.0,
+    "LlamaIndex": 0.0,
+    "OpenAI API": 0.0,
+    "Claude/Anthropic": 0.0,
+    "Gemini": 0.0,
+    "Llama": 0.0,
+    "MCP": 0.0,
+    "LoRA/PEFT": 0.0,
+    "RLHF": 0.0,
+    "NCCL/InfiniBand": 0.0,
+    "Slurm": 0.0,
+    "Terraform": 0.0,
+    "Ray": 0.0,
+    "Spark": 0.0,
+    "Kafka": 0.0,
+    "Airflow": 0.0,
+    "MLflow": 0.0,
+    "Kubeflow": 0.0,
+    "Databricks": 0.0,
+    "Snowflake": 0.0,
+    "SageMaker": 0.0,
+    "Azure OpenAI": 0.0
+   },
+   "req": {
+    "PhD": 65.7,
+    "Master's": 15.7,
+    "Bachelor's": 52.9,
+    "Mandarin/Chinese": 1.4,
+    "SG citizen/PR only": 0.0,
+    "Publications": 52.9,
+    "Security clearance": 0.0,
+    "Hybrid/remote": 5.7,
+    "Startup": 7.1,
+    "Stock/equity": 1.4,
+    "Bonus": 1.4,
+    "Travel": 1.4
+   },
+   "mcf_skills": [
+    [
+     "Computer Science",
+     31
+    ],
+    [
+     "Machine Learning",
+     25
+    ],
+    [
+     "Python",
+     19
+    ],
+    [
+     "PyTorch",
+     18
+    ],
+    [
+     "Research",
+     14
+    ],
+    [
+     "Programming",
+     13
+    ],
+    [
+     "Artificial Intelligence",
+     13
+    ],
+    [
+     "Laboratory",
+     13
+    ],
+    [
+     "Data Science",
+     11
+    ],
+    [
+     "TensorFlow",
+     11
+    ],
+    [
+     "Ai",
+     10
+    ],
+    [
+     "C++",
+     10
+    ],
+    [
+     "Natural Language Processing",
+     9
+    ],
+    [
+     "Writing",
+     9
+    ],
+    [
+     "Deep Learning",
+     8
+    ],
+    [
+     "Computer Vision",
+     8
+    ],
+    [
+     "Able To Work Independently",
+     7
+    ],
+    [
+     "Computer Engineering",
+     7
+    ],
+    [
+     "Publications",
+     6
+    ],
+    [
+     "Physics",
+     6
+    ]
+   ]
+  },
+  "gov": {
+   "label": "AI 治理 / 风险",
+   "n": 23,
+   "share": 3.1,
+   "vac": 42,
+   "interns": 1,
+   "sal": {
+    "n": 18,
+    "p25": 6100.0,
+    "med": 9395.75,
+    "p75": 11975.0,
+    "p90": 17062.5
+   },
+   "comp": {
+    "apps_med": 9.0,
+    "apps_per_week_med": 7.0,
+    "views_med": 157.0,
+    "apps_per_vac_med": 8.0
+   },
+   "years_med": 5.5,
+   "years_dist": {
+    "7+": 10,
+    "4-6": 3,
+    "2-3": 2,
+    "0-1": 7
+   },
+   "levels": [
+    [
+     "Manager",
+     8
+    ],
+    [
+     "Professional",
+     6
+    ],
+    [
+     "Non-executive",
+     4
+    ],
+    [
+     "Middle Management",
+     2
+    ],
+    [
+     "Fresh/entry level",
+     2
+    ],
+    [
+     "Senior Executive",
+     1
+    ]
+   ],
+   "contract_pct": 18.2,
+   "agency_pct": 30.4,
+   "fwa_pct": 26.1,
+   "reposted_pct": 4.3,
+   "eqa": [
+    [
+     "7",
+     20
+    ],
+    [
+     "9",
+     2
+    ],
+    [
+     "6",
+     1
+    ]
+   ],
+   "industry": [
+    [
+     "IT / 软件服务",
+     9
+    ],
+    [
+     "招聘 / 外包中介",
+     7
+    ],
+    [
+     "金融",
+     4
+    ],
+    [
+     "管理咨询",
+     2
+    ],
+    [
+     "高校 / 教育",
+     1
+    ]
+   ],
+   "companies": [
+    [
+     "RWS MULTI-LINGUAL SOLUTIONS SINGAPORE PTE. LTD.",
+     4
+    ],
+    [
+     "NOMURA SINGAPORE LIMITED",
+     2
+    ],
+    [
+     "TIKTOK PTE. LTD.",
+     2
+    ],
+    [
+     "NANYANG TECHNOLOGICAL UNIVERSITY",
+     1
+    ],
+    [
+     "UNITED OVERSEAS BANK LIMITED",
+     1
+    ],
+    [
+     "PRUDENTIAL ASSURANCE COMPANY SINGAPORE (PTE) LIMITED",
+     1
+    ],
+    [
+     "SVENTL ASIA PACIFIC PTE. LTD.",
+     1
+    ],
+    [
+     "A-IT SOFTWARE SERVICES PTE LTD",
+     1
+    ],
+    [
+     "SYNPULSE SINGAPORE PTE. LTD.",
+     1
+    ],
+    [
+     "PRICEWATERHOUSECOOPERS RISK SERVICES PTE. LTD.",
+     1
+    ],
+    [
+     "BUS UNCLE COMPANY (PTE. LTD.)",
+     1
+    ]
+   ],
+   "tools": {
+    "Agents": 34.8,
+    "PyTorch": 17.4,
+    "TensorFlow": 17.4,
+    "scikit-learn": 17.4,
+    "Claude/Anthropic": 17.4,
+    "RAG": 17.4,
+    "Python": 13.0,
+    "LangChain": 13.0,
+    "Prompt engineering": 13.0,
+    "Vector DB": 13.0,
+    "AWS": 13.0,
+    "Hugging Face": 8.7,
+    "LlamaIndex": 8.7,
+    "Evaluation/evals": 8.7,
+    "Spark": 8.7,
+    "SQL": 4.3,
+    "LangGraph": 4.3,
+    "OpenAI API": 4.3,
+    "MCP": 4.3,
+    "Azure": 4.3,
+    "Bedrock": 4.3,
+    "CI/CD": 4.3,
+    "Monitoring": 4.3,
+    "Java": 0.0,
+    "Go": 0.0,
+    "C++": 0.0,
+    "Rust": 0.0,
+    "TypeScript/JS": 0.0,
+    "React": 0.0,
+    "JAX": 0.0,
+    "Gemini": 0.0,
+    "Llama": 0.0,
+    "Fine-tuning": 0.0,
+    "LoRA/PEFT": 0.0,
+    "RLHF": 0.0,
+    "CUDA": 0.0,
+    "Triton": 0.0,
+    "TensorRT": 0.0,
+    "vLLM": 0.0,
+    "NCCL/InfiniBand": 0.0,
+    "Slurm": 0.0,
+    "Kubernetes": 0.0,
+    "Docker": 0.0,
+    "Terraform": 0.0,
+    "Ray": 0.0,
+    "Kafka": 0.0,
+    "Airflow": 0.0,
+    "MLflow": 0.0,
+    "Kubeflow": 0.0,
+    "Databricks": 0.0,
+    "Snowflake": 0.0,
+    "GCP": 0.0,
+    "SageMaker": 0.0,
+    "Azure OpenAI": 0.0,
+    "Linux": 0.0
+   },
+   "req": {
+    "PhD": 8.7,
+    "Master's": 8.7,
+    "Bachelor's": 78.3,
+    "Mandarin/Chinese": 8.7,
+    "SG citizen/PR only": 0.0,
+    "Publications": 8.7,
+    "Security clearance": 0.0,
+    "Hybrid/remote": 13.0,
+    "Startup": 0.0,
+    "Stock/equity": 0.0,
+    "Bonus": 0.0,
+    "Travel": 0.0
+   },
+   "mcf_skills": [
+    [
+     "Ai",
+     8
+    ],
+    [
+     "Data Science",
+     7
+    ],
+    [
+     "Computer Science",
+     6
+    ],
+    [
+     "Cybersecurity",
+     6
+    ],
+    [
+     "Evidence Management",
+     6
+    ],
+    [
+     "Machine Learning",
+     6
+    ],
+    [
+     "Change Management",
+     6
+    ],
+    [
+     "Dashboards",
+     5
+    ],
+    [
+     "Business Administration",
+     5
+    ],
+    [
+     "Leadership",
+     5
+    ],
+    [
+     "Roadmap",
+     5
+    ],
+    [
+     "Technology Adoption and Innovation",
+     5
+    ],
+    [
+     "Marketing / Public Relations",
+     5
+    ],
+    [
+     "Digital Innovation",
+     5
+    ],
+    [
+     "Capability Development",
+     5
+    ],
+    [
+     "Data Infrastructure",
+     5
+    ],
+    [
+     "Digital Project",
+     5
+    ],
+    [
+     "Computer Engineering",
+     4
+    ],
+    [
+     "Risk Governance",
+     4
+    ],
+    [
+     "Chatbot",
+     4
+    ]
+   ]
+  },
+  "nontech": {
+   "label": "AI 非技术岗",
+   "n": 60,
+   "share": 8.0,
+   "vac": 99,
+   "interns": 3,
+   "sal": {
+    "n": 54,
+    "p25": 4500.0,
+    "med": 6750.0,
+    "p75": 15000.0,
+    "p90": 21822.0
+   },
+   "comp": {
+    "apps_med": 14.0,
+    "apps_per_week_med": 4.083333333333334,
+    "views_med": 161.5,
+    "apps_per_vac_med": 8.25
+   },
+   "years_med": 3.0,
+   "years_dist": {
+    "7+": 15,
+    "0-1": 9,
+    "2-3": 24,
+    "4-6": 9
+   },
+   "levels": [
+    [
+     "Professional",
+     23
+    ],
+    [
+     "Manager",
+     12
+    ],
+    [
+     "Executive",
+     9
+    ],
+    [
+     "Fresh/entry level",
+     5
+    ],
+    [
+     "Senior Executive",
+     4
+    ],
+    [
+     "Middle Management",
+     3
+    ],
+    [
+     "Junior Executive",
+     2
+    ],
+    [
+     "Senior Management",
+     2
+    ]
+   ],
+   "contract_pct": 10.5,
+   "agency_pct": 18.3,
+   "fwa_pct": 6.7,
+   "reposted_pct": 21.7,
+   "eqa": [
+    [
+     "7",
+     38
+    ],
+    [
+     "5",
+     9
+    ],
+    [
+     "9",
+     5
+    ],
+    [
+     "6",
+     3
+    ],
+    [
+     "N",
+     3
+    ],
+    [
+     "4",
+     1
+    ],
+    [
+     "3",
+     1
+    ]
+   ],
+   "industry": [
+    [
+     "IT / 软件服务",
+     21
+    ],
+    [
+     "招聘 / 外包中介",
+     11
+    ],
+    [
+     "信息服务 / 互联网",
+     6
+    ],
+    [
+     "高校 / 教育",
+     5
+    ],
+    [
+     "管理咨询",
+     4
+    ],
+    [
+     "贸易 / 电商",
+     4
+    ],
+    [
+     "其他行业",
+     4
+    ],
+    [
+     "金融",
+     3
+    ],
+    [
+     "医疗",
+     1
+    ],
+    [
+     "科研机构",
+     1
+    ]
+   ],
+   "companies": [
+    [
+     "GOOGLE ASIA PACIFIC PTE. LTD.",
+     3
+    ],
+    [
+     "COMBO TECHNOLOGY PTE. LTD.",
+     3
+    ],
+    [
+     "FACEBOOK SINGAPORE PTE. LTD.",
+     2
+    ],
+    [
+     "UMELIFE (SINGAPORE) PTE. LTD.",
+     2
+    ],
+    [
+     "SEARCE PTE. LTD.",
+     2
+    ],
+    [
+     "TIKTOK PTE. LTD.",
+     2
+    ],
+    [
+     "WORLDENGINE AI PTE. LTD.",
+     2
+    ],
+    [
+     "O. F. TECHNOLOGY PTE. LTD.",
+     1
+    ],
+    [
+     "KUAILU SOFTWARE (SINGAPORE) PTE. LTD.",
+     1
+    ],
+    [
+     "CLOUDERA SINGAPORE PTE. LTD.",
+     1
+    ],
+    [
+     "EZSVS SINGAPORE (PTE.) LTD.",
+     1
+    ],
+    [
+     "LION & ELEPHANTS CONSULTANCY PTE. LTD.",
+     1
+    ]
+   ],
+   "tools": {
+    "Agents": 23.3,
+    "GCP": 15.0,
+    "Python": 11.7,
+    "Claude/Anthropic": 11.7,
+    "Gemini": 11.7,
+    "RAG": 10.0,
+    "AWS": 10.0,
+    "SQL": 8.3,
+    "OpenAI API": 6.7,
+    "Evaluation/evals": 6.7,
+    "Databricks": 6.7,
+    "Azure": 6.7,
+    "Fine-tuning": 5.0,
+    "Prompt engineering": 5.0,
+    "Spark": 5.0,
+    "Bedrock": 5.0,
+    "LangGraph": 3.3,
+    "LoRA/PEFT": 3.3,
+    "Vector DB": 3.3,
+    "Kubernetes": 3.3,
+    "Snowflake": 3.3,
+    "SageMaker": 3.3,
+    "Java": 1.7,
+    "C++": 1.7,
+    "PyTorch": 1.7,
+    "TensorFlow": 1.7,
+    "MCP": 1.7,
+    "RLHF": 1.7,
+    "NCCL/InfiniBand": 1.7,
+    "Slurm": 1.7,
+    "Docker": 1.7,
+    "Kafka": 1.7,
+    "Airflow": 1.7,
+    "Go": 0.0,
+    "Rust": 0.0,
+    "TypeScript/JS": 0.0,
+    "React": 0.0,
+    "JAX": 0.0,
+    "scikit-learn": 0.0,
+    "Hugging Face": 0.0,
+    "LangChain": 0.0,
+    "LlamaIndex": 0.0,
+    "Llama": 0.0,
+    "CUDA": 0.0,
+    "Triton": 0.0,
+    "TensorRT": 0.0,
+    "vLLM": 0.0,
+    "Terraform": 0.0,
+    "Ray": 0.0,
+    "MLflow": 0.0,
+    "Kubeflow": 0.0,
+    "Azure OpenAI": 0.0,
+    "CI/CD": 0.0,
+    "Linux": 0.0,
+    "Monitoring": 0.0
+   },
+   "req": {
+    "PhD": 6.7,
+    "Master's": 10.0,
+    "Bachelor's": 55.0,
+    "Mandarin/Chinese": 15.0,
+    "SG citizen/PR only": 5.0,
+    "Publications": 3.3,
+    "Security clearance": 0.0,
+    "Hybrid/remote": 5.0,
+    "Startup": 13.3,
+    "Stock/equity": 1.7,
+    "Bonus": 8.3,
+    "Travel": 21.7
+   },
+   "mcf_skills": [
+    [
+     "Ai",
+     11
+    ],
+    [
+     "Computer Science",
+     10
+    ],
+    [
+     "Artificial Intelligence",
+     5
+    ],
+    [
+     "B2B Sales",
+     5
+    ],
+    [
+     "Stakeholder Management",
+     5
+    ],
+    [
+     "Communication",
+     5
+    ],
+    [
+     "Business Development",
+     5
+    ],
+    [
+     "Marketing",
+     5
+    ],
+    [
+     "Marketing Disciplines",
+     4
+    ],
+    [
+     "Liaise With Technical Teams",
+     4
+    ],
+    [
+     "AI Agents",
+     4
+    ],
+    [
+     "Google Cloud Platform",
+     4
+    ],
+    [
+     "Artificial Intelligence Application",
+     4
+    ],
+    [
+     "Software Development",
+     4
+    ],
+    [
+     "Generative AI",
+     4
+    ],
+    [
+     "Teaching",
+     4
+    ],
+    [
+     "Mandarin Chinese",
+     4
+    ],
+    [
+     "GPU",
+     3
+    ],
+    [
+     "Sales Pipeline Management",
+     3
+    ],
+    [
+     "Direct experience",
+     3
+    ]
+   ]
+  }
+ },
+ "subs": {
+  "mlops": {
+   "bucket": "infra",
+   "label": "MLOps / LLMOps / ML 平台",
+   "n": 41,
+   "sal": {
+    "n": 40,
+    "p25": 7875.0,
+    "med": 10000.0,
+    "p75": 13083.375,
+    "p90": 15000.0
+   },
+   "comp": {
+    "apps_med": 10.0,
+    "apps_per_week_med": 5.7272727272727275,
+    "views_med": 134.0,
+    "apps_per_vac_med": 8.0
+   },
+   "years_med": 4.0,
+   "examples": [
+    "Member of Technical Staff, Inference",
+    "Backend Engineer - Global Live (AI Infrastructure) - Singapore",
+    "Senior Backend Engineer (AI Inference)",
+    "Site Reliability Engineer (AI Infra)",
+    "AI Cloud Platform Engineer",
+    "Senior AI Platform Architect"
+   ]
+  },
+  "gpu": {
+   "bucket": "infra",
+   "label": "GPU / HPC / 数据中心 / 芯片",
+   "n": 21,
+   "sal": {
+    "n": 21,
+    "p25": 7000.0,
+    "med": 7500.0,
+    "p75": 13000.0,
+    "p90": 15000.0
+   },
+   "comp": {
+    "apps_med": 12.0,
+    "apps_per_week_med": 4.229166666666666,
+    "views_med": 137.0,
+    "apps_per_vac_med": 12.0
+   },
+   "years_med": 5.0,
+   "examples": [
+    "Member of Technical Staff, AMD GPU Performance Engineering",
+    "AI Data Centre Solutions Architect - Asia Pacific",
+    "Head of AI Compute & GPU Infrastructure",
+    "Head of AI Compute & GPU Infrastructure",
+    "International Data Center & Infrastructure Development Manager",
+    "AI ASIC Memory Compiler, Technical Manager"
+   ]
+  },
+  "data": {
+   "bucket": "infra",
+   "label": "AI 数据工程",
+   "n": 6,
+   "sal": {
+    "n": 6,
+    "p25": 7237.5,
+    "med": 7500.0,
+    "p75": 7875.0,
+    "p90": 8375.0
+   },
+   "comp": {
+    "apps_med": 6.0,
+    "apps_per_week_med": 3.486538461538462,
+    "views_med": 85.0,
+    "apps_per_vac_med": 4.4
+   },
+   "years_med": 5.0,
+   "examples": [
+    "Lead Software and Data Engineer (Python, AI | West | Permanent role)",
+    "Senior Data Engineer, Databricks & AI Automation",
+    "AI Data Engineer",
+    "Senior AI Data Engineer",
+    "AI & Data - Data Engineer",
+    "Data Engineer (Microsoft/ Data Analytics/ AI / Workflow Automation)"
+   ]
+  },
+  "sec": {
+   "bucket": "infra",
+   "label": "AI 安全",
+   "n": 20,
+   "sal": {
+    "n": 20,
+    "p25": 10000.0,
+    "med": 11750.0,
+    "p75": 12500.0,
+    "p90": 14150.000000000002
+   },
+   "comp": {
+    "apps_med": 11.0,
+    "apps_per_week_med": 4.1157407407407405,
+    "views_med": 169.0,
+    "apps_per_vac_med": 8.5
+   },
+   "years_med": 7.0,
+   "examples": [
+    "Principal Strategic Consultant, AI Security, Mandiant Consulting - Singapore",
+    "Lead Security Architect, Cloud, Application & AI",
+    "Senior AI Security Engineer",
+    "Global AI Security Manager",
+    "Global AI Security Manager",
+    "Technical Delivery Manager (AI Security)"
+   ]
+  },
+  "cloud": {
+   "bucket": "infra",
+   "label": "AI 云 / DevOps / SRE",
+   "n": 11,
+   "sal": {
+    "n": 11,
+    "p25": 6300.0,
+    "med": 7250.0,
+    "p75": 11350.0,
+    "p90": 12000.0
+   },
+   "comp": {
+    "apps_med": 10.0,
+    "apps_per_week_med": 4.375,
+    "views_med": 99.0,
+    "apps_per_vac_med": 10.0
+   },
+   "years_med": 3.0,
+   "examples": [
+    "AI Application Infra - Technical Specialist/Engineer - TikTok LIVE",
+    "AI Application Infra - Technical Specialist/Engineer Graduate (Global LIVE Service Arch) - 2027 Start - Graduate (TikTok Global LIVE) - 2027 Start",
+    "Senior Infrastructure Engineer (AI Lab)",
+    "Principal Enterprise AI Architect | Gen AI | Cloud",
+    "Senior AI Systems Engineer",
+    "Staff System Engineer, Digital & AI transformation"
+   ]
+  },
+  "lead": {
+   "bucket": "applied",
+   "label": "AI 负责人 / 总监",
+   "n": 17,
+   "sal": {
+    "n": 15,
+    "p25": 9875.0,
+    "med": 15000.0,
+    "p75": 19125.0,
+    "p90": 21150.0
+   },
+   "comp": {
+    "apps_med": 14.0,
+    "apps_per_week_med": 20.5625,
+    "views_med": 131.0,
+    "apps_per_vac_med": 13.0
+   },
+   "years_med": 10.0,
+   "examples": [
+    "VP, AI Xcelerator",
+    "Chief Technology Officer (CTO) – Artificial Intelligence [ 5 days, Promenade ]",
+    "Head of Artificial Intelligence",
+    "Director, Solution Consulting – AI Foundry",
+    "Head of Artificial Intelligence",
+    "Associate Director, AI Safety and Evaluation CoE"
+   ]
+  },
+  "genai": {
+   "bucket": "applied",
+   "label": "大模型 / Agent 应用工程师",
+   "n": 71,
+   "sal": {
+    "n": 69,
+    "p25": 8000.0,
+    "med": 10000.0,
+    "p75": 13000.0,
+    "p90": 16875.0
+   },
+   "comp": {
+    "apps_med": 14.0,
+    "apps_per_week_med": 7.777777777777779,
+    "views_med": 139.0,
+    "apps_per_vac_med": 7.666666666666667
+   },
+   "years_med": 4.0,
+   "examples": [
+    "Staff Forward Deployed Engineer, GenAI, Google Cloud - Singapore",
+    "Staff Partner Forward Deployed Engineer, GenAI, Google Cloud - Singapore",
+    "Fullstack Engineer (Data Application & AI Agent) - TikTok Live - Singapore",
+    "Snr AI Strategist, Generative AI Innovation Center, Quick Deployment Engineering",
+    "LLM & Agent Algorithm Graduate (Search) - 2027 Start (PhD)",
+    "Algorithm Engineer - Global E-Commerce (Conversational AI)"
+   ]
+  },
+  "cvnlp": {
+   "bucket": "applied",
+   "label": "视觉 / NLP / 语音",
+   "n": 19,
+   "sal": {
+    "n": 18,
+    "p25": 5187.5,
+    "med": 8125.0,
+    "p75": 8875.0,
+    "p90": 10025.000000000002
+   },
+   "comp": {
+    "apps_med": 2.0,
+    "apps_per_week_med": 1.5555555555555554,
+    "views_med": 93.0,
+    "apps_per_vac_med": 2.0
+   },
+   "years_med": 4.0,
+   "examples": [
+    "Machine Learning Engineer (Speech/Audio) - Singapore",
+    "AI NLP Engineer",
+    "Senior Computer Vision/ML Manager",
+    "Computer Vision/ML Manager",
+    "Senior Computer Vision/ML Manager (DSC/TE/VIBU)",
+    "Senior Computer Vision Engineer"
+   ]
+  },
+  "sol": {
+   "bucket": "applied",
+   "label": "AI 解决方案 / 咨询 / 架构",
+   "n": 58,
+   "sal": {
+    "n": 56,
+    "p25": 7437.5,
+    "med": 10250.0,
+    "p75": 14512.5,
+    "p90": 19020.25
+   },
+   "comp": {
+    "apps_med": 19.5,
+    "apps_per_week_med": 10.476666666666667,
+    "views_med": 189.5,
+    "apps_per_vac_med": 15.5
+   },
+   "years_med": 5.0,
+   "examples": [
+    "Enterprise AI Solutions Consultant (HK/SG)",
+    "Senior AI Solutions Engineer (Enterprise Clients - HK & SG)",
+    "Senior Solution Architect (Data & AI)",
+    "AI Forward Deployed Engineer (Operations)",
+    "Applied AI Architect, Meta Enterprise Platform (Singapore)",
+    "Global Payments Solutions (GPS) - AI COE Delivery Lead"
+   ]
+  },
+  "pm": {
+   "bucket": "applied",
+   "label": "AI 产品 / 项目",
+   "n": 33,
+   "sal": {
+    "n": 32,
+    "p25": 5500.0,
+    "med": 8050.0,
+    "p75": 10250.0,
+    "p90": 13000.0
+   },
+   "comp": {
+    "apps_med": 18.0,
+    "apps_per_week_med": 10.791666666666668,
+    "views_med": 147.0,
+    "apps_per_vac_med": 14.0
+   },
+   "years_med": 5.0,
+   "examples": [
+    "Principal Product Manager, AI Enablement",
+    "Technical Program Manager, Applied AI - Singapore",
+    "STAFF/PRINCIPAL AI PRODUCT OWNER",
+    "Technical Program Manager, AI Data Operations | Contract",
+    "STAFF AI PRODUCT OWNER, AT (Assembly & Test) COST",
+    "Product Manager - AI & Automation"
+   ]
+  },
+  "ds": {
+   "bucket": "applied",
+   "label": "AI 数据科学家",
+   "n": 19,
+   "sal": {
+    "n": 18,
+    "p25": 5968.75,
+    "med": 8000.0,
+    "p75": 8875.0,
+    "p90": 11222.250000000002
+   },
+   "comp": {
+    "apps_med": 17.0,
+    "apps_per_week_med": 8.166666666666668,
+    "views_med": 196.0,
+    "apps_per_vac_med": 17.0
+   },
+   "years_med": 3.0,
+   "examples": [
+    "Applied AI Analyst, CIB AI CoE",
+    "AI Enablement Analyst",
+    "Lead Data Scientist – AI Evaluation",
+    "AI and Machine Learning Analyst (6 months contract, renewable)",
+    "Data Scientist/Senior Data Scientist – Digital Health & AI",
+    "System Analyst (AI/ML) - Banking, 1-year renewable contract"
+   ]
+  },
+  "mle": {
+   "bucket": "applied",
+   "label": "AI / 机器学习工程师",
+   "n": 278,
+   "sal": {
+    "n": 259,
+    "p25": 6225.0,
+    "med": 8000.0,
+    "p75": 10500.0,
+    "p90": 14140.000000000013
+   },
+   "comp": {
+    "apps_med": 17.0,
+    "apps_per_week_med": 8.143333333333334,
+    "views_med": 174.5,
+    "apps_per_vac_med": 11.25
+   },
+   "years_med": 3.0,
+   "examples": [
+    "Principal AI Engineer",
+    "AI Engineer (Data Quality Lead)",
+    "Machine Learning Engineer III",
+    "AI Engagement Lead",
+    "Principal AI Engineer",
+    "Principal Software Engineer - Data & ML Systems (Behaviors)"
+   ]
+  }
+ },
+ "by_level": {
+  "Fresh/entry level": {
+   "infra": {
+    "n": 1,
+    "p25": 12000.0,
+    "med": 12000.0,
+    "p75": 12000.0,
+    "p90": 12000.0
+   },
+   "applied": {
+    "n": 14,
+    "p25": 3875.0,
+    "med": 4750.0,
+    "p75": 8625.0,
+    "p90": 10189.8
+   },
+   "research": {
+    "n": 1,
+    "p25": 7000.0,
+    "med": 7000.0,
+    "p75": 7000.0,
+    "p90": 7000.0
+   }
+  },
+  "Non-executive": {
+   "infra": null,
+   "applied": {
+    "n": 5,
+    "p25": 3550.0,
+    "med": 5000.0,
+    "p75": 8300.0,
+    "p90": 10070.0
+   },
+   "research": null
+  },
+  "Junior Executive": {
+   "infra": {
+    "n": 6,
+    "p25": 5125.0,
+    "med": 5500.0,
+    "p75": 7000.0,
+    "p90": 10999.5
+   },
+   "applied": {
+    "n": 26,
+    "p25": 4312.5,
+    "med": 5875.0,
+    "p75": 7958.75,
+    "p90": 13750.0
+   },
+   "research": {
+    "n": 1,
+    "p25": 8500.0,
+    "med": 8500.0,
+    "p75": 8500.0,
+    "p90": 8500.0
+   }
+  },
+  "Executive": {
+   "infra": {
+    "n": 15,
+    "p25": 6675.0,
+    "med": 7000.0,
+    "p75": 8375.0,
+    "p90": 8650.0
+   },
+   "applied": {
+    "n": 113,
+    "p25": 5250.0,
+    "med": 7000.0,
+    "p75": 8500.0,
+    "p90": 10000.0
+   },
+   "research": {
+    "n": 4,
+    "p25": 6037.5,
+    "med": 9750.0,
+    "p75": 13500.0,
+    "p90": 14400.0
+   }
+  },
+  "Senior Executive": {
+   "infra": {
+    "n": 16,
+    "p25": 7500.0,
+    "med": 9625.0,
+    "p75": 11625.0,
+    "p90": 15000.0
+   },
+   "applied": {
+    "n": 84,
+    "p25": 6687.5,
+    "med": 9000.0,
+    "p75": 11000.0,
+    "p90": 13850.000000000002
+   },
+   "research": {
+    "n": 5,
+    "p25": 7500.0,
+    "med": 7500.0,
+    "p75": 9500.0,
+    "p90": 14600.0
+   }
+  },
+  "Professional": {
+   "infra": {
+    "n": 43,
+    "p25": 8000.0,
+    "med": 10500.0,
+    "p75": 13416.75,
+    "p90": 20000.000000000022
+   },
+   "applied": {
+    "n": 161,
+    "p25": 8000.0,
+    "med": 10000.0,
+    "p75": 13500.0,
+    "p90": 16875.0
+   },
+   "research": {
+    "n": 51,
+    "p25": 6000.0,
+    "med": 7000.0,
+    "p75": 8125.0,
+    "p90": 9500.0
+   }
+  },
+  "Manager": {
+   "infra": {
+    "n": 11,
+    "p25": 8125.0,
+    "med": 10000.0,
+    "p75": 12000.0,
+    "p90": 12500.0
+   },
+   "applied": {
+    "n": 30,
+    "p25": 8487.5,
+    "med": 9125.0,
+    "p75": 10787.5,
+    "p90": 13550.0
+   },
+   "research": {
+    "n": 3,
+    "p25": 11700.0,
+    "med": 11700.0,
+    "p75": 15850.0,
+    "p90": 18340.0
+   }
+  },
+  "Middle Management": {
+   "infra": {
+    "n": 5,
+    "p25": 7500.0,
+    "med": 13500.0,
+    "p75": 15000.0,
+    "p90": 15000.0
+   },
+   "applied": {
+    "n": 22,
+    "p25": 9125.0,
+    "med": 12775.0,
+    "p75": 17750.0,
+    "p90": 18500.0
+   },
+   "research": {
+    "n": 1,
+    "p25": 8250.0,
+    "med": 8250.0,
+    "p75": 8250.0,
+    "p90": 8250.0
+   }
+  },
+  "Senior Management": {
+   "infra": {
+    "n": 1,
+    "p25": 12500.0,
+    "med": 12500.0,
+    "p75": 12500.0,
+    "p90": 12500.0
+   },
+   "applied": {
+    "n": 12,
+    "p25": 14750.0,
+    "med": 17625.0,
+    "p75": 21062.5,
+    "p90": 21475.0
+   },
+   "research": null
+  }
+ },
+ "by_years": {
+  "0-1": {
+   "infra": {
+    "n": 7,
+    "p25": 5750.0,
+    "med": 7500.0,
+    "p75": 17250.0,
+    "p90": 22500.0
+   },
+   "applied": {
+    "n": 71,
+    "p25": 4500.0,
+    "med": 5400.0,
+    "p75": 12000.0,
+    "p90": 16875.0
+   }
+  },
+  "2-3": {
+   "infra": {
+    "n": 28,
+    "p25": 5687.5,
+    "med": 7375.0,
+    "p75": 10000.0,
+    "p90": 12399.700000000003
+   },
+   "applied": {
+    "n": 144,
+    "p25": 5750.0,
+    "med": 7042.5,
+    "p75": 9000.0,
+    "p90": 14640.000000000004
+   }
+  },
+  "4-6": {
+   "infra": {
+    "n": 41,
+    "p25": 7500.0,
+    "med": 8500.0,
+    "p75": 10500.0,
+    "p90": 14500.0
+   },
+   "applied": {
+    "n": 166,
+    "p25": 7750.0,
+    "med": 9000.0,
+    "p75": 10500.0,
+    "p90": 13500.0
+   }
+  },
+  "7-9": {
+   "infra": {
+    "n": 13,
+    "p25": 11700.0,
+    "med": 12000.0,
+    "p75": 13500.0,
+    "p90": 15000.0
+   },
+   "applied": {
+    "n": 48,
+    "p25": 9000.0,
+    "med": 11000.0,
+    "p75": 14125.0,
+    "p90": 18150.000000000004
+   }
+  },
+  "10+": {
+   "infra": {
+    "n": 9,
+    "p25": 12500.0,
+    "med": 13333.5,
+    "p75": 14000.0,
+    "p90": 15600.0
+   },
+   "applied": {
+    "n": 38,
+    "p25": 9812.5,
+    "med": 12375.0,
+    "p75": 16125.0,
+    "p90": 21075.0
+   }
+  }
+ },
+ "by_industry": {
+  "贸易 / 电商": {
+   "n": 27,
+   "p25": 6250.0,
+   "med": 8250.0,
+   "p75": 12000.0,
+   "p90": 14000.0
+  },
+  "招聘 / 外包中介": {
+   "n": 192,
+   "p25": 6500.0,
+   "med": 8250.0,
+   "p75": 10125.0,
+   "p90": 13450.000000000004
+  },
+  "IT / 软件服务": {
+   "n": 179,
+   "p25": 7375.0,
+   "med": 9400.0,
+   "p75": 12000.0,
+   "p90": 16875.0
+  },
+  "医疗": {
+   "n": 3,
+   "p25": 6262.5,
+   "med": 6625.0,
+   "p75": 6812.5,
+   "p90": 6925.0
+  },
+  "管理咨询": {
+   "n": 30,
+   "p25": 7500.0,
+   "med": 9958.0,
+   "p75": 12575.0,
+   "p90": 17303.000000000004
+  },
+  "科研机构": {
+   "n": 31,
+   "p25": 7125.0,
+   "med": 8500.0,
+   "p75": 11750.0,
+   "p90": 15000.0
+  },
+  "金融": {
+   "n": 30,
+   "p25": 7500.0,
+   "med": 9750.0,
+   "p75": 16750.0,
+   "p90": 18224.9
+  },
+  "电信": {
+   "n": 9,
+   "p25": 11000.0,
+   "med": 12000.0,
+   "p75": 13500.0,
+   "p90": 14300.0
+  },
+  "信息服务 / 互联网": {
+   "n": 12,
+   "p25": 10250.0,
+   "med": 15250.0,
+   "p75": 20625.0,
+   "p90": 22500.0
+  },
+  "软件出版": {
+   "n": 2,
+   "p25": 14375.0,
+   "med": 16250.0,
+   "p75": 18125.0,
+   "p90": 19250.0
+  },
+  "物流交通": {
+   "n": 4,
+   "p25": 7950.0,
+   "med": 8350.0,
+   "p75": 9712.5,
+   "p90": 11715.0
+  },
+  "其他行业": {
+   "n": 43,
+   "p25": 5675.0,
+   "med": 7000.0,
+   "p75": 9500.0,
+   "p90": 11700.000000000007
+  },
+  "高校 / 教育": {
+   "n": 37,
+   "p25": 5450.0,
+   "med": 6000.0,
+   "p75": 7000.0,
+   "p90": 9000.0
+  },
+  "半导体 / 电子制造": {
+   "n": 20,
+   "p25": 6938.75,
+   "med": 8987.5,
+   "p75": 12437.5,
+   "p90": 14520.0
+  },
+  "工程 / 技术咨询": {
+   "n": 12,
+   "p25": 5687.5,
+   "med": 7500.0,
+   "p75": 13875.0,
+   "p90": 15000.0
+  }
+ },
+ "top_payers": [
+  [
+   "GOOGLE ASIA PACIFIC PTE. LTD.",
+   5,
+   22500.0
+  ],
+  [
+   "THE HONGKONG AND SHANGHAI BANKING CORPORATION LIMITED",
+   4,
+   17949.5
+  ],
+  [
+   "TIKTOK PTE. LTD.",
+   19,
+   16875.0
+  ],
+  [
+   "BYTEDANCE PTE. LTD.",
+   7,
+   16875.0
+  ],
+  [
+   "HUMAN UNION DATA SINGAPORE PTE. LTD.",
+   7,
+   14700.0
+  ],
+  [
+   "MOTIONAL SINGAPORE PTE. LIMITED",
+   8,
+   13750.0
+  ],
+  [
+   "ARYAN SOLUTIONS PTE. LTD.",
+   5,
+   13333.5
+  ],
+  [
+   "MICRON SEMICONDUCTOR ASIA OPERATIONS PTE. LTD.",
+   7,
+   13000.0
+  ],
+  [
+   "NTT SINGAPORE PTE. LTD.",
+   4,
+   12250.0
+  ],
+  [
+   "OPTIMUM SOLUTIONS (SINGAPORE) PTE LTD",
+   6,
+   10000.0
+  ],
+  [
+   "ERNST & YOUNG ADVISORY PTE. LTD.",
+   4,
+   9600.0
+  ],
+  [
+   "SOLVERMIND HOLDING (SINGAPORE) PTE. LTD.",
+   5,
+   9500.0
+  ],
+  [
+   "EVOLUTION RECRUITMENT SOLUTIONS PTE. LTD.",
+   4,
+   9125.0
+  ],
+  [
+   "KEYSIGHT TECHNOLOGIES SINGAPORE (SALES) PTE. LTD.",
+   4,
+   8537.5
+  ],
+  [
+   "WEBSPARKS PTE. LTD.",
+   5,
+   8500.0
+  ]
+ ],
+ "top_hirers": [
+  [
+   "TIKTOK PTE. LTD.",
+   24
+  ],
+  [
+   "NATIONAL UNIVERSITY OF SINGAPORE",
+   16
+  ],
+  [
+   "NANYANG TECHNOLOGICAL UNIVERSITY",
+   14
+  ],
+  [
+   "MOTIONAL SINGAPORE PTE. LIMITED",
+   9
+  ],
+  [
+   "BYTEDANCE PTE. LTD.",
+   8
+  ],
+  [
+   "A*STAR RESEARCH ENTITIES",
+   8
+  ],
+  [
+   "RED ALPHA CYBERSECURITY PTE. LTD.",
+   8
+  ],
+  [
+   "GOOGLE ASIA PACIFIC PTE. LTD.",
+   8
+  ],
+  [
+   "MICRON SEMICONDUCTOR ASIA OPERATIONS PTE. LTD.",
+   7
+  ],
+  [
+   "HUMAN UNION DATA SINGAPORE PTE. LTD.",
+   7
+  ],
+  [
+   "RWS MULTI-LINGUAL SOLUTIONS SINGAPORE PTE. LTD.",
+   7
+  ],
+  [
+   "OPTIMUM SOLUTIONS (SINGAPORE) PTE LTD",
+   6
+  ],
+  [
+   "UMELIFE (SINGAPORE) PTE. LTD.",
+   5
+  ],
+  [
+   "REFINERY MEDIA PTE. LTD.",
+   5
+  ],
+  [
+   "SOLVERMIND HOLDING (SINGAPORE) PTE. LTD.",
+   5
+  ],
+  [
+   "ARYAN SOLUTIONS PTE. LTD.",
+   5
+  ],
+  [
+   "CYNAPSE PTE. LTD.",
+   5
+  ],
+  [
+   "BLACK SESAME TECHNOLOGIES (SINGAPORE) PTE. LTD.",
+   5
+  ],
+  [
+   "WEBSPARKS PTE. LTD.",
+   5
+  ],
+  [
+   "NCS PTE. LTD.",
+   5
+  ]
+ ],
+ "agency_pct_all": 28.6,
+ "weekly_posted": [
+  [
+   46,
+   24
+  ],
+  [
+   47,
+   145
+  ],
+  [
+   48,
+   148
+  ],
+  [
+   49,
+   220
+  ],
+  [
+   50,
+   210
+  ]
+ ],
+ "orig_age_dist": {
+  "<=7d": 177,
+  "8-30d": 447,
+  "31-90d": 92,
+  ">90d": 31
+ },
+ "district": [
+  [
+   "D01 Marina, Raffles Place, People's Park, Cecil",
+   190
+  ],
+  [
+   "Islandwide",
+   179
+  ],
+  [
+   "D05 Pasir Panjang, Hong Leong Garden, Clementi New Town",
+   94
+  ],
+  [
+   "D22 Jurong, Jurong Island, Tuas",
+   44
+  ],
+  [
+   "D14 Geylang, Eunos",
+   33
+  ],
+  [
+   "D09 Cairnhill, Orchard, River Valley",
+   24
+  ],
+  [
+   "D07 Middle Road, Golden Mile",
+   19
+  ],
+  [
+   "D12 Toa Payoh, Balestier, Serangoon",
+   19
+  ]
+ ],
+ "most_applied": [
+  [
+   "Software Engineer (ML/AI)",
+   "SHIELD AI TECHNOLOGIES PTE. LTD.",
+   214,
+   6000.0
+  ],
+  [
+   "Forward Deployed AI Engineer",
+   "ACCESS PEOPLE (SINGAPORE) PTE. LTD.",
+   196,
+   18500.0
+  ],
+  [
+   "AI Engineer",
+   "D-SIMLAB TECHNOLOGIES PTE. LTD.",
+   168,
+   6750.0
+  ],
+  [
+   "Forward Deployed AI Engineer (Junior)",
+   "SECOND TALENT SG PTE. LTD.",
+   148,
+   6500.0
+  ],
+  [
+   "Enterprise Sales Director – AI Solutions (Singapore)",
+   "ACCESS PEOPLE (SINGAPORE) PTE. LTD.",
+   142,
+   22000.0
+  ],
+  [
+   "AI Transformation Manager",
+   "MCI GROUP ASIA PACIFIC PTE. LTD.",
+   136,
+   7500.0
+  ],
+  [
+   "Business Development Director, APAC (Robotics & AI)",
+   "WORLDENGINE AI PTE. LTD.",
+   122,
+   23750.0
+  ],
+  [
+   "AI Engineer",
+   "CARECAM PTE. LTD.",
+   120,
+   7500.0
+  ],
+  [
+   "Senior Solution Architect (Data & AI)",
+   "BASIL TECHNOLOGIES PTE. LTD.",
+   112,
+   22000.0
+  ],
+  [
+   "Associate AI Engineer",
+   "ZURICH INSURANCE COMPANY LTD (SINGAPORE BRANCH)",
+   108,
+   5250.0
+  ],
+  [
+   "Generative AI Engineer - Fresh Graduate",
+   "HCL SINGAPORE PTE. LTD.",
+   108,
+   5250.0
+  ],
+  [
+   "Country General Manager | AI MarTech / Automotive",
+   "WOLA RECRUITMENT PTE. LTD.",
+   106,
+   17000.0
+  ]
+ ],
+ "highest_paid": [
+  [
+   "Enterprise AI Solutions Consultant (HK/SG)",
+   "EV SEARCH PTE. LTD.",
+   25000,
+   40000
+  ],
+  [
+   "Senior AI Solutions Engineer (Enterprise Clients - HK & SG)",
+   "EV SEARCH PTE. LTD.",
+   20000,
+   30000
+  ],
+  [
+   "Principal Strategic Consultant, AI Security, Mandiant Consulting - Singapore",
+   "GOOGLE ASIA PACIFIC PTE. LTD.",
+   15500,
+   31000
+  ],
+  [
+   "Member of Technical Staff, AMD GPU Performance Engineering",
+   "INFERACT SINGAPORE PTE. LTD.",
+   15000,
+   30000
+  ],
+  [
+   "Member of Technical Staff, Inference",
+   "INFERACT SINGAPORE PTE. LTD.",
+   15000,
+   30000
+  ],
+  [
+   "VP, AI Xcelerator",
+   "ST ENGINEERING AEROSPACE LTD.",
+   15000,
+   30000
+  ],
+  [
+   "Staff Forward Deployed Engineer, GenAI, Google Cloud - Singapore",
+   "GOOGLE ASIA PACIFIC PTE. LTD.",
+   15000,
+   30000
+  ],
+  [
+   "Staff Partner Forward Deployed Engineer, GenAI, Google Cloud - Singapore",
+   "GOOGLE ASIA PACIFIC PTE. LTD.",
+   15000,
+   30000
+  ],
+  [
+   "Senior Solution Architect (Data & AI)",
+   "BASIL TECHNOLOGIES PTE. LTD.",
+   20000,
+   24000
+  ],
+  [
+   "AI Forward Deployed Engineer (Operations)",
+   "LION CITY INNOVATIONS PTE. LTD.",
+   18000,
+   25000
+  ],
+  [
+   "Chief Technology Officer (CTO) – Artificial Intelligence [ 5 days, Promenade ]",
+   "ZHONG QI FUTURE (SINGAPORE) PTE. LTD.",
+   19000,
+   23500
+  ],
+  [
+   "Backend Engineer - Global Live (AI Infrastructure) - Singapore",
+   "TIKTOK PTE. LTD.",
+   14000,
+   28000
+  ]
+ ],
+ "fresh_friendly": {
+  "infra": 7.1,
+  "applied": 15.6,
+  "research": 47.0,
+  "gov": 31.8,
+  "nontech": 15.8
+ },
+ "salary_vs_comp": {
+  "tight_band_pct": 26.3,
+  "wide_band_pct": 17.6
+ }
+}

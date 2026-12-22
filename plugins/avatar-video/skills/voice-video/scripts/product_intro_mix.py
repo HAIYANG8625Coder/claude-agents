@@ -39,7 +39,8 @@ sfx_dir = find_up("node_modules/hyperframes/dist/skills/media-use/audio/assets/s
 if not ff or not sfx_dir:
     sys.exit("ffmpeg or HyperFrames' sfx folder not found: run npm install in avatar-video/")
 # preset K (science-explainer's science_anim.py) has no voice by default: anim.json instead of intro.json, music only, louder
-cfgf = os.path.join(D, "intro.json") if os.path.exists(os.path.join(D, "intro.json")) else os.path.join(D, "anim.json")
+# preset L (news-brief's news_brief.py) uses brief.json, with the same per-scene "sfx" as intro.json
+cfgf = next((os.path.join(D, f) for f in ("intro.json", "brief.json") if os.path.exists(os.path.join(D, f))), os.path.join(D, "anim.json"))
 novoice = not os.path.exists(os.path.join(D, "assets", "vo.wav"))  # also a "voice": true preview before the take
 if novoice and not json.load(open(cfgf)).get("voice", True) and "--vol" not in sys.argv:
     vol = 0.7

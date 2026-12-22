@@ -1,0 +1,20 @@
+{
+ "shots": {
+  "01-wiki": {
+   "url": "https://en.m.wikipedia.org/wiki/Anna%27s_Archive",
+   "from": "#firstHeading",
+   "highlight": [
+    "Anna's Archive ceased operations on December 16, 2026"
+   ]
+  },
+  "02-blocks": {
+   "url": "https://en.wikipedia.org/wiki/Anna%27s_Archive",
+   "from": "#Blocks_and_lawsuits",
+   "width": 640,
+   "zoom": 1.15,
+   "highlight": [
+    "Google had removed 749 million Anna's Archive URLs"
+   ]
+  }
+ }
+}
