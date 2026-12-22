@@ -23,6 +23,9 @@ brief.json
       "card": {"n": "500万", "t": "盗版图书", "s": "2021年6月 · 法院文件"},   instead of media: a big-number card
       "bars": {"title": "全球产量 vs 中国订单", "rows": [["中国市场订单", 600, "600万张"], ["2027年全球产量", 300, "最多300万张"]],
                "note": "据路透社 2026年10月报道"},   instead of media: a bar chart for a comparison (bars grow in)
+      "quote": {"text": "exact words from the page", "mark": "the part to mark yellow", "s": "OpenAI · 2026-12-20"},
+                                            instead of media: a quote card labelled 原文摘录, for a page we can read but
+                                            not screenshot. Verbatim only (≤ 320 characters); needs src
       "sfx": "whoosh"}, ...]}               optional sound at the scene start (product_intro_mix.py)
 
 Writes script.json and index.html. Then run sync.py (scene and caption timing):
@@ -32,6 +35,7 @@ Writes script.json and index.html. Then run sync.py (scene and caption timing):
 After the real take (build_vo.py) run this again without --placeholder, then sync.py.
 """
 import json, os, re, struct, sys
+from html import escape as esc
 
 here = os.path.dirname(os.path.abspath(__file__))
 D = sys.argv[1]
@@ -92,14 +96,17 @@ def png_size(p):
 
 # ---- scenes inside the window, the camera move for each, and full clips over the window for .mp4 media
 scene_html, moves, clips = [], [], ""
+# one-line card texts shrink to stay inside the window (they never wrap)
+fitw = lambda s, px, k=1.04: "" if units(str(s)) * px * k <= 820 else ' style="font-size:%dpx"' % int(820 / (units(str(s)) * k))
 for i, s in enumerate(scenes):
     a, b = A(i), B(i)
     dur = round(b - a, 3)
     src = '<div class="src">%s</div>' % s["src"] if s.get("src") else ""
     if s.get("card"):
         c = s["card"]
-        scene_html.append('          <div class="scene" id="sc%d"><div class="card"><div class="n pop">%s</div><div class="t pop">%s</div>%s</div>%s</div>'
-                          % (i, c.get("n", ""), c.get("t", ""), '<div class="s pop">%s</div>' % c["s"] if c.get("s") else "", src))
+        scene_html.append('          <div class="scene" id="sc%d"><div class="card"><div class="n pop"%s>%s</div><div class="t pop"%s>%s</div>%s</div>%s</div>'
+                          % (i, fitw(c.get("n", ""), 200, 1.1), c.get("n", ""), fitw(c.get("t", ""), 60), c.get("t", ""),
+                             '<div class="s pop"%s>%s</div>' % (fitw(c["s"], 38), c["s"]) if c.get("s") else "", src))
         continue
     if s.get("bars"):
         # {"title": "...", "rows": [["label", value, "shown value"], ...], "note": "source line"}; the first row is
@@ -116,9 +123,22 @@ for i, s in enumerate(scenes):
         scene_html.append('          <div class="scene" id="sc%d"><div class="bars"><div class="bt">%s</div>%s%s</div>%s</div>'
                           % (i, bc.get("title", ""), "".join(rows), '<div class="bs">%s</div>' % bc["note"] if bc.get("note") else "", src))
         continue
+    if s.get("quote"):
+        q = s["quote"]
+        text, mark = q["text"], q.get("mark") or ""
+        if mark and mark not in text:
+            sys.exit("scene %d: the quote's mark is not part of its text" % i)
+        # the largest size at which the text fills at most ~440 px of height on ~790 px lines (rough character widths)
+        fs = next((f for f in range(56, 30, -2) if (int(units(text) * f * 1.02 / 790) + 1) * f * 1.45 <= min(440, VH - 250)), 30)
+        body = esc(text)
+        if mark:
+            body = body.replace(esc(mark), "<mark>%s</mark>" % esc(mark), 1)
+        scene_html.append('          <div class="scene" id="sc%d"><div class="quote"><div class="ql">原文摘录</div><div class="qt" style="font-size:%dpx">%s</div>%s</div>%s</div>'
+                          % (i, fs, body, '<div class="qs">%s</div>' % esc(q["s"]) if q.get("s") else "", src))
+        continue
     m = s.get("media")
     if not m:
-        sys.exit("scene %d needs \"media\" or \"card\"" % i)
+        sys.exit("scene %d needs \"media\", \"quote\", \"card\" or \"bars\"" % i)
     if not os.path.exists(os.path.join(D, m)):
         sys.exit("scene %d: %s not found (capture it with shoot.mjs, or fix the path)" % (i, m))
     if m.lower().endswith(".mp4"):
@@ -136,7 +156,8 @@ for i, s in enumerate(scenes):
     fit = s.get("fit") or ("top" if size and (tall or size[0] >= 1200) else "cover")
     cls = {"top": "", "cover": "fit", "contain": "contain"}[fit]
     move = s.get("move") or ("down" if fit == "top" and tall else "in")
-    scene_html.append('          <div class="scene" id="sc%d"><img id="im%d" class="%s" src="%s" alt="">%s</div>' % (i, i, cls, m, src))
+    scene_html.append('          <div class="scene" id="sc%d"><img id="im%d" class="%s" src="%s" alt="">%s</div>'
+                      % (i, i, cls, m, src.replace('class="src"', 'class="src strip"')))
     if move == "down" and fit == "top" and size:
         travel = max(0, int(size[1] / size[0] * VW - VH))
         # shoot.mjs writes <shot>.json with the highlights' place: stop the glide with the marked lines in the

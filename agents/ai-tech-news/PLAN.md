@@ -38,7 +38,7 @@ review 1  reviewer (separate session, before any credits are spent): facts vs so
 voice     one HeyGen take (Michael's clone, server-picked model) → slowed to 0.92
 render    build_vo → news_brief → sync --karaoke --cut → check → render → qa.py → a <10 MB upload copy
 review 2  reviewer on the final frames + qa report → pass, or hold
-publish   publisher (Chrome): no duplicate title, next free slot 12:30 / 20:30, upload, recommended cover,
+publish   publisher (Chrome): no duplicate title, next free slot 12:30 / 20:30 (urgent news: at once), 1080p upload, frame-0 cover,
           title, body, topics, 笔记含AI合成内容, 定时发布 → timers for comments and stats → Telegram with the video
 ```
 
@@ -94,6 +94,13 @@ The agent made "OpenAI智能体优化芯片，先办了婚礼" from Decrypt's re
   `shoot.mjs` now marks only visible text, zooms with the pixel ratio, and starts the crop at the highlighted paragraph by default. It also writes each marker's position, and `news_brief.py` stops the scroll on it.
 - **The reviewer blocked a shot with a trading ad** (Decrypt's "long or short NVDA" box). `shoot.mjs` now strips iframes and ad, promo and sponsor boxes, plus the empty slots they leave behind.
 - **This CLI rejects `Write(path)` permission rules**, so the agent uses `Edit(path)`, which covers every file tool. The HeyGen relay only saves the audio link, and the program downloads the take itself, so no role needs a shell.
+
+### Second version, published 2026-12-22 13:31
+Michael asked for a better version at once, so the scheduled note was edited in place (重新上传, 定时发布 off) and never went out. It used OpenAI's own report. What changed in the agent:
+- **Original first.** The producer had used Decrypt because openai.com blocks the screenshot browser. The gate now refuses a news report or X post without a reason, and a `quote` card shows the original's exact words when a page can't be captured. The gate checks those words against `facts.json`.
+- **No invented opinion.** The editor's rules asked for "Michael's own take" at the end. That rule is gone, and the gate rejects 个人看法 / 我觉得 / 我认为 in the script and the note.
+- **1080p upload.** The creator center marked the 720p copy as low resolution. The copy is now 1080×1920 and under 9.5 MB, with 720p only as a last resort.
+- **Urgent news goes out at once.** The producer proposes it, the reviewer checks the reason, and the program decides.
 
 ## First review (2026-12-22)
 A review of the code, the 23 runs and the live timers led to five fixes:

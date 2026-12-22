@@ -1,16 +1,16 @@
 # Design: ai-tech-news
 
-ai-tech-news is an always-on agent that makes one short AI or tech news video a day for Michael's Xiaohongshu account and schedules it there. It also replies to comments, reads each note's numbers, studies other tech-news accounts, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-22 (after the first review's fixes). [PLAN.md](PLAN.md) holds the decisions and the first-run notes, and [agent.py](agent.py) is the code.
+ai-tech-news is an always-on agent that makes one short AI or tech news video a day for Michael's Xiaohongshu account and posts it there: scheduled for the next slot, or at once when the news is urgent. It also replies to comments, reads each note's numbers, studies other tech-news accounts, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-22 (after the first review's fixes and the original-source, 1080p and urgent-news changes). [PLAN.md](PLAN.md) holds the decisions and the first-run notes, and [agent.py](agent.py) is the code.
 
 ## 1. What it can do
 
 | Capability | How | Runs |
 |---|---|---|
-| Find a story | Captures 113 news sources (official blogs, Hacker News, GitHub, Hugging Face, wire feeds) over the last 72 h. The producer picks one story, preferring a first-party source | daily, 08:40 |
-| Make the video | A 40–60 s vertical 科技快讯 video in the `news-brief` style: real screenshots of the source with a yellow marker on the quoted sentence, a 3-line cover headline, captions, and Michael's cloned HeyGen voice | daily |
-| Remove the AI tone | An editor pass rewrites the spoken lines, the cover headline and the note text using the humanizer rules. Facts and numbers stay exactly as they are | daily |
+| Find a story | Captures 113 news sources (official blogs, Hacker News, GitHub, Hugging Face, wire feeds) over the last 72 h. The producer picks one story and traces it to the original (company post, report, paper, repo). A news report is used only with a written reason | daily, 08:40 |
+| Make the video | A 40–60 s vertical 科技快讯 video in the `news-brief` style: real screenshots of the source with a yellow marker on the quoted sentence (or a word-for-word quote card when the site blocks screenshots), a 3-line cover headline, captions, and Michael's cloned HeyGen voice | daily |
+| Remove the AI tone | An editor pass rewrites the spoken lines, the cover headline and the note text using the humanizer rules. Facts and numbers stay exactly as they are, and it never adds an opinion in Michael's voice | daily |
 | Review before money and before posting | A separate reviewer session checks the preview before the paid voice take, then the final render before publishing. It can pass, ask for a fix, or block | daily |
-| Publish | Schedules the note in the next free slot (12:30 or 20:30) through Claude in Chrome, with the AI-content label on, then sends Michael the video on Telegram | daily |
+| Publish | Schedules the note in the next free slot (12:30 or 20:30), or publishes urgent news at once, in 1080p, through Claude in Chrome, with the AI-content label on, then sends Michael the video on Telegram | daily |
 | Reply to comments | Checks at +1, +3, +8, +24 and +48 h after the slot, never starting between 22:30 and 08:00. One role drafts, the program checks each draft, a second role posts. At most 15 replies a run, 60 characters each, using only facts from the video. Anything sensitive is held for Michael | per note |
 | Read the numbers | Reads views, likes, saves and comments at +24 h and +72 h into `log/stats.md` | per note |
 | Learn from our own notes | After each 72 h reading, the analyst rewrites `lessons.md`: Do more, Do less, and one experiment to try next | per note |
@@ -40,7 +40,7 @@ The agent follows the five parts from Anthropic's article [Building always-on ag
 
 ## 3. One edition
 
-An edition is the daily job that turns news into a scheduled note. It runs eleven stages, and each finished stage is written to `runs/<date>/stages.json`. If the Mac sleeps or a stage crashes, the next attempt resumes from the stage that didn't finish.
+An edition is the daily job that turns news into a published note. It runs eleven stages, and each finished stage is written to `runs/<date>/stages.json`. If the Mac sleeps or a stage crashes, the next attempt resumes from the stage that didn't finish.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/edition-dark.svg">
@@ -50,24 +50,37 @@ An edition is the daily job that turns news into a scheduled note. It runs eleve
 | Stage | Done by | What happens |
 |---|---|---|
 | capture | program | Runs the podcast agent's `capture.py` and `ledger.py` over 113 sources with a 72 h window, giving `candidates.md` |
-| produce | producer | Picks one story (first-party source → document → developer platform → wire → X post), reads the original, and writes `pick.json`, `facts.json` (verbatim quotes with URLs), `shots.json`, `brief.json` (scenes and spoken lines) and `post.md` (title, body, topics). It follows `lessons.md` and `competitors.md` |
-| shoot | program | `shoot.mjs` takes real screenshots, puts the marker on the quoted sentence, strips ads, and reports sites behind a bot check (kept in `state/blocked.json` so the producer avoids them) |
-| gate | program | Checks 5–10 scenes, 150–300 spoken units, subtitle-length clauses, every shot present with a source chip, every highlight found, at least 3 facts with a URL and quote, title ≤ 20, body ≤ 1000, the AI-voice line and the topics. Up to two producer fix rounds |
-| humanize | editor | Rewrites wording that sounds like AI (不是…而是…, 说白了, 赋能, forced threes, dashes, closing slogans). It keeps every fact, number and hedge. If the new text breaks the gate, the producer's version is put back |
+| produce | producer | Picks one story (first-party source → document → developer platform → wire → X post), traces it to the original, and writes `pick.json` (source type, original, source date, urgent or not), `facts.json` (verbatim quotes with URLs), `shots.json`, `brief.json` (scenes and spoken lines) and `post.md` (title, body, topics). It follows `lessons.md` and `competitors.md` |
+| shoot | program | `shoot.mjs` takes real screenshots, puts the marker on the quoted sentence, strips ads, and reports sites behind a bot check (kept in `state/blocked.json`, so the producer uses quote cards for them instead of screenshots) |
+| gate | program | Checks 5–10 scenes, 150–300 spoken units, subtitle-length clauses, every shot present with a source chip, every highlight found, at least 3 facts with a URL and quote, the source rules, quote cards word for word, no opinion phrases (see below), title ≤ 20, body ≤ 1000, the AI-voice line and the topics. Up to two producer fix rounds |
+| humanize | editor | Rewrites wording that sounds like AI (不是…而是…, 说白了, 赋能, forced threes, dashes, closing slogans). It keeps every fact, number and hedge. If the new text breaks the gate, the editor gets the report and one retry; after that the producer's version is put back |
 | preview | program | A silent render with placeholder audio, then a snapshot at the end of every scene |
-| review 1 | reviewer | Re-opens the sources and checks facts, tone, banned topics, screenshots, cover, note text and branding. Runs **before** any HeyGen credits are spent |
+| review 1 | reviewer | Re-opens the sources and checks facts, original source, invented opinions, the reason for `urgent`, tone, banned topics, screenshots, cover, note text and branding. Runs **before** any HeyGen credits are spent |
 | voice | HeyGen relay | One take of the whole script in Michael's cloned voice, slowed to 0.92. The audio link and word times are saved, so a failed download retries for free. At most two paid calls per edition, then a hold |
-| render | program | Builds the voice track, renders the video, syncs captions, runs `qa.py` (loudness, gaps, length) and makes an upload copy under 10 MB |
+| render | program | Builds the voice track, renders the video, syncs captions, runs `qa.py` (loudness, gaps, length) and makes a 1080×1920 upload copy under 9.5 MB (720p only if nothing else fits; Chrome's upload limit is 10 MB) |
 | review 2 | reviewer | Checks the final frames and the QA report |
-| publish | publisher | Checks for a duplicate title, picks the next free slot, uploads, sets the title, body, topics and 笔记含AI合成内容, and schedules the note (定时发布) |
+| publish | publisher | Checks for a duplicate title, uploads, sets the title, body, topics and 笔记含AI合成内容, then schedules the note for the slot the program chose (定时发布) or, for `NOW`, publishes it at once |
 
 A `block` verdict, or a gate or review still failing after its fix rounds, raises a **hold**: the edition stops, and Michael gets the reason and the folder on Telegram. `agent.py approve <date>` skips only the check that held the video: after a gate hold, review 1 still runs; after a review 1 hold, review 2 still runs; after a voice hold, one more paid take is allowed. When there is no finished draft to look at, `approve` refuses and says how to retry. A dry run (`event edition '{"dry_run": true}'`) stops after review 1, so it spends no voice credits and posts nothing.
+
+### Source, opinion and timing rules
+
+These rules came from the first video. It quoted a news report instead of OpenAI's own page, ended on an opinion Michael never gave, uploaded in 720p, and would have waited hours for its slot. The program checks them, so they don't depend only on a model remembering its instructions. Publishing at once has been tested with fake models, but the agent hasn't done it by itself on Xiaohongshu yet.
+
+| Rule | What the program checks |
+|---|---|
+| Original source first | `pick.json` names the source type. A news report (`wire`) or X post needs a reason in `original.why_not`, and at least one fact must come from the picked site |
+| Blocked sites still count | If a site stops the screenshot browser but the page can be read, a `quote` card shows its exact words, labelled 原文摘录. The text must match `facts.json` word for word, be at most 320 characters, contain the highlighted part, and carry a source chip |
+| No opinion in Michael's voice | Phrases such as 个人看法, 我觉得 and 我认为 are rejected in the script, headline, title and note. The reviewer looks for opinions worded another way |
+| Urgent news goes out at once | The producer proposes `urgent` with a reason, and the reviewer checks it. The program agrees only if the source is dated today or yesterday and it isn't between 22:30 and 08:00. Otherwise the note takes the next free slot, 12:30 or 20:30 |
+
+Comment and stats timers count from the slot, or from the moment of publishing when the note goes out at once.
 
 ### Who calls whom
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/sequence-edition-dark.svg">
-  <img alt="Sequence of one edition: agent.py calls the producer, runs shoot and gate, calls the editor, makes preview frames, calls the reviewer, asks HeyGen for one voice take, renders, calls the reviewer again, calls the publisher which schedules the note on Xiaohongshu, then sends the video and slot to Telegram" src="docs/sequence-edition.svg">
+  <img alt="Sequence of one edition: agent.py calls the producer, runs shoot and gate, calls the editor, makes preview frames, calls the reviewer, asks HeyGen for one voice take, renders, calls the reviewer again, calls the publisher which schedules the note on Xiaohongshu or publishes it at once, then sends the video and time to Telegram" src="docs/sequence-edition.svg">
 </picture>
 
 The program stays in charge from start to finish. A role gets one task, writes its files or answers with a JSON block, and exits; the program reads the result and decides what comes next. No role calls another role. The HeyGen relay is a nested `claude -p` that is allowed only `create_speech` and writing two files (the audio link and word timings). The program downloads the audio itself, so the relay never needs a shell.
@@ -99,7 +112,7 @@ Every role runs with `--permission-mode dontAsk`: anything not on its allow-list
 |---|---|---|---|
 | producer | its video and run folders, `memory/`, `log/`, `seen.json`, `blocked.json` | its own video folder | WebFetch, WebSearch |
 | editor | the video folder, `memory/` | `brief.json`, `post.md` in the video folder | none |
-| reviewer | the video and run folders | nothing | WebFetch (to re-open sources) |
+| reviewer | the video and run folders | nothing | WebFetch, WebSearch (to re-open sources and look for the original) |
 | HeyGen relay | — | its own folder for that date in the private folder | HeyGen `create_speech` only |
 | publisher | the runtime folder, except the denied files | nothing | Chrome: read, click, type, run JavaScript, upload |
 | community | nothing | nothing (returns drafts) | Chrome: read only |
@@ -129,7 +142,7 @@ Other safeguards:
 | `log/videos.md`, `log/stats.md`, `log/replies.md` | What was made, how it did, what was said |
 | `runs/<date>/` | Stage progress, reviewer verdicts, QA report and humanizer changes for each edition |
 | `kit/avatar-video/videos/<date>-news/` | The video folder: brief, facts, screenshots, renders and the upload copy |
-| `test_agent.py` (repo) | Tests with fake models: quiet hours, voice retries, approvals, reply checks, denied files |
+| `test_agent.py` (repo) | 27 tests with fake models: quiet hours, voice retries, approvals, reply checks, denied files, source rules, quote cards, opinions, urgent publishing |
 
 All paths except the first two and the tests are under `~/Library/Application Support/ai-tech-news/` and are not in git.
 

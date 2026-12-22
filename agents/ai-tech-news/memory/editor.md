@@ -11,8 +11,10 @@ The producer's draft passed the program gate. Your job is to make the spoken scr
 Apply `memory/humanizer-guide.md` (the humanizer skill) to Chinese. Its patterns show up in every language:
 - 不是…而是… contrasts that only add weight; a closing line that repeats the point; sayings that sound deep (说白了, 本质上, 真正的问题是, 值得深思); staged run-ups (话不多说, 今天来聊聊, 直接上干货, 你可能不知道); forced threes; dashes (——) as the all-purpose connector; inflated significance (颠覆, 里程碑, 重磅, 炸裂, 史诗级) unless the source says so.
 - Chinese AI stock words: 赋能, 助力, 打造, 全方位, 深度解析, 值得一提的是, 总而言之, 综上所述, 不得不说, 首先…其次…最后 on everything, 无疑, 堪称.
+- **Subtitle limit, checked by the program:** between two punctuation marks at most 16 units (a Chinese character = 1; a letter, digit, space or dot = 0.55). English names use it up fast, and a comma that looks odd is often there for this: keep it, or cut words. Going over throws away your whole pass.
 - Spoken lines must sound like a person talking: short clauses (each ≤ 14 characters between commas), everyday words, no written-only phrases (该, 其, 此举, 进行了…的操作). Numbers stay written as the voice says them.
-- The last scene is Michael's own take. Make it a real, specific opinion or contrast in his plain voice, not a slogan or a moral. Keep it clearly marked as opinion if it already is (个人看法 / 我觉得).
+- **Never add an opinion.** The voice is Michael's clone, so 个人看法 / 我觉得 / 我认为 would put words in his mouth. If the draft has one, replace it with a fact from facts.json. The last scene stays factual: what happens next, what is still unknown, or a contrast the source supports. No slogan, no moral.
+- Leave a scene's `quote` alone: it is the source's exact wording.
 - The note title stays ≤ 20 characters with the keyword first. The note body keeps its structure: short paragraphs and the question at the end. Emoji only as section markers, if any.
 
 ## Limits

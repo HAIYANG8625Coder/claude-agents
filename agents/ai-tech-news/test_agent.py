@@ -222,5 +222,90 @@ class Permissions(Base):
         self.assertEqual(os.listdir(seen["cwd"]), [])
 
 
+class Sources(Base):
+    Q = "The lead agent deferred work until after the wedding, even though it was still failing tests."
+
+    def build(self, pick=None, say="它们还在调查", quote=None, body=""):
+        sc = [{"say": "这是一条测试新闻，" + "内容内容内容内容，" * 4, "card": {"n": "1"}} for _ in range(5)]
+        sc[0].update(quote=dict({"text": self.Q, "mark": "still failing tests"}, **(quote or {})), src="来源：OpenAI")
+        sc[-1]["say"] = say
+        json.dump({"head": ["标题"], "scenes": sc}, open(self.vd + "/brief.json", "w"))
+        json.dump([{"fact": "x", "url": "https://www.openai.com/r", "quote": "Before. " + self.Q + " After."}] * 3, open(self.vd + "/facts.json", "w"))
+        json.dump(dict({"source_type": "first-party", "url": "https://openai.com/r"}, **(pick or {})), open(self.vd + "/pick.json", "w"))
+        open(self.vd + "/post.md", "w").write("# 标题\n标题\n\n# 正文\n正文%s，AI克隆声音\n\n#a #b #c" % body)
+        return " | ".join(a.st_gate(self.c, D, self.rd, self.vd)["issues"])
+
+    def test_original_passes(self):
+        self.assertEqual(self.build(), "")
+
+    def test_news_report_needs_a_reason(self):
+        wire = {"source_type": "wire", "url": "https://decrypt.co/1"}
+        got = self.build(wire)
+        self.assertIn("Use the original", got)
+        self.assertIn("no fact comes from the picked source", got)
+        self.assertEqual(self.build({"source_type": "wire", "original": {"why_not": "court filing is sealed"}}), "")
+
+    def test_no_opinion_in_his_voice(self):
+        for w in ("个人看法", "我觉得", "我认为"):
+            self.assertIn("opinion", self.build(say=w + "这很有意思"))
+            self.assertIn("opinion", self.build(body=w))
+        self.assertEqual(self.build(body="你觉得呢？"), "")
+
+    def test_quote_card_is_word_for_word(self):
+        self.assertIn("word for word", self.build(quote={"text": self.Q.replace("lead", "whole")}))
+        self.assertIn("mark", self.build(quote={"mark": "not there"}))
+
+
+class Editor(Sources):
+    def edits(self, *lines):
+        self.assertEqual(self.build(), "")
+        tasks = []
+
+        def run(c, ev, role, task, allowed, **k):
+            b = json.load(open(self.vd + "/brief.json"))
+            b["scenes"][-1]["say"] = lines[len(tasks)]
+            json.dump(b, open(self.vd + "/brief.json", "w"))
+            tasks.append(task)
+            return {"changed": 1}
+        a.run_claude = run
+        out = a.st_humanize(self.c, D, self.rd, self.vd)
+        return out, len(tasks), json.load(open(self.vd + "/brief.json"))["scenes"][-1]["say"]
+
+    def test_second_try_is_kept(self):
+        self.assertEqual(self.edits("长" * 17, "改短了"), ("changed 1 lines", 2, "改短了"))
+
+    def test_two_bad_tries_are_reverted(self):
+        out, n, say = self.edits("长" * 17, "长" * 18)
+        self.assertEqual((out[:8], n, say), ("reverted", 2, "它们还在调查"))
+
+
+class Publish(Base):
+    def go(self, reply="2026-01-02 12:03", **pick):
+        json.dump(dict({"url": "https://x.com/1", "source_date": "2026-01-01", "urgent": True, "urgent_why": "big release"}, **pick),
+                  open(self.vd + "/pick.json", "w"))
+        open(self.vd + "/post.md", "w").write("# 标题\n标题\n\n# 正文\n正文\n\n#a #b #c")
+        json.dump([], open(a.STATE + "/seen.json", "w"))
+        self.c.execute("delete from notes")
+        task = []
+        a.run_claude = lambda c, ev, role, t, allowed, **k: task.append(t) or {"published": True, "scheduled_for": reply or None}
+        _, slot = a.st_publish(self.c, D, self.rd, self.vd)
+        return "Slot: NOW" in task[0], slot, self.one("select status from notes")[0][0]
+
+    def test_urgent_goes_out_now(self):
+        self.at("2026-01-02 12:05")
+        self.assertEqual(self.go(), (True, "2026-01-02 12:03", "published"))
+        self.assertEqual(self.one("select due from timers where id='comments:%s:1'" % D), [("2026-01-02 13:03",)])
+
+    def test_bad_time_does_not_fail_after_publishing(self):
+        for bad in ("", "just now"):
+            self.assertEqual(self.go(reply=bad), (True, "2026-01-02 12:00", "published"))
+
+    def test_not_urgent(self):
+        for k in ({"urgent": False}, {"urgent": "true"}, {"urgent_why": ""}, {"source_date": "2025-12-30"}, {"source_date": None}):
+            self.assertEqual(self.go(reply="2026-01-02 20:30", **k), (False, "2026-01-02 20:30", "scheduled"), k)
+        self.at("2026-01-02 23:00")
+        self.assertFalse(self.go(reply="2026-01-03 12:30", source_date="2026-01-02")[0])
+
+
 if __name__ == "__main__":
     unittest.main(warnings="ignore")

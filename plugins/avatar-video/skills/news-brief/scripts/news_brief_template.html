@@ -54,8 +54,16 @@
       .bars .fill { height:100%; border-radius:10px; background:var(--accent); transform-origin:left center; }
       .bars .dim .fill, .bars .row.dim .fill { background:repeating-linear-gradient(90deg,#9aa3b2 0 14px,#6f7887 14px 22px); }
       .bars .bs { font-size:26px; font-weight:700; color:#8b93a3; white-space:nowrap; margin-top:4px; }
+      /* quote card: exact words from a page that can't be captured; the label says it is an excerpt, not a screenshot */
+      .quote { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; gap:28px; padding:36px 52px 76px; background:#0f1116; color:#fff; }
+      .quote .ql { font-size:32px; font-weight:800; color:var(--accent); }
+      .quote .qt { font-family:"Inter",var(--sans); font-weight:600; line-height:1.45; }
+      .quote mark { background:#ffe45c; color:#111; padding:2px 4px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+      .quote .qs { font-size:28px; font-weight:700; color:#8b93a3; }
       .src { position:absolute; right:14px; bottom:12px; font-size:28px; font-weight:700; color:#fff; background:rgba(10,12,16,.78);
         padding:6px 14px; border-radius:10px; white-space:nowrap; z-index:3; }
+      /* over a page: a solid strip along the bottom edge, so no line of the page is half hidden */
+      .src.strip { left:0; right:0; bottom:0; text-align:right; border-radius:0; background:#0a0c10; padding:8px 18px; }
       /* subtitle band between two big quote marks */
       #caps { position:absolute; left:0; right:0; top:{{CTOP}}px; height:150px; }
       #caps .q { position:absolute; font-family:var(--sans); font-size:130px; font-weight:900; color:var(--accent); line-height:1; }

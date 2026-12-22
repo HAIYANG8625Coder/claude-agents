@@ -18,7 +18,7 @@ Scripts: this skill's `scripts/` (`$N` = `.claude/skills/news-brief/scripts`), p
 - Headline: two white lines `topic：` + hook, one blue line with the news (≤ 12 characters a line). Same words for the note title, shortened.
 - One script sentence per shot. Each clause (between commas) ≤ 14 characters, so the subtitle fits between the quote marks.
 - Write for the ear (numbers as words, see voice-video step 1): 二零二二年, 七亿多条. English names stay in English.
-- Starts on the hook, ends on the meaning or a contrast. No greeting, no "点赞关注". The question for comments goes in the note text.
+- Starts on the hook, ends on the meaning or a contrast. An opinion goes in only if Michael gave it: never invent one in his voice. No greeting, no "点赞关注". The question for comments goes in the note text.
 - Show Michael a table: sentence → what's in the window → source URL. **Wait for his OK.**
 
 ## 3. Evidence: shots.json → real screenshots
@@ -30,13 +30,13 @@ node $N/shoot.mjs $V            # or: node $N/shoot.mjs $V 03-hn   (one shot aga
 - `from`: where the crop starts (a selector such as `h1` or `#Section_id`, or `text:<words on the page>`). `highlight`: the exact sentence to mark in yellow. The crop ends 160 px under the lowest highlight, so the scroll stops on it.
 - Default `width` 480 (phone layout, readable text). Use 560–760 with `zoom` 1.15–1.3 for desktop-only pages or collapsed mobile sections.
 - It warns when a highlight or `from` isn't found: copy the words exactly from the page.
-- A site that shows a bot check (Cloudflare "Just a moment", "Verify you are human"; openai.com did on 2026-12-22) prints `BLOCKED <host>` and writes no PNG. Never screenshot the check page: use another public page with the same facts (a news report, the GitHub/HF page, an X post).
+- A site that shows a bot check (Cloudflare "Just a moment", "Verify you are human"; openai.com did on 2026-12-22) prints `BLOCKED <host>` and writes no PNG. Never screenshot the check page: keep the original as the source and show its exact words in a `quote` card (labelled 原文摘录), or use another public page with the same facts.
 - **Read every PNG yourself**: is it the right part, is the marker on the right words, are there no logins, popups or private names? Fix and capture again.
 - Footage that isn't a page (product video, B-roll): put an `.mp4` in `assets/` (Michael's own, the company's press kit, or a free catalog clip from the `media-use` skill; paid generation only after asking). A screen recording of a live page: voice-video's `record_page.mjs`.
 - A fact with no good picture gets a `card` (big number + line) instead.
 
 ## 4. brief.json → preview without voice
-Write `<folder>/brief.json` (fields are documented at the top of `$N/news_brief.py`; copy the example): `head`, `head_accent`, and one scene per sentence with `say`, `media` or `card`, and `src` ("来源：TorrentFreak"; required on every screenshot). Then:
+Write `<folder>/brief.json` (fields are documented at the top of `$N/news_brief.py`; copy the example): `head`, `head_accent`, and one scene per sentence with `say`, `media`, `quote`, `card` or `bars`, and `src` ("来源：TorrentFreak"; required on every screenshot). Then:
 ```bash
 python3 -I $N/news_brief.py $V --placeholder
 python3 -I $S/sync.py $V --dir .voice-fake --karaoke --cut
@@ -68,6 +68,6 @@ After Michael's yes: the `xhs-post` skill for a Xiaohongshu video note (in Chine
 
 ## Rules
 - Our brand, not theirs: `Michael · AI 快讯`, window `MICHAEL.AI` or the series name. Never copy another creator's name, watermark or window label.
-- Real screenshots only, unedited. The marker goes only on words that are on the page. Every screenshot has a source chip.
+- Real screenshots only, unedited. A `quote` card is copied word for word from the page and never made to look like a screenshot. The marker goes only on words that are on the page. Every screenshot has a source chip.
 - Public pages, a clean headless browser, no logins. Cover or skip anything private.
 - If Michael corrects the format, add the lesson to the playbook's last section.

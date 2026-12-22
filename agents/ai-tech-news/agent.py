@@ -22,9 +22,10 @@ One edition (stages resume after a crash; state in runs/<date>/stages.json):
   preview   news_brief.py --placeholder + sync + hyperframes check + snapshots of every scene
   review1   reviewer (separate session) BEFORE the paid voice take: pass / fix (one round) / block (held for Michael)
   voice     one HeyGen take in Michael's cloned voice (nested claude with the HeyGen MCP), slowed to 0.92
-  render    build_vo + news_brief + sync + check + render + qa.py, then a <10 MB upload copy
+  render    build_vo + news_brief + sync + check + render + qa.py, then a 1080p upload copy < 10 MB
   review2   reviewer on the final render
-  publish   publisher: schedule the note in the next free slot (12:30 / 20:30), AI label on; Telegram after
+  publish   publisher: schedule the note in the next free slot (12:30 / 20:30), or at once for urgent news
+            (source from today or yesterday, reason given, not 22:30-08:00), AI label on; Telegram after
 
 Usage:
   python3 -I agents/ai-tech-news/agent.py install | uninstall
@@ -69,6 +70,9 @@ SCOUT_EVERY_DAYS = 7
 SLOTS = ["12:30", "20:30"]
 PACE = "0.92"
 MAX_ATTEMPTS = 3
+URGENT_DAYS = 1             # urgent news: the source is from today or yesterday
+UPLOAD_MAX = 9.5e6          # Chrome's file_upload takes < 10 MB
+OPINION = re.compile(r"个人看法|个人观点|个人认为|我觉得|我认为|我的看法|我的观点|在我看来|依我看|我个人")
 MAX_VOICE_CALLS = 2         # paid HeyGen calls per edition; after that it is held for Michael
 QUIET_FROM, QUIET_TO = "22:30", "08:00"   # no replies start in this window (house rule: nothing public 23:00-07:00)
 MAX_REPLIES = 15
@@ -304,7 +308,7 @@ def st_capture(c, date, rd, vd):
 def producer_task(date, rd, vd, report=None):
     t = """Make today's ({date}) video.
 Candidates: {rd}/ledger/candidates.md and {rd}/ledger/required-decisions.json. Already used: {seen} and {log}/videos.md.
-Sites that show a bot check to our screenshot browser (never use them for shots; for a story from one of them, screenshot a news report, GitHub/HF page or X post that covers it, or pick another story): {blocked}
+Sites that show a bot check to our screenshot browser (never use them for shots; if WebFetch opens the page it is still the best source: show its exact words in quote cards): {blocked}
 Write your files into the video folder: {vd}
 shots.json format (from shoot.mjs):
 {shoot}
@@ -314,7 +318,7 @@ brief.json format (from news_brief.py):
                   shoot=doc_of(os.path.join(NB, "shoot.mjs"), "//"), brief=doc_of(os.path.join(NB, "news_brief.py"), '"""'))
     if report:
         t += ("\n\nFIX MODE. Fix exactly these issues, then end. If a fix is impossible (the source blocks our screenshot "
-              "browser, a page is gone), use another public page for the same facts, or pick another story and rewrite "
+              "browser), show the exact words in quote cards; if a page is gone, use another public page for the same facts, or pick another story and rewrite "
               "every file. Remove screenshots you no longer use from shots.json and brief.json.\n"
               + json.dumps(report, ensure_ascii=False, indent=1))
     return t
@@ -362,6 +366,30 @@ def xhs_len(s):   # the editor counts an emoji as 2
     return sum(2 if ord(ch) > 0x1F000 else 1 for ch in s)
 
 
+def squash(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def host(u):
+    return re.sub(r"^www\.", "", urllib.parse.urlparse(u or "").netloc.lower())
+
+
+def source_problems(vd, facts):
+    """Original source first: the facts must come from the picked page, and a news report or X post needs a reason."""
+    try:
+        pick = json.loads(read(os.path.join(vd, "pick.json")) or "{}")
+    except ValueError:
+        return ["pick.json is not JSON"]
+    out, kind, orig = [], pick.get("source_type"), pick.get("original") or {}
+    if kind not in ("first-party", "document", "dev-platform", "wire", "x-post"):
+        out.append("pick.json: unknown source_type %s" % kind)
+    if kind in ("wire", "x-post") and len(str(orig.get("why_not") or "").strip()) < 10:
+        out.append("pick.json: source_type is %s. Use the original (company post, report, paper, repo), or say in original.why_not why it can't be used" % kind)
+    if not any(host(f.get("url")) == host(pick.get("url")) for f in facts):
+        out.append("facts.json: no fact comes from the picked source %s" % host(pick.get("url")))
+    return out
+
+
 def st_gate(c, date, rd, vd):
     issues = []
     def need(cond, msg):
@@ -388,7 +416,17 @@ def st_gate(c, date, rd, vd):
             need(os.path.exists(os.path.join(vd, s["media"])), "scene %d: %s missing (shot failed?)" % (i, s["media"]))
             need(bool(s.get("src")), "scene %d: screenshot without a src chip" % i)
         else:
-            need(bool(s.get("card") or s.get("bars")), "scene %d: needs media, card or bars" % i)
+            need(bool(s.get("card") or s.get("bars") or s.get("quote")), "scene %d: needs media, quote, card or bars" % i)
+        if s.get("quote"):
+            q = s["quote"]
+            text = q.get("text", "")
+            need(0 < len(text) <= 320, "scene %d: quote text %d characters (1-320)" % (i, len(text)))
+            need(any(squash(text) in squash(f.get("quote", "")) for f in facts), "scene %d: the quote card's text is not word for word in facts.json" % i)
+            need(bool(q.get("mark")) and q["mark"] in text, "scene %d: quote mark missing or not part of the text" % i)
+            need(bool(s.get("src")), "scene %d: quote card without a src chip" % i)
+    m = OPINION.search(spoken + "".join(heads))
+    need(not m, "brief.json: \"%s\" is an opinion in Michael's voice; he did not say it. End on a fact" % (m and m.group(0)))
+    issues += source_problems(vd, facts)
     for line in read(os.path.join(rd, "shoot.log")).splitlines():
         if "not found" in line or "BLOCKED" in line or "Error" in line or "net::" in line:
             issues.append("shoot: " + line.strip()[:200])
@@ -402,6 +440,8 @@ def st_gate(c, date, rd, vd):
         need(xhs_len(title) <= 20, "title %d characters (≤20): %s" % (xhs_len(title), title))
         need(xhs_len(body) <= 1000, "body + topics %d characters (≤1000)" % xhs_len(body))
         need("AI克隆" in body.replace(" ", ""), "body must say the voice is Michael's AI clone (AI克隆声音)")
+        m = OPINION.search(title + body)
+        need(not m, "post.md: \"%s\" is an opinion in Michael's name; remove it" % (m and m.group(0)))
         need(len(re.findall(r"#\S+", body)) >= 3, "body: 3-5 topics on the last line")
     res = {"ok": not issues, "issues": issues}
     json.dump(res, open(os.path.join(rd, "gate.json"), "w"), ensure_ascii=False, indent=1)
@@ -413,20 +453,24 @@ def st_humanize(c, date, rd, vd):
     edited files break the gate, the program puts the producer's versions back."""
     keep = {f: read(os.path.join(vd, f)) for f in ("brief.json", "post.md")}
     task = "Video folder: %s\nDo the humanizer pass on brief.json (say, head, head_accent) and post.md." % vd
-    try:
-        res = run_claude(c, "edition:" + date, "editor", task,
-                         reads(vd + "/**", MEM + "/**") + ["Edit(%s)" % R(vd + "/brief.json"), "Edit(%s)" % R(vd + "/post.md")],
-                         timeout=900, turns=40, cwd=vd)
-    except Exception as e:   # a failed polish never stops the edition
-        for f, t in keep.items():
-            open(os.path.join(vd, f), "w").write(t)
-        return "skipped: %s" % str(e)[:150]
-    g = st_gate(c, date, rd, vd)
-    if not g["ok"]:
-        for f, t in keep.items():
-            open(os.path.join(vd, f), "w").write(t)
-        st_gate(c, date, rd, vd)
-        return "reverted (gate: %s)" % "; ".join(g["issues"][:3])
+    for last in (False, True):                       # one retry with the gate's report, then the producer's version
+        try:
+            res = run_claude(c, "edition:" + date, "editor", task,
+                             reads(vd + "/**", MEM + "/**") + ["Edit(%s)" % R(vd + "/brief.json"), "Edit(%s)" % R(vd + "/post.md")],
+                             timeout=900, turns=40, cwd=vd)
+        except Exception as e:                       # a failed polish never stops the edition
+            for f, t in keep.items():
+                open(os.path.join(vd, f), "w").write(t)
+            return "skipped: %s" % str(e)[:150]
+        g = st_gate(c, date, rd, vd)
+        if g["ok"]:
+            break
+        if last:
+            for f, t in keep.items():
+                open(os.path.join(vd, f), "w").write(t)
+            st_gate(c, date, rd, vd)
+            return "reverted (gate: %s)" % "; ".join(g["issues"][:3])
+        task += "\nYour edit is in place but broke these program checks. Fix only these: %s" % json.dumps(g["issues"], ensure_ascii=False)
     json.dump(res, open(os.path.join(rd, "humanize.json"), "w"), ensure_ascii=False, indent=1)
     return "changed %s lines" % res.get("changed")
 
@@ -475,7 +519,7 @@ Program checks: {gate}
 Contact sheet(s) (start of the video, then the end of each scene; Read them as images): {sheets}
 Write nothing; end with your verdict.""".format(stage=stage, vd=vd, gate=read(os.path.join(rd, "gate.json")), qa=qa,
                                                sheets=", ".join(sheets))
-    res = run_claude(c, "edition:" + date, "reviewer", task, reads(rd + "/**", vd + "/**") + ["WebFetch"], timeout=1500, cwd=vd)
+    res = run_claude(c, "edition:" + date, "reviewer", task, reads(rd + "/**", vd + "/**") + ["WebFetch", "WebSearch"], timeout=1500, cwd=vd)
     json.dump(res, open(os.path.join(rd, "review-%s.json" % stage), "w"), ensure_ascii=False, indent=1)
     return res
 
@@ -552,6 +596,9 @@ def st_voice(c, date, rd, vd):
     shutil.copy2(wordsf, os.path.join(d, "words.json"))
 
 
+UPLOADS = [("1080:1920", "20", "1300"), ("1080:1920", "24", "900"), ("1080:1920", "28", "650"), ("720:1280", "30", "600")]
+
+
 def st_render(c, date, rd, vd):
     sh([sys.executable, "-I", os.path.join(VV, "slow_take.py"), vd, PACE])
     sh([sys.executable, "-I", os.path.join(VV, "build_vo.py"), vd, "--dir", ".voice-heygen-full-" + PACE])
@@ -567,11 +614,14 @@ def st_render(c, date, rd, vd):
     qa = sh([sys.executable, "-I", os.path.join(VV, "qa.py"), vd, final], ok=False)
     ff = os.path.join(AV, "node_modules", "@ffmpeg-installer", "darwin-arm64", "ffmpeg")
     up = os.path.join(vd, "renders", "upload.mp4")
-    for crf in ("26", "30", "34"):
-        sh([ff, "-y", "-loglevel", "error", "-i", final, "-vf", "scale=720:1280", "-c:v", "libx264", "-crf", crf,
+    for size, crf, rate in UPLOADS:                  # 1080p unless it can't fit: the editor marks 720p as low resolution
+        sh([ff, "-y", "-loglevel", "error", "-i", final, "-vf", "scale=" + size, "-c:v", "libx264", "-crf", crf,
+            "-maxrate", rate + "k", "-bufsize", str(int(rate) * 2) + "k", "-pix_fmt", "yuv420p",
             "-preset", "slow", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", up])
-        if os.path.getsize(up) < 9.5e6:
+        if os.path.getsize(up) < UPLOAD_MAX:
             break
+    else:
+        raise RuntimeError("upload copy is still over 9.5 MB")
     open(os.path.join(rd, "qa.txt"), "w").write(qa)
     return qa
 
@@ -589,6 +639,16 @@ def pick_slot(c):
     return [s for s in cands if s not in taken][:6]
 
 
+def urgent(vd):
+    """The producer asks, the program decides: a fresh source, a reason, and not in the quiet hours."""
+    try:
+        p = json.loads(read(os.path.join(vd, "pick.json")) or "{}")
+        age = (now().date() - dt.datetime.strptime(str(p.get("source_date")), "%Y-%m-%d").date()).days
+    except ValueError:
+        return False
+    return p.get("urgent") is True and bool(str(p.get("urgent_why") or "").strip()) and 0 <= age <= URGENT_DAYS and not quiet(now())
+
+
 def post_parts(vd):
     post = read(os.path.join(vd, "post.md"))
     m = re.search(r"#\s*标题\s*\n(.+?)\n\s*#\s*正文\s*\n(.*)", post, re.S)
@@ -603,7 +663,7 @@ def st_publish(c, date, rd, vd, force=False):
     if os.path.exists(PAUSED) and not force:
         raise Hold("paused: video ready, not published", "publish")
     title, text, topics = post_parts(vd)
-    slots = pick_slot(c)
+    slots, rush = pick_slot(c), urgent(vd)
     task = """Publish this reviewed video note.
 MP4 to upload (absolute path): {up}
 Title: {title}
@@ -614,14 +674,18 @@ BODY>>>
 Topics (type each, then Return): {topics}
 Slot: {slot} (alternatives if that one is taken: {alts})""".format(up=os.path.join(vd, "renders", "upload.mp4"), title=title,
                                                                 text=text, topics=" ".join("#" + t for t in topics),
-                                                                slot=slots[0], alts=", ".join(slots[1:]) or "none")
+                                                                slot="NOW" if rush else slots[0], alts="none" if rush else ", ".join(slots[1:]) or "none")
     allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_ACT + ["file_upload"]] + ["Read(%s)" % R(vd + "/**")]
     res = run_claude(c, "edition:" + date, "publisher", task, allowed, chrome=True, timeout=1800, turns=120, cwd=RUNTIME)   # file_upload was proven with this folder
     if not res.get("published"):
         raise RuntimeError("publisher: %s" % (res.get("reason") or res.get("summary")))
-    slot = res.get("scheduled_for") or slots[0]
-    c.execute("INSERT OR REPLACE INTO notes (date, title, slot, video, status) VALUES (?,?,?,?, 'scheduled')",
-              (date, res.get("title") or title, slot, vd))
+    slot = res.get("scheduled_for") or ("" if rush else slots[0])
+    try:
+        slot = fmt(parse(slot))
+    except (TypeError, ValueError):                  # it is published: a badly written time must not cause a second post
+        slot = fmt(now()) if rush else slots[0]
+    c.execute("INSERT OR REPLACE INTO notes (date, title, slot, video, status) VALUES (?,?,?,?,?)",
+              (date, res.get("title") or title, slot, vd, "published" if parse(slot) <= now() else "scheduled"))
     t0 = parse(slot)
     for h in (1, 3, 8, 24, 48):
         add_timer(c, "comments:%s:%d" % (date, h), "comments", daytime(t0 + dt.timedelta(hours=h)), {"date": date})
@@ -749,8 +813,9 @@ def edition(c, ev):
         if "publish" not in s:
             res, slot = st_publish(c, date, rd, vd, force=payload.get("force"))
             mark(rd, "publish", slot)
-            log_video(date, vd, "published: scheduled %s · reviews pass/pass" % slot)
-            notify(c, "✅ ai-tech-news 已定时发布：%s\n时间：%s\n审核：预览、成片都通过。\n回复评论和数据我会跟进。" % (res.get("title"), slot),
+            log_video(date, vd, "published: %s %s · reviews pass/pass" % (("at once" if parse(slot) <= now() else "scheduled"), slot))
+            notify(c, "✅ ai-tech-news %s：%s\n时间：%s\n审核：预览、成片都通过。\n回复评论和数据我会跟进。" % (
+                "快讯已立即发布" if parse(slot) <= now() else "已定时发布", res.get("title"), slot),
                    os.path.join(vd, "renders", "upload.mp4"))
     except Hold as h:
         mark(rd, "held", {"at": h.at, "why": str(h)})

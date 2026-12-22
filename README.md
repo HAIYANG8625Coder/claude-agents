@@ -129,11 +129,11 @@ The AI podcast pipeline pointed at Singapore: 15 government newsrooms, local and
 
 ## AI tech news videos (`agents/ai-tech-news`)
 
-Every morning at 08:40 it reuses the AI podcast's capture (113 sources, 72 h window). A producer picks one story, preferring first-party posts, documents and developer pages, as 拜托了谭同学 does. It writes the facts with verbatim quotes, the screenshots, the `news-brief` video and the note. Then:
+Every morning at 08:40 it reuses the AI podcast's capture (113 sources, 72 h window). A producer picks one story and traces it to the original post, document or developer page; a news report needs a written reason. It writes the facts with verbatim quotes, the screenshots, the `news-brief` video and the note. Then:
 - a program gate checks lengths, shots, highlights and the AI label;
-- an editor does a humanizer pass on the script, cover and note (facts unchanged);
+- an editor does a humanizer pass on the script, cover and note (facts unchanged, never an opinion in his voice);
 - a separate reviewer checks facts, tone, banned topics, screens and the cover **before** the HeyGen voice take, and again on the final render;
-- a publisher schedules the note in the next free slot (12:30 / 20:30) through Claude in Chrome, with 笔记含AI合成内容;
+- a publisher schedules the note in the next free slot (12:30 / 20:30), or publishes urgent news at once, through Claude in Chrome, with 笔记含AI合成内容;
 - a read-only community role drafts replies to comments at +1/+3/+8/+24/+48 h (never at night), the program checks them, and a separate replier posts them (at most 15, facts only); anything risky is held for me on Telegram;
 - an analyst reads the 24 h / 72 h numbers and rewrites `lessons.md`, one experiment at a time, which the next producer must follow.
 - a scout studies other tech-news accounts weekly (谭同学 and top 科技快讯 / AI新闻 notes) and writes `competitors.md`: what works, what flops and what was covered in the last 3 days.

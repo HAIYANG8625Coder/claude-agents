@@ -10,7 +10,7 @@
   <rect x="230" y="190" width="170" height="96" rx="10" fill="#2a2723" stroke="#ece8e1" stroke-width="2.5"/>
   <text x="315" y="225.15" font-size="18" font-weight="700" fill="#ece8e1" text-anchor="middle">produce</text>
   <text x="315" y="252.55" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">producer</text>
-  <text x="315" y="268.8" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">story, facts, script</text>
+  <text x="315" y="268.8" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">original source, script</text>
   <rect x="420" y="190" width="170" height="96" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
   <text x="505" y="225.15" font-size="18" font-weight="700" fill="#f0883e" text-anchor="middle">shoot</text>
   <text x="505" y="252.55" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">program</text>
@@ -18,7 +18,7 @@
   <rect x="610" y="190" width="170" height="96" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
   <text x="695" y="225.15" font-size="18" font-weight="700" fill="#f0883e" text-anchor="middle">gate</text>
   <text x="695" y="252.55" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">program</text>
-  <text x="695" y="268.8" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">lengths, shots, facts</text>
+  <text x="695" y="268.8" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">source, shots, opinion</text>
   <rect x="800" y="190" width="170" height="96" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
   <text x="885" y="225.15" font-size="18" font-weight="700" fill="#f0883e" text-anchor="middle">humanize</text>
   <text x="885" y="252.55" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">editor</text>
@@ -30,11 +30,11 @@
   <rect x="40" y="380" width="170" height="96" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
   <text x="125" y="415.15" font-size="18" font-weight="700" fill="#f0883e" text-anchor="middle">Telegram</text>
   <text x="125" y="442.55" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">dispatcher</text>
-  <text x="125" y="458.8" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">video + slot</text>
+  <text x="125" y="458.8" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">video + time</text>
   <rect x="230" y="380" width="170" height="96" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
   <text x="315" y="415.15" font-size="18" font-weight="700" fill="#f0883e" text-anchor="middle">publish</text>
   <text x="315" y="442.55" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">publisher</text>
-  <text x="315" y="458.8" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">slot 12:30 / 20:30</text>
+  <text x="315" y="458.8" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">next slot, or now</text>
   <rect x="414" y="374" width="182" height="108" rx="12" fill="#6b4024"/>
   <rect x="420" y="380" width="170" height="96" rx="9" fill="#3d2616" stroke="#f0883e" stroke-width="2.5"/>
   <text x="505" y="415.15" font-size="18" font-weight="700" fill="#f0883e" text-anchor="middle">review 2</text>
@@ -43,7 +43,7 @@
   <rect x="610" y="380" width="170" height="96" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
   <text x="695" y="415.15" font-size="18" font-weight="700" fill="#f0883e" text-anchor="middle">render</text>
   <text x="695" y="442.55" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">program</text>
-  <text x="695" y="458.8" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">video, qa, &lt;10 MB</text>
+  <text x="695" y="458.8" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">1080p, qa, &lt;10 MB</text>
   <rect x="800" y="380" width="170" height="96" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
   <text x="885" y="415.15" font-size="18" font-weight="700" fill="#f0883e" text-anchor="middle">voice</text>
   <text x="885" y="442.55" font-size="12.5" font-weight="400" fill="#aca69d" text-anchor="middle">HeyGen relay</text>
