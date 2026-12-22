@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', Helvetica, Arial, sans-serif">
+  <defs><marker id="aink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ece8e1"/></marker><marker id="aaccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="agrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6a63"/></marker></defs>
+  <rect width="1200" height="640" fill="#0d1117"/>
+  <text x="40" y="50" font-size="21" font-weight="700" fill="#ece8e1">After publishing · replies, numbers and lessons</text>
+  <text x="40" y="76" font-size="13.5" font-weight="400" fill="#8f8a82">Timers are added when the note is scheduled. Spacing is not to scale.</text>
+  <line x1="80" y1="170" x2="1120" y2="170" stroke="#ece8e1" stroke-width="2"/>
+  <circle cx="100" cy="170" r="7" fill="#ece8e1"/>
+  <text x="100" y="150" font-size="14" font-weight="700" fill="#ece8e1" text-anchor="middle">slot</text>
+  <circle cx="240" cy="170" r="7" fill="#ece8e1"/>
+  <text x="240" y="150" font-size="14" font-weight="700" fill="#ece8e1" text-anchor="middle">+1 h</text>
+  <rect x="194" y="188" width="88.48" height="27" rx="13.5" fill="#2a2723" stroke="#aca69d" stroke-width="1.2"/>
+  <text x="238.24" y="204" font-size="13" font-weight="700" fill="#aca69d" text-anchor="middle">comments</text>
+  <circle cx="380" cy="170" r="7" fill="#ece8e1"/>
+  <text x="380" y="150" font-size="14" font-weight="700" fill="#ece8e1" text-anchor="middle">+3 h</text>
+  <rect x="334" y="188" width="88.48" height="27" rx="13.5" fill="#2a2723" stroke="#aca69d" stroke-width="1.2"/>
+  <text x="378.24" y="204" font-size="13" font-weight="700" fill="#aca69d" text-anchor="middle">comments</text>
+  <circle cx="520" cy="170" r="7" fill="#ece8e1"/>
+  <text x="520" y="150" font-size="14" font-weight="700" fill="#ece8e1" text-anchor="middle">+8 h</text>
+  <rect x="474" y="188" width="88.48" height="27" rx="13.5" fill="#2a2723" stroke="#aca69d" stroke-width="1.2"/>
+  <text x="518.24" y="204" font-size="13" font-weight="700" fill="#aca69d" text-anchor="middle">comments</text>
+  <circle cx="680" cy="170" r="7" fill="#f0883e"/>
+  <text x="680" y="150" font-size="14" font-weight="700" fill="#ece8e1" text-anchor="middle">+24 h</text>
+  <rect x="634" y="188" width="88.48" height="27" rx="13.5" fill="#2a2723" stroke="#aca69d" stroke-width="1.2"/>
+  <text x="678.24" y="204" font-size="13" font-weight="700" fill="#aca69d" text-anchor="middle">comments</text>
+  <rect x="650" y="224" width="64.3" height="27" rx="13.5" fill="#3d2616" stroke="#f0883e" stroke-width="1.2"/>
+  <text x="682.15" y="240" font-size="13" font-weight="700" fill="#f0883e" text-anchor="middle">stats</text>
+  <circle cx="840" cy="170" r="7" fill="#ece8e1"/>
+  <text x="840" y="150" font-size="14" font-weight="700" fill="#ece8e1" text-anchor="middle">+48 h</text>
+  <rect x="794" y="188" width="88.48" height="27" rx="13.5" fill="#2a2723" stroke="#aca69d" stroke-width="1.2"/>
+  <text x="838.24" y="204" font-size="13" font-weight="700" fill="#aca69d" text-anchor="middle">comments</text>
+  <circle cx="1000" cy="170" r="7" fill="#f0883e"/>
+  <text x="1000" y="150" font-size="14" font-weight="700" fill="#ece8e1" text-anchor="middle">+72 h</text>
+  <rect x="970" y="224" width="64.3" height="27" rx="13.5" fill="#3d2616" stroke="#f0883e" stroke-width="1.2"/>
+  <text x="1002.15" y="240" font-size="13" font-weight="700" fill="#f0883e" text-anchor="middle">stats</text>
+  <text x="100" y="206" font-size="13" font-weight="400" fill="#aca69d" text-anchor="middle">note goes live</text>
+  <text x="80" y="290" font-size="13.5" font-weight="400" fill="#8f8a82">comments → community role: at most 15 replies a run, 60 characters, facts from facts.json only;</text>
+  <text x="80" y="310" font-size="13.5" font-weight="400" fill="#8f8a82">anything personal, angry, commercial, legal or unsure is held for Michael on Telegram.</text>
+  <path d="M1000,256 L1000,364" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="1012" y="305.9" font-size="14" font-weight="400" fill="#aca69d">likes, saves,</text>
+  <text x="1012" y="324.1" font-size="14" font-weight="400" fill="#aca69d">comments, views</text>
+  <rect x="880" y="370" width="240" height="80" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
+  <text x="1000" y="404.6" font-size="19" font-weight="700" fill="#f0883e" text-anchor="middle">analyst</text>
+  <text x="1000" y="433.3" font-size="14" font-weight="400" fill="#aca69d" text-anchor="middle">writes log/stats.md</text>
+  <rect x="514" y="364" width="252" height="92" rx="12" fill="#6b4024"/>
+  <rect x="520" y="370" width="240" height="80" rx="9" fill="#3d2616" stroke="#f0883e" stroke-width="2.5"/>
+  <text x="640" y="396.8" font-size="19" font-weight="700" fill="#f0883e" text-anchor="middle">lessons.md</text>
+  <text x="640" y="425.5" font-size="13" font-weight="400" fill="#aca69d" text-anchor="middle">Do more · Do less</text>
+  <text x="640" y="442.4" font-size="13" font-weight="400" fill="#aca69d" text-anchor="middle">Try next (one test)</text>
+  <rect x="80" y="370" width="300" height="80" rx="10" fill="#2a2723" stroke="#ece8e1" stroke-width="2.5"/>
+  <text x="230" y="406.1" font-size="24" font-weight="700" fill="#ece8e1" text-anchor="middle">producer</text>
+  <text x="230" y="441.3" font-size="14" font-weight="400" fill="#aca69d" text-anchor="middle">next edition · 08:40</text>
+  <path d="M874,410 L766,410" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="820" y="398" font-size="14" font-weight="400" fill="#aca69d" text-anchor="middle">rewrites</text>
+  <path d="M514,410 L386,410" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="450" y="398" font-size="14" font-weight="400" fill="#aca69d" text-anchor="middle">loaded into prompt</text>
+  <rect x="880" y="500" width="240" height="80" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
+  <text x="1000" y="526.8" font-size="19" font-weight="700" fill="#f0883e" text-anchor="middle">scout</text>
+  <text x="1000" y="555.5" font-size="13" font-weight="400" fill="#aca69d" text-anchor="middle">weekly · 07:50</text>
+  <text x="1000" y="572.4" font-size="13" font-weight="400" fill="#aca69d" text-anchor="middle">谭同学 + top searches</text>
+  <rect x="514" y="494" width="252" height="92" rx="12" fill="#6b4024"/>
+  <rect x="520" y="500" width="240" height="80" rx="9" fill="#3d2616" stroke="#f0883e" stroke-width="2.5"/>
+  <text x="640" y="526.2" font-size="17" font-weight="700" fill="#f0883e" text-anchor="middle">competitors.md</text>
+  <text x="640" y="552.3" font-size="13" font-weight="400" fill="#aca69d" text-anchor="middle">what works · what flops</text>
+  <text x="640" y="569.2" font-size="13" font-weight="400" fill="#aca69d" text-anchor="middle">covered in last 3 days</text>
+  <path d="M874,540 L766,540" fill="none" stroke="#ece8e1" stroke-width="2" marker-end="url(#aink)"/>
+  <text x="820" y="528" font-size="14" font-weight="400" fill="#aca69d" text-anchor="middle">rewrites</text>
+  <path d="M514,540 L242,540 Q230,540 230,528 L230,456" fill="none" stroke="#ece8e1" stroke-width="2" marker-end="url(#aink)"/>
+  <text x="300" y="528" font-size="14" font-weight="400" fill="#aca69d">loaded into prompt</text>
+  <text x="40" y="618" font-size="13.5" font-weight="400" fill="#8f8a82">Our own numbers and other accounts' patterns both reach the producer before it picks the next story.</text>
+</svg>

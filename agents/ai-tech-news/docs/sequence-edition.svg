@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1134" width="1200" height="1134" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', Helvetica, Arial, sans-serif">
+  <defs><marker id="aink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1f"/></marker><marker id="aaccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d4600b"/></marker><marker id="agrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a8a49c"/></marker></defs>
+  <rect width="1200" height="1134" fill="#ffffff"/>
+  <text x="40" y="50" font-size="21" font-weight="700" fill="#1f1f1f">Sequence · one edition, from timer to scheduled note</text>
+  <text x="40" y="76" font-size="13.5" font-weight="400" fill="#8a8a8a">The program runs every step; models only do the steps that need judgement. Nothing is paid before step 4 passes.</text>
+  <rect x="40" y="104" width="180" height="76" rx="10" fill="#ffffff" stroke="#1f1f1f" stroke-width="2.5"/>
+  <text x="130" y="136.95" font-size="18" font-weight="700" fill="#1f1f1f" text-anchor="middle">agent.py</text>
+  <text x="130" y="164.35" font-size="13" font-weight="400" fill="#6b6b6b" text-anchor="middle">program · 08:40</text>
+  <line x1="130" y1="186" x2="130" y2="302" stroke="#c9c4ba" stroke-width="2" stroke-dasharray="3 7"/>
+  <line x1="130" y1="344" x2="130" y2="440" stroke="#c9c4ba" stroke-width="2" stroke-dasharray="3 7"/>
+  <line x1="130" y1="482" x2="130" y2="670" stroke="#c9c4ba" stroke-width="2" stroke-dasharray="3 7"/>
+  <line x1="130" y1="712" x2="130" y2="1074" stroke="#c9c4ba" stroke-width="2" stroke-dasharray="3 7"/>
+  <rect x="304" y="98" width="192" height="88" rx="12" fill="#e9c9ae"/>
+  <rect x="310" y="104" width="180" height="76" rx="9" fill="#fcefe5" stroke="#d4600b" stroke-width="2.5"/>
+  <text x="400" y="136.95" font-size="18" font-weight="700" fill="#d4600b" text-anchor="middle">roles</text>
+  <text x="400" y="164.35" font-size="13" font-weight="400" fill="#6b6b6b" text-anchor="middle">claude -p sessions</text>
+  <line x1="400" y1="186" x2="400" y2="1074" stroke="#c9c4ba" stroke-width="2" stroke-dasharray="3 7"/>
+  <rect x="560" y="104" width="180" height="76" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="650" y="136.95" font-size="18" font-weight="700" fill="#d4600b" text-anchor="middle">HeyGen</text>
+  <text x="650" y="164.35" font-size="13" font-weight="400" fill="#6b6b6b" text-anchor="middle">voice relay</text>
+  <line x1="650" y1="186" x2="650" y2="1074" stroke="#c9c4ba" stroke-width="2" stroke-dasharray="3 7"/>
+  <rect x="780" y="104" width="180" height="76" rx="9" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="0"/>
+  <text x="870" y="136.95" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Xiaohongshu</text>
+  <text x="870" y="164.35" font-size="13" font-weight="400" fill="#d9d6cf" text-anchor="middle">Claude in Chrome</text>
+  <line x1="870" y1="186" x2="870" y2="1074" stroke="#c9c4ba" stroke-width="2" stroke-dasharray="3 7"/>
+  <rect x="980" y="104" width="180" height="76" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="1070" y="136.95" font-size="18" font-weight="700" fill="#d4600b" text-anchor="middle">Telegram</text>
+  <text x="1070" y="164.35" font-size="13" font-weight="400" fill="#6b6b6b" text-anchor="middle">to Michael</text>
+  <line x1="1070" y1="186" x2="1070" y2="1074" stroke="#c9c4ba" stroke-width="2" stroke-dasharray="3 7"/>
+  <path d="M138,236 L390,236" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="265" y="226" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">1. producer: story + 5 files</text>
+  <path d="M392,282 L140,282" fill="none" stroke="#a8a49c" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#agrey)"/>
+  <text x="265" y="272" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">pick, facts, shots, brief, post</text>
+  <rect x="50" y="306" width="160" height="34" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="130" y="327.05" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">2. shoot + gate</text>
+  <path d="M138,374 L390,374" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="265" y="364" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">3. editor: humanizer pass</text>
+  <path d="M392,420 L140,420" fill="none" stroke="#a8a49c" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#agrey)"/>
+  <text x="265" y="410" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">changed lines, facts kept</text>
+  <rect x="50" y="444" width="160" height="34" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="130" y="465.05" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">preview frames</text>
+  <path d="M138,512 L390,512" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="265" y="502" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">4. reviewer: preview frames</text>
+  <path d="M392,558 L140,558" fill="none" stroke="#a8a49c" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#agrey)"/>
+  <text x="265" y="548" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">pass · fix · block</text>
+  <path d="M138,604 L640,604" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="265" y="594" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">5. one voice take</text>
+  <path d="M642,650 L140,650" fill="none" stroke="#a8a49c" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#agrey)"/>
+  <text x="525" y="640" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">audio URL + word times</text>
+  <rect x="50" y="674" width="160" height="34" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="130" y="695.05" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">render + qa.py</text>
+  <path d="M138,742 L390,742" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="265" y="732" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">6. reviewer: final frames</text>
+  <path d="M392,788 L140,788" fill="none" stroke="#a8a49c" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#agrey)"/>
+  <text x="265" y="778" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">pass</text>
+  <path d="M138,834 L390,834" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="265" y="824" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">7. publisher: schedule</text>
+  <path d="M408,880 L860,880" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="525" y="870" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">upload · AI label · 定时发布</text>
+  <path d="M862,926 L410,926" fill="none" stroke="#a8a49c" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#agrey)"/>
+  <text x="760" y="916" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">note 审核中</text>
+  <path d="M392,972 L140,972" fill="none" stroke="#a8a49c" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#agrey)"/>
+  <text x="265" y="962" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">title + slot</text>
+  <path d="M138,1018 L1060,1018" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="265" y="1008" font-size="13.5" font-weight="700" fill="#d4600b" text-anchor="middle">8. video + slot</text>
+  <text x="40" y="1108" font-size="13.5" font-weight="400" fill="#8a8a8a">Orange: calls, numbered in order. Grey dashed: replies. A fix or block at 4 or 6 loops back or holds the video.</text>
+</svg>

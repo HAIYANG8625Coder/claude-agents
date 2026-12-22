@@ -1,6 +1,6 @@
 # Plan: ai-tech-news, an always-on AI tech news video agent
 
-Built on 2026-12-22. It runs on the same five parts as [stats-agent](../stats-agent/PLAN.md), taken from Anthropic's [Building always-on agents](https://claude.com/resources/articles/building-always-on-agents).
+Built on 2026-12-22. For how it works, with charts, see [DESIGN.md](DESIGN.md). It runs on the same five parts as [stats-agent](../stats-agent/PLAN.md), taken from Anthropic's [Building always-on agents](https://claude.com/resources/articles/building-always-on-agents).
 
 ## Goal
 Every morning the agent finds one fresh AI/tech story in the sources the podcast agent already captures. It turns the story into a 40–60 s 9:16 news brief in Michael's cloned voice (the `news-brief` skill, style L 科技快讯, learned from 拜托了谭同学). The video is reviewed twice. Then it is scheduled on Michael's Xiaohongshu. The agent answers comments on these notes, reads each note's numbers at 24 h and 72 h, and rewrites the lessons the next video must follow.

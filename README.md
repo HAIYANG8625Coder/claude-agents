@@ -21,7 +21,7 @@ claude-agents/
 │  ├─ stats-agent/                   PLAN.md, agent.py, memory/instructions.md
 │  ├─ ai-podcast/                    PLAN.md, podcast.py, capture.py, ledger.py, tts.py, sources.json, memory/
 │  ├─ sg-podcast/                    the same agent for Singapore news (own sources, rules and 07:30 timer)
-│  └─ ai-tech-news/                  PLAN.md, agent.py, memory/ (shared rules + producer, editor, reviewer, publisher, community, analyst, scout)
+│  └─ ai-tech-news/                  PLAN.md, DESIGN.md (+ docs/ charts), agent.py, memory/ (shared rules + producer, editor, reviewer, publisher, community, analyst, scout)
 ├─ .claude/skills/, .claude/agents/  links into plugins/ (so this folder loads them with plain names),
 │                                    plus HeyGen's third-party skills pinned in skills-lock.json
 ├─ x-assistant/                      data for x-assistant: playbook, posts log, cards
@@ -138,7 +138,7 @@ Every morning at 08:40 it reuses the AI podcast's capture (113 sources, 72 h win
 - an analyst reads the 24 h / 72 h numbers and rewrites `lessons.md`, one experiment at a time, which the next producer must follow.
 - a scout studies other tech-news accounts weekly (谭同学 and top 科技快讯 / AI新闻 notes) and writes `competitors.md`: what works, what flops and what was covered in the last 3 days.
 
-A failed review holds the video. `pause` / `resume` stop and restart posting and replies; `approve <date>` posts a held video. `python3 -I agents/ai-tech-news/agent.py install` copies it (with its own copy of the skill scripts and node_modules) to `~/Library/Application Support/ai-tech-news/`. Details: [agents/ai-tech-news/PLAN.md](agents/ai-tech-news/PLAN.md).
+A failed review holds the video. `pause` / `resume` stop and restart posting and replies; `approve <date>` posts a held video. `python3 -I agents/ai-tech-news/agent.py install` copies it (with its own copy of the skill scripts and node_modules) to `~/Library/Application Support/ai-tech-news/`. Details: [agents/ai-tech-news/PLAN.md](agents/ai-tech-news/PLAN.md); how it works, with architecture and sequence charts: [agents/ai-tech-news/DESIGN.md](agents/ai-tech-news/DESIGN.md).
 
 ## Avatar video (plugin `avatar-video`)
 
