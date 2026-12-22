@@ -20,11 +20,12 @@ claude-agents/
 ├─ agents/                           always-on agents: programs that run on their own schedule
 │  ├─ stats-agent/                   PLAN.md, agent.py, memory/instructions.md
 │  ├─ ai-podcast/                    PLAN.md, podcast.py, capture.py, ledger.py, tts.py, sources.json, memory/
-│  └─ sg-podcast/                    the same agent for Singapore news (own sources, rules and 07:30 timer)
+│  ├─ sg-podcast/                    the same agent for Singapore news (own sources, rules and 07:30 timer)
+│  └─ ai-tech-news/                  PLAN.md, agent.py, memory/ (shared rules + producer, reviewer, publisher, community, analyst)
 ├─ .claude/skills/, .claude/agents/  links into plugins/ (so this folder loads them with plain names),
 │                                    plus HeyGen's third-party skills pinned in skills-lock.json
 ├─ x-assistant/                      data for x-assistant: playbook, posts log, cards
-├─ avatar-video/                     data for avatar-video: brand, video templates (9:16, 16:9, science), tools
+├─ avatar-video/                     data for avatar-video: brand, playbooks, video templates (9:16, 16:9, science), tools
 └─ playlet/                          data for playlet: series bibles, storyboards, episode assets (media git-ignored)
 ```
 
@@ -126,9 +127,20 @@ A private 10–12 minute English AI news episode every morning, sent to Telegram
 
 The AI podcast pipeline pointed at Singapore: 15 government newsrooms, local and finance media (CNA, The Straits Times, Business Times, The Edge, Mothership, 8world and more), entertainment (8 Days, ST Life), r/singapore and big local creators' YouTube channels, in a 72-hour window. Each episode focuses on immigration, the job market and finance (2 immigration & jobs, 2 finance), plus 1 entertainment story and 1 top news story. It keeps facts apart from opinion and takes no political side. It runs at 07:30 with its own runtime and timer and shares the local voice with `ai-podcast`. Details: [agents/sg-podcast/PLAN.md](agents/sg-podcast/PLAN.md).
 
+## AI tech news videos (`agents/ai-tech-news`)
+
+Every morning at 08:40 it reuses the AI podcast's capture (113 sources, 72 h window). A producer picks one story, preferring first-party posts, documents and developer pages, as 拜托了谭同学 does. It writes the facts with verbatim quotes, the screenshots, the `news-brief` video and the note. Then:
+- a program gate checks lengths, shots, highlights and the AI label;
+- a separate reviewer checks facts, tone, banned topics, screens and the cover **before** the HeyGen voice take, and again on the final render;
+- a publisher schedules the note in the next free slot (12:30 / 20:30) through Claude in Chrome, with 笔记含AI合成内容;
+- a community role replies to comments at +1/+3/+8/+24/+48 h (at most 15 replies, facts only) and holds anything risky for me on Telegram;
+- an analyst reads the 24 h / 72 h numbers and rewrites `lessons.md`, one experiment at a time, which the next producer must follow.
+
+A failed review holds the video. `pause` / `resume` stop and restart posting and replies; `approve <date>` posts a held video. `python3 -I agents/ai-tech-news/agent.py install` copies it (with its own copy of the skill scripts and node_modules) to `~/Library/Application Support/ai-tech-news/`. Details: [agents/ai-tech-news/PLAN.md](agents/ai-tech-news/PLAN.md).
+
 ## Avatar video (plugin `avatar-video`)
 
-Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edited in code with [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4): short vertical clips (`avatar-video`; `voice-video` for my cloned voice over graphics, no face), long 16:9 deep-dives of one article or paper (`article-explainer`) and ~2 min 16:9 animated science explainers of everyday things (`science-explainer`).
+Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edited in code with [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4): short vertical clips (`avatar-video`; `voice-video` for my cloned voice over graphics, no face), 9:16 tech news briefs with real source screenshots (`news-brief`), long 16:9 deep-dives of one article or paper (`article-explainer`) and ~2 min 16:9 animated science explainers of everyday things (`science-explainer`).
 
 ```
 /avatar-video <topic> [xhs|x] [NN s]
@@ -148,6 +160,11 @@ Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edit
   (one object on one journey, "可…" obstacles, one analogy, emotional ending) → animated scenes in code
   + stitched music with hits → placeholder preview (I approve) → my voice in one take, pauses, ducked music
   → render → /xhs-post
+
+/news-brief <news link or topic>
+  primary source + facts → headline and script, one sentence per shot (I approve) → real screenshots
+  with the key sentence in yellow marker (shoot.mjs) → fixed news frame, evidence window, quote subtitles
+  → placeholder preview (I approve) → my voice in one take → render → /xhs-post
 ```
 
 | Path | What it is |
@@ -159,11 +176,13 @@ Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edit
 | `plugins/avatar-video/skills/voice-video/` | Cloned-voice videos over graphics; `scripts/whiteboard.py` builds the whiteboard hand-drawing style (preset I) from a `boards.json`, how-to in `references/whiteboard.md`; `scripts/product_intro.py` builds the product-intro style (preset J, after 小西设计所) from `intro.json` + `scenes.html` + `beats.js`, `scripts/product_intro_mix.py` mixes its music and sound effects, `scripts/record_page.mjs` records a real product page full screen for a scene's `"clip"`; how-to in `references/product-intro.md` |
 | `plugins/avatar-video/skills/science-explainer/` | 16:9 animated science explainers (style preset K, after 许先森Ai's "Vibe知识大赏"): `scripts/science_anim.py` builds the video from `anim.json` + `scenes.html` + `beats.js` (fly-through camera, beat snapping, pauses after scenes), `scripts/new_video.py` starts a folder; uses voice-video's take, sync, mix and QA scripts |
 | `avatar-video/template-science/` | The starter project for science-explainer |
+| `plugins/avatar-video/skills/news-brief/` | 9:16 tech news videos (style preset L, after 拜托了谭同学): `scripts/shoot.mjs` screenshots public source pages with the key sentence in yellow marker (`shots.json`), `scripts/news_brief.py` builds the fixed news frame from `brief.json`; uses voice-video's take, sync, mix and QA scripts |
+| `avatar-video/brand/TECH-NEWS-PLAYBOOK.md`, `brand/news-brief/example/` | What the tech-news format is and why it works; a worked `brief.json` + `shots.json` |
 | `avatar-video/brand/SCIENCE-ANIMATION-PLAYBOOK.md` | What makes these videos work, measured against our first try (music tempo and shape, beats, storytelling) |
 | `avatar-video/brand/whiteboard/` | Preset I's AI-generated marker hand and an example `boards.json` |
 | `avatar-video/brand/product-intro/muse/` | Preset J's worked example: the Meta Muse intro video's `intro.json`, `scenes.html` and `beats.js` |
 | `avatar-video/brand/product-intro/personal-site/` | Preset J with the real product full screen: the personal-site tutorial's `intro.json` (with `"clip"`), `scenes.html`, `beats.js` and `record.json` |
-| `avatar-video/brand/DESIGN.md` | Video look: colors, safe zones, captions, the 3 effects, style presets A–K |
+| `avatar-video/brand/DESIGN.md` | Video look: colors, safe zones, captions, the 3 effects, style presets A–L |
 | `avatar-video/brand/EXPLAINER-PLAYBOOK.md` | How the deep-dive format works (learned from a Xiaohongshu AI creator, 2026-11-15) |
 | `avatar-video/videos.md` | Every video made (avoids repeats, notes what to improve) |
 | `.claude/skills/hyperframes*`, `media-use`, `heygen-*` | Third-party skills from HeyGen, pinned in `skills-lock.json` |

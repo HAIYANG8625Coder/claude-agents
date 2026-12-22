@@ -1,0 +1,821 @@
+#!/usr/bin/env python3
+"""ai-tech-news: an always-on agent that makes one AI/tech news video a day for Michael's Xiaohongshu.
+
+Five parts (Anthropic, "Building always-on agents"; same setup as agents/stats-agent):
+  inbox       SQLite. Handlers only write rows (`event <kind>`); one worker (file lock) handles them.
+  timers      SQLite. Daily `edition` at 08:40; per note: `comments` at +1/+3/+8/+24/+48 h and `stats` at +24 h / +72 h.
+  memory      memory/: instructions.md + one file per role (copied from the repo), lessons.md (the analyst rewrites it),
+              playbook.md (TECH-NEWS-PLAYBOOK.md). log/: videos.md, stats.md, replies.md.
+  permissions Every role is its own `claude -p` with an allow-list. No role gets Bash. The program does every fetch,
+              render, ffmpeg and Telegram call; the Telegram token and the voice id never enter a prompt.
+  outbox      SQLite; the dispatcher sends to Telegram (Bot API, never the plugin).
+
+One edition (stages resume after a crash; state in runs/<date>/stages.json):
+  capture   ai-podcast's capture.py + ledger.py over its 113 sources -> candidates.md, required-decisions.json
+  produce   producer: pick one story, write pick.json, facts.json, shots.json, brief.json, post.md
+  shoot     news-brief shoot.mjs: real screenshots with the yellow marker (a missing highlight = a gate issue)
+  gate      program checks (lengths, files, highlights, AI line). One producer fix round
+  preview   news_brief.py --placeholder + sync + hyperframes check + snapshots of every scene
+  review1   reviewer (separate session) BEFORE the paid voice take: pass / fix (one round) / block (held for Michael)
+  voice     one HeyGen take in Michael's cloned voice (nested claude with the HeyGen MCP), slowed to 0.92
+  render    build_vo + news_brief + sync + check + render + qa.py, then a <10 MB upload copy
+  review2   reviewer on the final render
+  publish   publisher: schedule the note in the next free slot (12:30 / 20:30), AI label on; Telegram after
+
+Usage:
+  python3 -I agents/ai-tech-news/agent.py install | uninstall
+  python3 -I agents/ai-tech-news/agent.py event edition [{"date": "2026-12-23", "dry_run": true}]
+  python3 -I agents/ai-tech-news/agent.py event comments | stats | learn
+  python3 -I agents/ai-tech-news/agent.py tick | status | pause | resume
+  python3 -I agents/ai-tech-news/agent.py approve <date>     publish a video the reviewer held (Michael's override)
+"""
+import datetime as dt
+import fcntl
+import glob
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+RUNTIME = os.path.expanduser("~/Library/Application Support/ai-tech-news")
+STATE, MEM, LOG, RUNS = (os.path.join(RUNTIME, d) for d in ("state", "memory", "log", "runs"))
+KIT = os.path.join(RUNTIME, "kit")                     # mirrors the repo layout so the video scripts' relative paths work
+SK = os.path.join(KIT, "plugins", "avatar-video", "skills")
+NB, VV = os.path.join(SK, "news-brief", "scripts"), os.path.join(SK, "voice-video", "scripts")
+AV = os.path.join(KIT, "avatar-video")                 # node_modules (hyperframes, puppeteer-core, ffmpeg) + videos/
+PODCAST = os.path.join(KIT, "podcast")
+DB = os.path.join(STATE, "agent.db")
+TG_DIR = os.path.expanduser("~/.claude/channels/telegram")
+CLAUDE = os.path.expanduser("~/.local/bin/claude")
+NODE_BIN = os.path.expanduser("~/.local/node/bin")
+MODEL = os.environ.get("AITN_MODEL", "claude-sonnet-5-5")
+EDITION_AT = "08:40"
+SLOTS = ["12:30", "20:30"]
+PACE = "0.92"
+MAX_ATTEMPTS = 3
+LABEL = "com.michael.ai-tech-news"
+PLIST = os.path.expanduser("~/Library/LaunchAgents/%s.plist" % LABEL)
+PAUSED = os.path.join(STATE, "paused")
+CHROME_READ = ["tabs_context_mcp", "tabs_create_mcp", "navigate", "get_page_text", "read_page", "find", "tabs_close_mcp"]
+CHROME_ACT = CHROME_READ + ["computer", "javascript_tool", "form_input"]
+
+
+def now():
+    return dt.datetime.now().replace(microsecond=0)
+
+
+def fmt(t):
+    return t.strftime("%Y-%m-%d %H:%M")
+
+
+def parse(s):
+    return dt.datetime.strptime(s, "%Y-%m-%d %H:%M")
+
+
+def read(path, tail=None):
+    if not os.path.exists(path):
+        return ""
+    t = open(path, encoding="utf-8").read()
+    return t[-tail:] if tail else t
+
+
+def next_daily(hhmm, after=None):
+    after = after or now()
+    h, m = map(int, hhmm.split(":"))
+    t = after.replace(hour=h, minute=m, second=0)
+    return fmt(t if t > after else t + dt.timedelta(days=1))
+
+
+def db():
+    os.makedirs(STATE, exist_ok=True)
+    c = sqlite3.connect(DB)
+    c.row_factory = sqlite3.Row
+    c.executescript("""
+    CREATE TABLE IF NOT EXISTS inbox (id TEXT PRIMARY KEY, kind TEXT, payload TEXT, status TEXT DEFAULT 'pending',
+        attempts INTEGER DEFAULT 0, created TEXT, done TEXT, error TEXT);
+    CREATE TABLE IF NOT EXISTS timers (id TEXT PRIMARY KEY, kind TEXT, due TEXT, daily_at TEXT, payload TEXT,
+        status TEXT DEFAULT 'active');
+    CREATE TABLE IF NOT EXISTS outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT, file TEXT,
+        status TEXT DEFAULT 'pending', created TEXT, sent TEXT, error TEXT);
+    CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY AUTOINCREMENT, started TEXT, ended TEXT, event TEXT,
+        role TEXT, status TEXT, cost REAL, summary TEXT);
+    CREATE TABLE IF NOT EXISTS notes (date TEXT PRIMARY KEY, title TEXT, slot TEXT, video TEXT, status TEXT);
+    """)
+    c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
+              ("schedule:edition", "edition", next_daily(EDITION_AT), EDITION_AT, "{}"))
+    c.commit()
+    return c
+
+
+def add_event(c, eid, kind, payload):
+    cur = c.execute("INSERT OR IGNORE INTO inbox (id, kind, payload, created) VALUES (?,?,?,?)",
+                    (eid, kind, json.dumps(payload, ensure_ascii=False), fmt(now())))
+    c.commit()
+    return cur.rowcount == 1
+
+
+def add_timer(c, tid, kind, due, payload):
+    c.execute("INSERT OR REPLACE INTO timers (id, kind, due, payload, status) VALUES (?,?,?,?, 'active')",
+              (tid, kind, fmt(due), json.dumps(payload, ensure_ascii=False)))
+    c.commit()
+
+
+def schedule(c):
+    for t in c.execute("SELECT * FROM timers WHERE status='active' AND due <= ?", (fmt(now()),)).fetchall():
+        payload = json.loads(t["payload"] or "{}")
+        add_event(c, "%s@%s" % (t["id"], t["due"]), t["kind"], dict(payload, timer=t["id"], due=t["due"]))
+        if t["daily_at"]:
+            c.execute("UPDATE timers SET due=? WHERE id=?", (next_daily(t["daily_at"]), t["id"]))
+        else:
+            c.execute("UPDATE timers SET status='done' WHERE id=?", (t["id"],))
+    c.commit()
+
+
+def notify(c, text, file=None):
+    c.execute("INSERT INTO outbox (text, file, created) VALUES (?,?,?)", (text, file, fmt(now())))
+    c.commit()
+
+
+# ---------------------------------------------------------------- running a role
+def prompt_for(role, task):
+    extra = ""
+    if role in ("producer", "reviewer"):
+        extra += "\n### memory/playbook.md (the format)\n" + read(os.path.join(MEM, "playbook.md"))
+    return """You are the {role} of Michael's always-on agent ai-tech-news. Current time (Singapore): {now}
+Follow the shared rules and your role file exactly.
+
+### memory/instructions.md
+{ins}
+
+### memory/{role}.md (your role)
+{rolef}
+
+### memory/lessons.md (what the numbers taught us; apply it)
+{lessons}
+{extra}
+### Paths
+runtime: {rt} · memory: {mem} · logs: {log}
+
+### Your task now
+{task}
+
+End your run with ONE fenced ```json block and nothing after it, in the format your role file gives.
+""".format(role=role, now=fmt(now()), ins=read(os.path.join(MEM, "instructions.md")),
+           rolef=read(os.path.join(MEM, role + ".md")), lessons=read(os.path.join(MEM, "lessons.md")) or "(none yet)",
+           extra=extra, rt=RUNTIME, mem=MEM, log=LOG, task=task)
+
+
+def run_claude(c, event, role, task, allowed, chrome=False, timeout=1800, turns=80):
+    denied = ["Bash", "Agent", "NotebookEdit", "mcp__claude-in-chrome__file_upload"] if role != "publisher" else ["Bash", "Agent", "NotebookEdit"]
+    if not chrome:
+        denied.append("mcp__claude-in-chrome__*")
+    cmd = [CLAUDE, "-p", "--model", MODEL, "--max-turns", str(turns), "--output-format", "json",
+           "--permission-mode", "dontAsk", "--allowedTools", ",".join(allowed), "--disallowedTools", ",".join(denied),
+           "--settings", '{"enabledPlugins":{"telegram@claude-plugins-official":false}}']
+    if chrome:
+        cmd.insert(2, "--chrome")
+    rid = c.execute("INSERT INTO runs (started, event, role, status) VALUES (?,?,?, 'running')",
+                    (fmt(now()), event, role)).lastrowid
+    c.commit()
+    try:
+        p = subprocess.run(cmd, input=prompt_for(role, task), capture_output=True, text=True, cwd=RUNTIME, timeout=timeout)
+        if p.returncode != 0:
+            raise RuntimeError((p.stderr or p.stdout)[-600:])
+        data = json.loads(p.stdout)
+        text = data.get("result") or ""
+        m = re.findall(r"```json\s*(\{.*?\})\s*```", text, re.S)
+        if not m:
+            raise ValueError("%s ended without a json block: %s" % (role, text[-300:]))
+        res = json.loads(m[-1])
+        c.execute("UPDATE runs SET ended=?, status='ok', cost=?, summary=? WHERE id=?",
+                  (fmt(now()), data.get("total_cost_usd"), str(res.get("summary", ""))[:300], rid))
+        c.commit()
+        return res
+    except Exception as e:
+        c.execute("UPDATE runs SET ended=?, status='failed', summary=? WHERE id=?", (fmt(now()), str(e)[:300], rid))
+        c.commit()
+        raise
+
+
+def R(p):   # absolute-path permission rule
+    return "/" + p
+
+
+def sh(args, cwd=None, timeout=900, ok=True):
+    env = dict(os.environ, PATH="%s:%s" % (NODE_BIN, os.environ.get("PATH", "/usr/bin:/bin")))
+    p = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+    out = (p.stdout or "") + (p.stderr or "")
+    if ok and p.returncode != 0:
+        raise RuntimeError("%s failed: %s" % (os.path.basename(args[1] if len(args) > 1 else args[0]), out[-600:]))
+    return out
+
+
+# ---------------------------------------------------------------- the edition stages
+def paths(date):
+    rd = os.path.join(RUNS, date)
+    vd = os.path.join(AV, "videos", date + "-news")
+    os.makedirs(rd, exist_ok=True)
+    os.makedirs(vd, exist_ok=True)
+    return rd, vd
+
+
+def stages_file(rd):
+    return os.path.join(rd, "stages.json")
+
+
+def done_stages(rd):
+    return json.loads(read(stages_file(rd)) or "{}")
+
+
+def mark(rd, stage, info=True):
+    s = done_stages(rd)
+    s[stage] = info
+    json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
+
+
+def st_capture(c, date, rd, vd):
+    cap = os.path.join(rd, "capture")
+    prev = sorted(d for d in glob.glob(os.path.join(RUNS, "*", "capture")) if d != cap)
+    args = [sys.executable, "-I", os.path.join(PODCAST, "capture.py"), cap, "--sources", os.path.join(PODCAST, "sources.json"), "--hours", "72"]
+    if prev:
+        args += ["--prev", prev[-1]]
+    out = sh(args, timeout=1200, ok=False)      # exit 2 = some sources failed, which is normal
+    if not os.path.exists(os.path.join(cap, "items.jsonl")):
+        raise RuntimeError("capture failed: " + out[-500:])
+    seen = os.path.join(STATE, "seen.json")
+    if not os.path.exists(seen):
+        json.dump([], open(seen, "w"))
+    sh([sys.executable, "-I", os.path.join(PODCAST, "ledger.py"), rd, "--interests", os.path.join(PODCAST, "interests.json"), "--seen", seen])
+
+
+def producer_task(date, rd, vd, report=None):
+    t = """Make today's ({date}) video.
+Candidates: {rd}/ledger/candidates.md and {rd}/ledger/required-decisions.json. Already used: {seen} and {log}/videos.md.
+Sites that show a bot check to our screenshot browser (never use them for shots; for a story from one of them, screenshot a news report, GitHub/HF page or X post that covers it, or pick another story): {blocked}
+Write your files into the video folder: {vd}
+shots.json format (from shoot.mjs):
+{shoot}
+brief.json format (from news_brief.py):
+{brief}""".format(date=date, rd=rd, vd=vd, seen=os.path.join(STATE, "seen.json"), log=LOG,
+                  blocked=", ".join(json.loads(read(os.path.join(STATE, "blocked.json")) or "[]")) or "(none known yet)",
+                  shoot=doc_of(os.path.join(NB, "shoot.mjs"), "//"), brief=doc_of(os.path.join(NB, "news_brief.py"), '"""'))
+    if report:
+        t += ("\n\nFIX MODE. Fix exactly these issues, then end. If a fix is impossible (the source blocks our screenshot "
+              "browser, a page is gone), use another public page for the same facts, or pick another story and rewrite "
+              "every file. Remove screenshots you no longer use from shots.json and brief.json.\n"
+              + json.dumps(report, ensure_ascii=False, indent=1))
+    return t
+
+
+def doc_of(path, kind):
+    s = read(path)
+    if kind == '"""':
+        return s.split('"""')[1].strip()
+    return "\n".join(l[3:] for l in s.splitlines()[:22] if l.startswith("//"))
+
+
+def producer_tools(vd):
+    return ["Read(%s)" % R(RUNTIME + "/**"), "Edit(%s)" % R(vd + "/**"), "WebFetch", "WebSearch"]
+
+
+def st_produce(c, date, rd, vd, report=None):
+    res = run_claude(c, "edition:" + date, "producer", producer_task(date, rd, vd, report), producer_tools(vd), timeout=2400)
+    if not res.get("ok"):
+        raise Hold("producer stopped: " + str(res.get("summary")))
+    return res
+
+
+def st_shoot(c, date, rd, vd):
+    shutil.rmtree(os.path.join(vd, "assets", "shots"), ignore_errors=True)
+    out = sh(["node", os.path.join(NB, "shoot.mjs"), vd], cwd=vd, timeout=900, ok=False)
+    open(os.path.join(rd, "shoot.log"), "w").write(out)
+    hosts = set(re.findall(r"BLOCKED (\S+) shows a bot check", out))
+    if hosts:
+        bf = os.path.join(STATE, "blocked.json")
+        old = set(json.loads(read(bf) or "[]"))
+        json.dump(sorted(old | hosts), open(bf, "w"))
+    return out
+
+
+def units(s):
+    return sum(0.55 if ch.isascii() else 1 for ch in s)
+
+
+def xhs_len(s):   # the editor counts an emoji as 2
+    return sum(2 if ord(ch) > 0x1F000 else 1 for ch in s)
+
+
+def st_gate(c, date, rd, vd):
+    issues = []
+    def need(cond, msg):
+        if not cond:
+            issues.append(msg)
+    try:
+        b = json.load(open(os.path.join(vd, "brief.json")))
+        facts = json.load(open(os.path.join(vd, "facts.json")))
+    except Exception as e:
+        return {"ok": False, "issues": ["brief.json or facts.json missing or not JSON: %s" % e]}
+    sc = b.get("scenes", [])
+    need(5 <= len(sc) <= 10, "brief.json: %d scenes (5-10 needed)" % len(sc))
+    heads = b.get("head", []) + b.get("head_accent", [])
+    need(1 <= len(heads) <= 3, "headline: %d lines (1-3)" % len(heads))
+    for h in heads:
+        need(units(h) <= 13, "headline line too long (%s units): %s" % (units(h), h))
+    spoken = "".join(s.get("say", "") for s in sc)
+    n = len(re.findall(r"[\u4e00-\u9fff]|[A-Za-z]+", spoken))
+    need(150 <= n <= 300, "script length %d spoken units (150-300 for 40-70 s)" % n)
+    for i, s in enumerate(sc):
+        for cl in re.split(r"[，。？：、！；,?!]", s.get("say", "")):
+            need(units(cl.strip()) <= 16, "scene %d: clause too long for the subtitle band: %s" % (i, cl.strip()))
+        if s.get("media"):
+            need(os.path.exists(os.path.join(vd, s["media"])), "scene %d: %s missing (shot failed?)" % (i, s["media"]))
+            need(bool(s.get("src")), "scene %d: screenshot without a src chip" % i)
+        else:
+            need(bool(s.get("card") or s.get("bars")), "scene %d: needs media, card or bars" % i)
+    for line in read(os.path.join(rd, "shoot.log")).splitlines():
+        if "not found" in line or "BLOCKED" in line or "Error" in line or "net::" in line:
+            issues.append("shoot: " + line.strip()[:200])
+    need(len(facts) >= 3 and all(f.get("url") and f.get("quote") for f in facts), "facts.json: need ≥3 facts, each with url and quote")
+    post = read(os.path.join(vd, "post.md"))
+    m = re.search(r"#\s*标题\s*\n(.+?)\n\s*#\s*正文\s*\n(.*)", post, re.S)
+    if not m:
+        issues.append("post.md: needs '# 标题' and '# 正文' sections")
+    else:
+        title, body = m.group(1).strip(), m.group(2).strip()
+        need(xhs_len(title) <= 20, "title %d characters (≤20): %s" % (xhs_len(title), title))
+        need(xhs_len(body) <= 1000, "body + topics %d characters (≤1000)" % xhs_len(body))
+        need("AI克隆" in body.replace(" ", ""), "body must say the voice is Michael's AI clone (AI克隆声音)")
+        need(len(re.findall(r"#\S+", body)) >= 3, "body: 3-5 topics on the last line")
+    res = {"ok": not issues, "issues": issues}
+    json.dump(res, open(os.path.join(rd, "gate.json"), "w"), ensure_ascii=False, indent=1)
+    return res
+
+
+def scene_times(vd):
+    tm = json.load(open(os.path.join(vd, "timing.json")))
+    return [0.0] + [round(max(l["start"] + 0.5, l["end"] - 0.15), 2) for l in tm["lines"]]
+
+
+def snapshots(vd, name):
+    out = os.path.join(vd, "review", name)
+    shutil.rmtree(out, ignore_errors=True)
+    at = ",".join(str(t) for t in scene_times(vd))
+    sh(["npx", "hyperframes", "snapshot", "--at", at, "--no-end", "-o", out], cwd=vd, timeout=600)
+    return sorted(glob.glob(os.path.join(out, "contact-sheet*.jpg")))
+
+
+def st_preview(c, date, rd, vd):
+    sh([sys.executable, "-I", os.path.join(NB, "news_brief.py"), vd, "--placeholder"])
+    sh([sys.executable, "-I", os.path.join(VV, "sync.py"), vd, "--dir", ".voice-fake", "--karaoke", "--cut"])
+    out = sh(["npx", "hyperframes", "check"], cwd=vd, timeout=600, ok=False)
+    if "Check passed" not in out:
+        raise RuntimeError("hyperframes check failed: " + out[-500:])
+    n = len(glob.glob(os.path.join(vd, "review", "preview*")))
+    return snapshots(vd, "preview%d" % (n + 1))
+
+
+def review(c, date, rd, vd, stage, sheets, qa=""):
+    task = """Review stage: {stage}. Video folder: {vd}
+Program checks: {gate}
+{qa}
+Contact sheet(s) (start of the video, then the end of each scene; Read them as images): {sheets}
+Write nothing; end with your verdict.""".format(stage=stage, vd=vd, gate=read(os.path.join(rd, "gate.json")), qa=qa,
+                                               sheets=", ".join(sheets))
+    res = run_claude(c, "edition:" + date, "reviewer", task, ["Read(%s)" % R(RUNTIME + "/**"), "WebFetch"], timeout=1500)
+    json.dump(res, open(os.path.join(rd, "review-%s.json" % stage), "w"), ensure_ascii=False, indent=1)
+    return res
+
+
+def voice_id():
+    return json.load(open(os.path.join(STATE, "voice.json")))["voice_id"]
+
+
+def st_voice(c, date, rd, vd):
+    script = json.load(open(os.path.join(vd, "script.json")))
+    text = "".join(re.sub(r"(?<![A-Za-z'])[A-Z](?: [A-Z](?![A-Za-z]))+", lambda m: m.group(0).replace(" ", ""), l["say"]) for l in script)
+    d = os.path.join(vd, ".voice-heygen-full")
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    mcp = json.dumps({"mcpServers": {"heygen": {"type": "http", "url": "https://mcp.heygen.com/mcp/v1/"}}})
+    prompt = ("Do this now without asking questions. Call the heygen MCP tool create_speech ONCE with: voice_id %s, NO model "
+              "parameter (the server picks it for the plan), language zh, withTimestamps true, text:\n%s\n"
+              "Then use the Write tool twice: 1) save the returned audio URL, alone, to %s/audio_url.txt  2) save the response's "
+              "original_words array, unchanged, as JSON to %s/words.json. Do not download anything, create videos, upgrade or "
+              "buy anything. If the call fails, retry once, then report the exact error." % (voice_id(), text, d, d))
+    p = subprocess.run([CLAUDE, "-p", "--model", MODEL, "--mcp-config", mcp, "--permission-mode", "dontAsk",
+                        "--allowedTools", "mcp__heygen__create_speech,Edit(%s)" % R(d + "/**"),
+                        "--disallowedTools", "Bash,WebFetch,WebSearch,Agent",
+                        "--settings", '{"enabledPlugins":{"telegram@claude-plugins-official":false}}', prompt],
+                       capture_output=True, text=True, cwd=RUNTIME, timeout=600)
+    url = read(os.path.join(d, "audio_url.txt")).strip()
+    if not url.startswith("https://") or not os.path.exists(os.path.join(d, "words.json")):
+        raise RuntimeError("voice take failed (HeyGen sign-in in the CLI? run: claude, /mcp, heygen): " + (p.stdout + p.stderr)[-400:])
+    with urllib.request.urlopen(url, timeout=120) as r, open(os.path.join(d, "full.raw"), "wb") as f:   # the program downloads, not the model
+        f.write(r.read())
+    if os.path.getsize(os.path.join(d, "full.raw")) < 10000:
+        raise RuntimeError("voice download too small")
+
+
+def st_render(c, date, rd, vd):
+    sh([sys.executable, "-I", os.path.join(VV, "slow_take.py"), vd, PACE])
+    sh([sys.executable, "-I", os.path.join(VV, "build_vo.py"), vd, "--dir", ".voice-heygen-full-" + PACE])
+    for f in glob.glob(os.path.join(vd, "assets", "silence.wav")):
+        os.remove(f)
+    sh([sys.executable, "-I", os.path.join(NB, "news_brief.py"), vd])
+    sh([sys.executable, "-I", os.path.join(VV, "sync.py"), vd, "--karaoke", "--cut"])
+    out = sh(["npx", "hyperframes", "check"], cwd=vd, timeout=600, ok=False)
+    if "Check passed" not in out:
+        raise RuntimeError("hyperframes check failed: " + out[-500:])
+    final = os.path.join(vd, "renders", "final.mp4")
+    sh(["npx", "hyperframes", "render", "-o", "renders/final.mp4"], cwd=vd, timeout=1500)
+    qa = sh([sys.executable, "-I", os.path.join(VV, "qa.py"), vd, final], ok=False)
+    ff = os.path.join(AV, "node_modules", "@ffmpeg-installer", "darwin-arm64", "ffmpeg")
+    up = os.path.join(vd, "renders", "upload.mp4")
+    for crf in ("26", "30", "34"):
+        sh([ff, "-y", "-loglevel", "error", "-i", final, "-vf", "scale=720:1280", "-c:v", "libx264", "-crf", crf,
+            "-preset", "slow", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", up])
+        if os.path.getsize(up) < 9.5e6:
+            break
+    open(os.path.join(rd, "qa.txt"), "w").write(qa)
+    return qa
+
+
+def pick_slot(c):
+    t = now() + dt.timedelta(minutes=75)
+    cands = []
+    for day in (0, 1, 2, 3):
+        for s in SLOTS:
+            h, m = map(int, s.split(":"))
+            slot = (now() + dt.timedelta(days=day)).replace(hour=h, minute=m, second=0)
+            if slot >= t:
+                cands.append(fmt(slot))
+    taken = {r["slot"] for r in c.execute("SELECT slot FROM notes WHERE status IN ('scheduled','published')")}
+    return [s for s in cands if s not in taken][:6]
+
+
+def post_parts(vd):
+    post = read(os.path.join(vd, "post.md"))
+    m = re.search(r"#\s*标题\s*\n(.+?)\n\s*#\s*正文\s*\n(.*)", post, re.S)
+    title, body = m.group(1).strip(), m.group(2).strip()
+    lines = body.rstrip().splitlines()
+    topics = re.findall(r"#([^\s#]+)", lines[-1]) if lines and lines[-1].lstrip().startswith("#") else []
+    text = "\n".join(lines[:-1]).rstrip() if topics else body
+    return title, text, topics
+
+
+def st_publish(c, date, rd, vd, force=False):
+    if os.path.exists(PAUSED) and not force:
+        raise Hold("paused: video ready, not published")
+    title, text, topics = post_parts(vd)
+    slots = pick_slot(c)
+    task = """Publish this reviewed video note.
+MP4 to upload (absolute path): {up}
+Title: {title}
+Body (paste exactly, between the markers):
+<<<BODY
+{text}
+BODY>>>
+Topics (type each, then Return): {topics}
+Slot: {slot} (alternatives if that one is taken: {alts})""".format(up=os.path.join(vd, "renders", "upload.mp4"), title=title,
+                                                                text=text, topics=" ".join("#" + t for t in topics),
+                                                                slot=slots[0], alts=", ".join(slots[1:]) or "none")
+    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_ACT + ["file_upload"]] + ["Read(%s)" % R(vd + "/**")]
+    res = run_claude(c, "edition:" + date, "publisher", task, allowed, chrome=True, timeout=1800, turns=120)
+    if not res.get("published"):
+        raise RuntimeError("publisher: %s" % (res.get("reason") or res.get("summary")))
+    slot = res.get("scheduled_for") or slots[0]
+    c.execute("INSERT OR REPLACE INTO notes (date, title, slot, video, status) VALUES (?,?,?,?, 'scheduled')",
+              (date, res.get("title") or title, slot, vd))
+    t0 = parse(slot)
+    for h in (1, 3, 8, 24, 48):
+        add_timer(c, "comments:%s:%d" % (date, h), "comments", t0 + dt.timedelta(hours=h), {"date": date})
+    for h in (24, 72):
+        add_timer(c, "stats:%s:%d" % (date, h), "stats", t0 + dt.timedelta(hours=h, minutes=10), {"date": date, "mark": "%dh" % h})
+    seen = json.load(open(os.path.join(STATE, "seen.json")))
+    pick = json.loads(read(os.path.join(vd, "pick.json")) or "{}")
+    seen.append({"url": pick.get("url"), "date": date})
+    json.dump(seen, open(os.path.join(STATE, "seen.json"), "w"), ensure_ascii=False)
+    return res, slot
+
+
+class Hold(Exception):
+    """Stop the edition and hand it to Michael (not retried)."""
+
+
+def log_video(date, vd, extra):
+    pick = json.loads(read(os.path.join(vd, "pick.json")) or "{}")
+    b = json.loads(read(os.path.join(vd, "brief.json")) or "{}")
+    title = post_parts(vd)[0] if os.path.exists(os.path.join(vd, "post.md")) else ""
+    tm = json.loads(read(os.path.join(vd, "timing.json")) or "{}")
+    with open(os.path.join(LOG, "videos.md"), "a", encoding="utf-8") as f:
+        f.write("\n## %s · %s\nsource: %s (%s) · cover: %s · scenes %d%s · length %.1f s\n%s\n" % (
+            date, title, pick.get("url"), pick.get("source_type"), " / ".join(b.get("head", []) + b.get("head_accent", [])),
+            len(b.get("scenes", [])), " · bars" if any(s.get("bars") for s in b.get("scenes", [])) else "",
+            tm.get("total", 0), extra))
+
+
+def edition(c, ev):
+    payload = json.loads(ev["payload"] or "{}")
+    date = payload.get("date") or now().strftime("%Y-%m-%d")
+    dry = payload.get("dry_run")
+    rd, vd = paths(date)
+    s = done_stages(rd)
+    try:
+        if "capture" not in s:
+            st_capture(c, date, rd, vd); mark(rd, "capture")
+        if "produce" not in s:
+            st_produce(c, date, rd, vd); mark(rd, "produce")
+        if "gate" not in s:
+            st_shoot(c, date, rd, vd)
+            g = st_gate(c, date, rd, vd)
+            for _ in range(2):
+                if g["ok"]:
+                    break
+                st_produce(c, date, rd, vd, report={"gate": g["issues"]})
+                st_shoot(c, date, rd, vd)
+                g = st_gate(c, date, rd, vd)
+            if not g["ok"]:
+                raise Hold("gate still failing after two fixes: " + "; ".join(g["issues"][:5]))
+            mark(rd, "gate")
+        if "review1" not in s:
+            sheets = st_preview(c, date, rd, vd)
+            r = review(c, date, rd, vd, "preview", sheets)
+            for _ in range(2):
+                if r.get("verdict") != "fix":
+                    break
+                st_produce(c, date, rd, vd, report={"review": r.get("issues"),
+                                                    "frames_the_reviewer_saw (Read them)": sheets})
+                st_shoot(c, date, rd, vd)
+                g = st_gate(c, date, rd, vd)
+                if not g["ok"]:
+                    st_produce(c, date, rd, vd, report={"gate": g["issues"]})
+                    st_shoot(c, date, rd, vd)
+                    g = st_gate(c, date, rd, vd)
+                    if not g["ok"]:
+                        raise Hold("gate failing after the review fix: " + "; ".join(g["issues"][:5]))
+                sheets = st_preview(c, date, rd, vd)
+                r = review(c, date, rd, vd, "preview", sheets)
+            if r.get("verdict") != "pass":
+                raise Hold("reviewer (%s): %s" % (r.get("verdict"), r.get("summary")))
+            mark(rd, "review1")
+        if dry:
+            notify(c, "🧪 ai-tech-news 试运行 %s：预览已通过审核（未配音、未发布）。\n%s" % (date, vd))
+            return
+        if "voice" not in s:
+            st_voice(c, date, rd, vd); mark(rd, "voice")
+        if "render" not in s:
+            st_render(c, date, rd, vd); mark(rd, "render")
+        if "review2" not in s:
+            sheets = snapshots(vd, "final") + [os.path.join(vd, "renders", "qa.png")]
+            r = review(c, date, rd, vd, "final", sheets, qa="qa.py report:\n" + read(os.path.join(rd, "qa.txt")))
+            if r.get("verdict") != "pass":
+                raise Hold("final review (%s): %s" % (r.get("verdict"), r.get("summary")))
+            mark(rd, "review2")
+        if "publish" not in s:
+            res, slot = st_publish(c, date, rd, vd, force=payload.get("force"))
+            mark(rd, "publish", slot)
+            log_video(date, vd, "published: scheduled %s · reviews pass/pass" % slot)
+            notify(c, "✅ ai-tech-news 已定时发布：%s\n时间：%s\n审核：预览、成片都通过。\n回复评论和数据我会跟进。" % (res.get("title"), slot),
+                   os.path.join(vd, "renders", "upload.mp4"))
+    except Hold as h:
+        mark(rd, "held", str(h))
+        log_video(date, vd, "HELD: %s" % h)
+        notify(c, "⏸ ai-tech-news %s 暂停，等你决定：%s\n视频文件夹：%s\n要发就运行：agent.py approve %s" % (date, str(h)[:600], vd, date))
+
+
+def notes_for(c, date=None):
+    q = "SELECT * FROM notes WHERE status IN ('scheduled','published')" + (" AND date=?" if date else "")
+    return c.execute(q, (date,) if date else ()).fetchall()
+
+
+def comments(c, events):
+    dates = {json.loads(e["payload"] or "{}").get("date") for e in events} - {None}
+    week = (now() - dt.timedelta(days=7)).strftime("%Y-%m-%d")
+    rows = [n for n in notes_for(c) if (n["date"] in dates if dates else n["date"] >= week) and parse(n["slot"]) <= now()]
+    if not rows or os.path.exists(PAUSED):
+        return
+    task = "Reply to new comments on these ai-tech-news notes:\n" + "\n".join(
+        "- \"%s\" (scheduled %s). Facts you may use: %s" % (n["title"], n["slot"], read(os.path.join(n["video"], "facts.json"))[:2500])
+        for n in rows)
+    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_ACT] + ["Read(%s)" % R(RUNTIME + "/**"),
+               "Edit(%s)" % R(LOG + "/replies.md")]
+    res = run_claude(c, "comments", "community", task, allowed, chrome=True, timeout=1800, turns=120)
+    if res.get("held"):
+        notify(c, "💬 ai-tech-news 有 %d 条评论需要你来回：\n%s" % (len(res["held"]), "\n".join(
+            "· %s：%s（%s）" % (h.get("note", ""), h.get("comment", "")[:80], h.get("why", "")) for h in res["held"][:8])))
+
+
+def stats(c, events):
+    due = []
+    for e in events:
+        p = json.loads(e["payload"] or "{}")
+        for n in notes_for(c, p.get("date")) if p.get("date") else notes_for(c):
+            due.append("- \"%s\" (scheduled %s): read the %s numbers" % (n["title"], n["slot"], p.get("mark", "current")))
+    learn = any(json.loads(e["payload"] or "{}").get("mark") == "72h" or e["kind"] == "learn" for e in events)
+    task = "Notes due:\n%s\n%s" % ("\n".join(due) or "(none: just learn)",
+                                   "After writing the numbers, update memory/lessons.md (learning step)." if learn else "Do not change lessons.md this time.")
+    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ] + ["Read(%s)" % R(RUNTIME + "/**"),
+               "Edit(%s)" % R(LOG + "/stats.md"), "Edit(%s)" % R(MEM + "/lessons.md")]
+    res = run_claude(c, "stats", "analyst", task, allowed, chrome=True, timeout=1500)
+    for f in res.get("follow_ups") or []:
+        if re.match(r"^\d{4}-\d\d-\d\d \d\d:\d\d$", f.get("due", "")):
+            add_timer(c, "stats-retry:%s" % f["due"], "stats", parse(f["due"]), {})
+    if res.get("message"):
+        notify(c, "📊 " + res["message"])
+    for n in notes_for(c):
+        if parse(n["slot"]) < now():
+            c.execute("UPDATE notes SET status='published' WHERE date=?", (n["date"],))
+    c.commit()
+
+
+def work(c):
+    lock = open(os.path.join(STATE, "worker.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return
+    events = c.execute("SELECT * FROM inbox WHERE status='pending' ORDER BY created").fetchall()
+    groups = {}
+    for e in events:
+        groups.setdefault("stats" if e["kind"] == "learn" else e["kind"], []).append(e)
+    for kind, evs in groups.items():
+        ids = [e["id"] for e in evs]
+        c.execute("UPDATE inbox SET attempts=attempts+1 WHERE id IN (%s)" % ",".join("?" * len(ids)), ids)
+        c.commit()
+        try:
+            if kind == "edition":
+                for e in evs:
+                    edition(c, e)
+            elif kind == "comments":
+                comments(c, evs)
+            elif kind == "stats":
+                stats(c, evs)
+            c.execute("UPDATE inbox SET status='done', done=?, error=NULL WHERE id IN (%s)" % ",".join("?" * len(ids)), [fmt(now())] + ids)
+        except Exception as e:
+            err = str(e)[:500]
+            c.execute("UPDATE inbox SET error=? WHERE id IN (%s)" % ",".join("?" * len(ids)), [err] + ids)
+            dead = [r[0] for r in c.execute("SELECT id FROM inbox WHERE attempts>=? AND id IN (%s)" % ",".join("?" * len(ids)), [MAX_ATTEMPTS] + ids)]
+            if dead:
+                c.execute("UPDATE inbox SET status='failed' WHERE id IN (%s)" % ",".join("?" * len(dead)), dead)
+                notify(c, "⚠️ ai-tech-news 的 %s 连续 %d 次失败：%s" % (kind, MAX_ATTEMPTS, err[:300]))
+        c.commit()
+
+
+# ---------------------------------------------------------------- dispatcher (only place with the Telegram token)
+def tg():
+    env = dict(l.strip().split("=", 1) for l in open(os.path.join(TG_DIR, ".env")) if "=" in l)
+    return env["TELEGRAM_BOT_TOKEN"].strip().strip('"'), json.load(open(os.path.join(TG_DIR, "access.json")))["allowFrom"][0]
+
+
+def telegram_send(text, file=None):
+    token, chat = tg()
+    if file and os.path.exists(file) and os.path.getsize(file) < 49e6:
+        boundary = "aitn%d" % os.getpid()
+        parts = []
+        for k, v in (("chat_id", str(chat)), ("caption", text[:1000])):
+            parts.append(('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n' % (boundary, k, v)).encode())
+        parts.append(('--%s\r\nContent-Disposition: form-data; name="video"; filename="%s"\r\nContent-Type: video/mp4\r\n\r\n'
+                      % (boundary, os.path.basename(file))).encode() + open(file, "rb").read() + b"\r\n")
+        body = b"".join(parts) + ("--%s--\r\n" % boundary).encode()
+        req = urllib.request.Request("https://api.telegram.org/bot%s/sendVideo" % token, data=body,
+                                     headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
+    else:
+        req = urllib.request.Request("https://api.telegram.org/bot%s/sendMessage" % token,
+                                     data=urllib.parse.urlencode({"chat_id": chat, "text": text}).encode())
+    with urllib.request.urlopen(req, timeout=120) as r:
+        if not json.load(r).get("ok"):
+            raise RuntimeError("telegram said not ok")
+
+
+def dispatch(c):
+    for m in c.execute("SELECT * FROM outbox WHERE status='pending' ORDER BY id").fetchall():
+        try:
+            telegram_send(m["text"], m["file"])
+            c.execute("UPDATE outbox SET status='sent', sent=? WHERE id=?", (fmt(now()), m["id"]))
+        except Exception as e:
+            c.execute("UPDATE outbox SET error=? WHERE id=?", (str(e)[:300].replace(TG_DIR, "~"), m["id"]))
+        c.commit()
+
+
+def status(c):
+    print("paused" if os.path.exists(PAUSED) else "running")
+    for name, q in [("inbox", "SELECT id, kind, status, attempts, substr(error,1,80) FROM inbox ORDER BY created DESC LIMIT 8"),
+                    ("timers", "SELECT id, kind, due, status FROM timers WHERE status='active' ORDER BY due LIMIT 12"),
+                    ("notes", "SELECT date, title, slot, status FROM notes ORDER BY date DESC LIMIT 7"),
+                    ("outbox", "SELECT id, status, created, substr(text,1,50) FROM outbox ORDER BY id DESC LIMIT 5"),
+                    ("runs", "SELECT id, started, role, status, cost, substr(summary,1,80) FROM runs ORDER BY id DESC LIMIT 8")]:
+        print("== " + name)
+        for r in c.execute(q):
+            print("  " + " | ".join("" if v is None else str(v) for v in r))
+    for d in sorted(glob.glob(os.path.join(RUNS, "*", "stages.json")))[-3:]:
+        print("stages %s: %s" % (d.split(os.sep)[-2], ", ".join(json.load(open(d)).keys())))
+
+
+# ---------------------------------------------------------------- install
+def install():
+    for d in (STATE, MEM, LOG, RUNS, NB, VV, PODCAST, os.path.join(AV, "videos")):
+        os.makedirs(d, exist_ok=True)
+    shutil.copy2(os.path.abspath(__file__), os.path.join(RUNTIME, "agent.py"))
+    for f in glob.glob(os.path.join(HERE, "memory", "*.md")):
+        shutil.copy2(f, os.path.join(MEM, os.path.basename(f)))
+    shutil.copy2(os.path.join(REPO, "avatar-video", "brand", "TECH-NEWS-PLAYBOOK.md"), os.path.join(MEM, "playbook.md"))
+    if not os.path.exists(os.path.join(MEM, "lessons.md")):
+        open(os.path.join(MEM, "lessons.md"), "w").write("# Lessons (the analyst rewrites this)\n(none yet: no ai-tech-news note has 72 h numbers)\n")
+    for f in ("videos.md", "stats.md", "replies.md"):
+        p = os.path.join(LOG, f)
+        if not os.path.exists(p):
+            open(p, "w").write("# ai-tech-news %s\n" % f[:-3])
+    src = os.path.join(REPO, "plugins", "avatar-video", "skills")
+    for f in ("news_brief.py", "news_brief_template.html", "shoot.mjs"):
+        shutil.copy2(os.path.join(src, "news-brief", "scripts", f), NB)
+    for f in ("sync.py", "build_vo.py", "slow_take.py", "qa.py"):
+        shutil.copy2(os.path.join(src, "voice-video", "scripts", f), VV)
+    pod = os.path.join(REPO, "agents", "ai-podcast")
+    for f in ("capture.py", "ledger.py", "sources.json"):
+        shutil.copy2(os.path.join(pod, f), PODCAST)
+    shutil.copy2(os.path.join(pod, "memory", "interests.json"), PODCAST)
+    nm = os.path.join(AV, "node_modules")
+    if not os.path.exists(os.path.join(nm, "hyperframes")):
+        shutil.copytree(os.path.join(REPO, "avatar-video", "node_modules"), nm, symlinks=True)
+        shutil.copy2(os.path.join(REPO, "avatar-video", "package.json"), AV)
+    cfg = glob.glob(os.path.join(REPO, "AVATAR-*.md"))
+    vid = re.search(r"^voice_id:\s*(\S+)", read(cfg[0]), re.M) if cfg else None
+    if not vid:
+        sys.exit("no voice_id in AVATAR-*.md at the repo root")
+    json.dump({"voice_id": vid.group(1)}, open(os.path.join(STATE, "voice.json"), "w"))
+    os.chmod(os.path.join(STATE, "voice.json"), 0o600)
+    log = os.path.join(STATE, "launchd.log")
+    path = "%s:%s:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin" % (os.path.dirname(CLAUDE), NODE_BIN)
+    plist = """<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>{label}</string>
+  <key>ProgramArguments</key><array><string>{py}</string><string>-I</string><string>{script}</string><string>tick</string></array>
+  <key>StartInterval</key><integer>600</integer>
+  <key>RunAtLoad</key><true/>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>{path}</string></dict>
+  <key>StandardOutPath</key><string>{log}</string>
+  <key>StandardErrorPath</key><string>{log}</string>
+</dict></plist>
+""".format(py=os.path.realpath(sys.executable), label=LABEL, script=os.path.join(RUNTIME, "agent.py"), path=path, log=log)
+    if "--no-timer" in sys.argv:
+        print("copied into %s (no launchd job)" % RUNTIME)
+        return
+    open(PLIST, "w").write(plist)
+    subprocess.run(["launchctl", "unload", PLIST], capture_output=True)
+    subprocess.run(["launchctl", "load", PLIST], check=True)
+    print("installed: %s (tick every 10 min; edition daily at %s)" % (PLIST, EDITION_AT))
+
+
+def uninstall():
+    subprocess.run(["launchctl", "unload", PLIST], capture_output=True)
+    if os.path.exists(PLIST):
+        os.remove(PLIST)
+    print("removed " + PLIST)
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "tick"
+    if cmd in ("install", "uninstall"):
+        return install() if cmd == "install" else uninstall()
+    c = db()
+    if cmd == "tick":
+        schedule(c)
+        work(c)
+        dispatch(c)
+    elif cmd == "event":
+        kind = sys.argv[2] if len(sys.argv) > 2 else "edition"
+        payload = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}
+        print("queued" if add_event(c, "manual:%s@%s" % (kind, fmt(now())), kind, payload) else "duplicate, ignored")
+    elif cmd == "approve":
+        date = sys.argv[2]
+        rd, _ = paths(date)
+        s = done_stages(rd)
+        for k in ("held", "review1", "review2"):
+            s.pop(k, None)
+        s.update({"review1": "approved by Michael", "review2": "approved by Michael"} if "render" in s else {"review1": "approved by Michael"})
+        json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
+        add_event(c, "approve:%s@%s" % (date, fmt(now())), "edition", {"date": date, "force": True})
+        print("queued: %s continues from %s" % (date, "publish" if "render" in s else "voice"))
+    elif cmd == "pause":
+        open(PAUSED, "w").write(fmt(now()))
+        print("paused: no publishing or comment replies until `resume`")
+    elif cmd == "resume":
+        if os.path.exists(PAUSED):
+            os.remove(PAUSED)
+        print("resumed")
+    elif cmd == "status":
+        status(c)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

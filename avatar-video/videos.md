@@ -565,3 +565,9 @@ Platform: YouTube public 22 Dec (https://youtu.be/T3jYBhxnJqk), xhs scheduled 23
 Voice: 16 chapter takes plus one repeat of ch3 (HeyGen credits 578 before, 553 after; refill 20 Jan 2027), takes.py merge, slow_take 0.92. Render: renders/2026-12-21-agent-s2-ep13_2026-12-22_00-32-20.mp4 (42 MB), upload copy renders/ep13-send.mp4 (8.6 MB). QA: peak -1.4 dB, length OK.
 Cards: 70 slides, script and cards approved ("OK" 2456) before the voice. Cover badge 第二季 · 终章.
 Not done: humanizer pass on the post texts, a video-reviewer run, a full watch of the render. Article, diagrams and README row for EP13 in the series repo; ep13 code (ep13/, ci.yml, CHECKLIST.md) not committed or pushed.
+
+## 2026-12-22 — AMD官宣：一台电脑本地跑7630亿参数DeepSeek (v1, waiting for Michael's verdict)
+Platform: xhs (planned) · 9:16 · preset L (news-brief, first video) · Length: 51.5 s · Folder: videos/2026-12-22-amd-deepseek-local
+Source: AMD official blog, 18 Dec 2026 (7 real screenshots with yellow highlights by shoot.mjs), closing bar-chart card 7630亿 vs 160亿.
+Voice: one HeyGen take (server picked heygen-voice-1), slow_take 0.92. Render: renders/amd-deepseek-local-v1.mp4. QA: peak -1.5 dB, length OK, no gaps.
+Script approved ("make one"); cards approved from the no-voice preview ("Yes and make it").

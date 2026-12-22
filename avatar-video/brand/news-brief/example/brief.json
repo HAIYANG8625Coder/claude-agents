@@ -1,0 +1,40 @@
+{
+ "brand": "Michael · AI 快讯",
+ "window": "MICHAEL.AI",
+ "mark": "NEWS",
+ "head": [
+  "影子图书馆的终点：",
+  "安娜档案馆"
+ ],
+ "head_accent": [
+  "宣布停止运营"
+ ],
+ "scenes": [
+  {
+   "say": "全球最大的影子图书馆之一，安娜档案馆，停止运营了。",
+   "media": "assets/shots/01-wiki.png",
+   "src": "来源：Wikipedia"
+  },
+  {
+   "say": "它在二零二二年上线，汇总了Z-Library、Sci-Hub和LibGen的书目记录。",
+   "card": {
+    "n": "2022",
+    "t": "安娜档案馆上线",
+    "s": "汇总多个影子图书馆"
+   },
+   "src": "来源：Wikipedia"
+  },
+  {
+   "say": "到二零二五年十一月，仅谷歌一家，就从搜索结果里删掉了七亿多条它的链接。",
+   "media": "assets/shots/02-blocks.png",
+   "src": "来源：Wikipedia"
+  },
+  {
+   "say": "你觉得，影子图书馆该不该存在？",
+   "card": {
+    "n": "？",
+    "t": "影子图书馆该不该存在"
+   }
+  }
+ ]
+}

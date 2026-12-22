@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "PingFang SC"; src: local("PingFang SC"), local("PingFangSC-Semibold"); }
+      @font-face { font-family: "Menlo"; src: local("Menlo"), local("Menlo-Regular"); }
+      /* Style preset L: tech news window (科技快讯). A fixed frame on near-black: brand tag, a 2-3 line headline
+         (white + one accent line), a giant faded watermark, ONE browser-style window where the evidence changes
+         every sentence, and a quote-mark subtitle band. Built by news-brief/scripts/news_brief.py. */
+      :root { --bg:#08090c; --ink:#ffffff; --accent:{{ACCENT}}; --dim:#8b93a3;
+        --sans:"PingFang SC","Inter",sans-serif; --mono:"Menlo",monospace; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:var(--bg); }
+      #root { position:relative; width:100%; height:100%; font-family:var(--sans); color:var(--ink); }
+      #bg { position:absolute; inset:0; background:radial-gradient(900px 700px at 80% 20%, #15171d 0%, var(--bg) 70%); }
+      /* giant faded watermark down the right edge */
+      /* drawn as an SVG background, not text, so the contrast checks leave it alone */
+      #mark { position:absolute; right:0; top:120px; width:300px; height:1500px; background:url("{{MARKSVG}}") no-repeat right top / 300px 1500px; }
+      #tag { position:absolute; left:92px; top:196px; display:flex; align-items:center; gap:18px; font-size:34px; font-weight:800; color:#d9dde5; white-space:nowrap; }
+      #tag i { width:9px; height:46px; background:var(--accent); display:block; border-radius:2px; }
+      #head { position:absolute; left:84px; right:60px; top:290px; }
+      #head div { font-size:{{HSIZE}}px; font-weight:900; line-height:1.24; white-space:nowrap; letter-spacing:1px; }
+      #head .a { color:var(--accent); }
+      /* the evidence window */
+      #win { position:absolute; left:84px; width:912px; top:{{WTOP}}px; height:{{WH}}px; border-radius:16px; background:#fff; overflow:hidden;
+        border:5px solid #eef0f4; box-shadow:0 0 0 2px var(--accent), 0 30px 80px rgba(0,0,0,.55); }
+      #win .bar { position:absolute; left:0; right:0; top:0; height:66px; background:#f6f7f9; border-bottom:4px solid #121316;
+        display:flex; align-items:center; padding:0 26px; font-family:var(--mono); font-size:34px; font-weight:700; color:#121316; letter-spacing:1px; }
+      #win .bar .b { margin-left:auto; display:flex; gap:12px; }
+      #win .bar .b i { width:38px; height:38px; border-radius:6px; border:3px solid #121316; display:block; }
+      #view { position:absolute; left:0; right:0; top:70px; bottom:0; overflow:hidden; background:#fff; }
+      .scene { position:absolute; inset:0; visibility:hidden; overflow:hidden; }
+      #sc0 { visibility:visible; }
+      .scene img { position:absolute; left:0; top:0; width:100%; display:block; transform-origin:50% 0%; }
+      .scene img.fit { height:100%; object-fit:cover; object-position:center; transform-origin:50% 50%; }
+      .scene img.contain { height:100%; object-fit:contain; background:#fff; transform-origin:50% 50%; }
+      .scene .card { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px;
+        text-align:center; padding:40px; background:#0f1116; color:#fff; }
+      .card .n { font-family:"Inter",var(--sans); font-size:200px; font-weight:900; line-height:1; color:var(--accent); white-space:nowrap; }
+      .card .t { font-size:60px; font-weight:900; white-space:nowrap; }
+      .card .s { font-size:38px; font-weight:700; color:#aab1bf; white-space:nowrap; }
+      /* bar-chart card: a title, one row per value (label + value, a bar sized to the value), a source line */
+      .bars { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; gap:34px; padding:40px 56px; background:#0f1116; color:#fff; }
+      .bars .bt { font-size:50px; font-weight:900; white-space:nowrap; margin-bottom:6px; }
+      .bars .bk { font-size:30px; font-weight:800; color:#8b93a3; white-space:nowrap; }
+      .bars .row { display:flex; flex-direction:column; gap:14px; }
+      .bars .rl { display:flex; justify-content:space-between; align-items:baseline; font-size:38px; font-weight:800; white-space:nowrap; }
+      .bars .rl b { font-family:"Inter",var(--sans); font-size:56px; font-weight:900; color:var(--accent); }
+      .bars .rl.dim b { color:#cfd5e0; }
+      .bars .track { height:44px; border-radius:10px; background:#1d212a; overflow:hidden; }
+      .bars .fill { height:100%; border-radius:10px; background:var(--accent); transform-origin:left center; }
+      .bars .dim .fill, .bars .row.dim .fill { background:repeating-linear-gradient(90deg,#9aa3b2 0 14px,#6f7887 14px 22px); }
+      .bars .bs { font-size:26px; font-weight:700; color:#8b93a3; white-space:nowrap; margin-top:4px; }
+      .src { position:absolute; right:14px; bottom:12px; font-size:28px; font-weight:700; color:#fff; background:rgba(10,12,16,.78);
+        padding:6px 14px; border-radius:10px; white-space:nowrap; z-index:3; }
+      /* subtitle band between two big quote marks */
+      #caps { position:absolute; left:0; right:0; top:{{CTOP}}px; height:150px; }
+      #caps .q { position:absolute; font-family:var(--sans); font-size:130px; font-weight:900; color:var(--accent); line-height:1; }
+      #caps .q.l { left:92px; top:-24px; }
+      #caps .q.r { right:92px; top:44px; }
+      .cap { position:absolute; left:170px; right:170px; top:28px; text-align:center; font-weight:900; line-height:1.25; visibility:hidden;
+        color:#fff; white-space:nowrap; }
+      .cap .k { opacity:.35; }
+      #sig { position:absolute; left:0; right:0; top:1800px; text-align:center; font-family:"Inter",var(--sans); font-size:28px; font-weight:700; color:var(--dim); white-space:nowrap; }
+      .hid { opacity:0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{TOTAL}}" data-width="1080" data-height="1920">
+      <div id="bg" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="0"></div>
+      <div id="mark" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="1"></div>
+      <div id="tag" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="2"><i></i>{{BRAND}}</div>
+      <div id="head" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="3">
+{{HEAD}}
+      </div>
+      <div id="win" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="4" data-track-kind="graphics">
+        <div class="bar">{{WINDOW}}<span class="b"><i style="background:#2bd46b"></i><i style="background:#ffc93c"></i><i style="background:#ff4d5e"></i></span></div>
+        <div id="view">
+{{SCENES}}
+        </div>
+      </div>
+{{CLIPS}}      <div id="caps" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="5">
+        <div class="q l">&ldquo;</div><div class="q r">&rdquo;</div>
+{{CAPS}}
+      </div>
+      <div id="sig" class="clip hid" data-start="0" data-duration="{{TOTAL}}" data-track-index="6">{{SIG}}</div>
+      <audio id="vo" class="clip" src="{{AUDIO}}" data-start="0" data-duration="{{TOTAL}}" data-track-index="7"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // voice-video:sync:begin
+      // voice-video:sync:end
+      // W("phrase", k) = when the k-th "phrase" is spoken (from the AT word times sync.py writes above)
+      const TXT = Object.entries(AT).sort((p, q) => p[1] - q[1]).map(([k, t]) => [k.replace(/\.\d+$/, ""), t]);
+      const STR = TXT.map(([k]) => k).join(""), POS = [];
+      TXT.forEach(([k, t]) => { for (const _ of k) POS.push(t); });
+      const N = (p) => p.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+      const I = (p, k = 1) => { let i = -1; for (let n = 0; n < k; n++) { i = STR.indexOf(N(p), i + 1); if (i < 0) throw new Error("not said: " + p); } return i; };
+      const W = (p, k = 1) => POS[I(p, k)];
+      const TOTAL = {{TOTAL}};
+      const pop = (sel, t, o) => tl.fromTo(sel, Object.assign({ opacity: 0, y: 30, scale: 0.94 }, o || {}), { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.7)" }, t);
+      // ---- camera moves inside the window, from brief.json "move" (generated: re-run news_brief.py after a new take)
+{{MOVES}}
+      // frame 0 is the cover: show the first subtitle line already (karaoke keeps it dim until spoken)
+      tl.set("#c0", { visibility: "visible" }, 0);
+      // ---- this video's extra beats (beats.js, optional)
+{{BEATS}}
+      // ----
+      tl.to("#sig", { opacity: 1, duration: 0.3 }, TOTAL - 2.6);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
