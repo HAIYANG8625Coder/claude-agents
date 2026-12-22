@@ -559,3 +559,9 @@ Platform: YouTube public 21 Dec (https://youtu.be/g0nWG0HzOxQ), xhs scheduled 22
 Voice: 14 chapter takes (all recorded 21 Dec, 14 HeyGen calls, 593 credits before), takes.py merge, slow_take 0.92. Render: renders/2026-12-21-agent-s2-ep12_2026-12-21_21-13-06.mp4 (33.7 MB), upload copy renders/ep12-send.mp4 (8.6 MB, crf 34). QA: peak -1.5 dB, length OK.
 Cards: 51 slides, script approved ("Ok" 2405) and cards approved ("Ok" 2416) before the voice. Cover fix: the 第12集 badge wrapped to two lines and the box emoji overlapped the title (nowrap + hide the emoji).
 Not done: humanizer pass on the post texts, a video-reviewer run, a full watch of the render. Article, diagrams and README row for EP12 in the series repo; EP12 code (ep12/, ci.yml) not committed or pushed.
+
+## 2026-12-22 — 从零做企业级 Agent 第13集：数据 (APPROVED, "OK" / "Ok" 22 Dec)
+Platform: YouTube public 22 Dec (https://youtu.be/T3jYBhxnJqk), xhs scheduled 23 Dec 12:30 · Length: 711 s · Folder: videos/2026-12-21-agent-s2-ep13
+Voice: 16 chapter takes plus one repeat of ch3 (HeyGen credits 578 before, 553 after; refill 20 Jan 2027), takes.py merge, slow_take 0.92. Render: renders/2026-12-21-agent-s2-ep13_2026-12-22_00-32-20.mp4 (42 MB), upload copy renders/ep13-send.mp4 (8.6 MB). QA: peak -1.4 dB, length OK.
+Cards: 70 slides, script and cards approved ("OK" 2456) before the voice. Cover badge 第二季 · 终章.
+Not done: humanizer pass on the post texts, a video-reviewer run, a full watch of the render. Article, diagrams and README row for EP13 in the series repo; ep13 code (ep13/, ci.yml, CHECKLIST.md) not committed or pushed.
