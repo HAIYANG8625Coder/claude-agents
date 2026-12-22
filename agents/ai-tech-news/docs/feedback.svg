@@ -33,8 +33,8 @@
   <rect x="970" y="224" width="64.3" height="27" rx="13.5" fill="#fcefe5" stroke="#d4600b" stroke-width="1.2"/>
   <text x="1002.15" y="240" font-size="13" font-weight="700" fill="#d4600b" text-anchor="middle">stats</text>
   <text x="100" y="206" font-size="13" font-weight="400" fill="#6b6b6b" text-anchor="middle">note goes live</text>
-  <text x="80" y="290" font-size="13.5" font-weight="400" fill="#8a8a8a">comments → community role: at most 15 replies a run, 60 characters, facts from facts.json only;</text>
-  <text x="80" y="310" font-size="13.5" font-weight="400" fill="#8a8a8a">anything personal, angry, commercial, legal or unsure is held for Michael on Telegram.</text>
+  <text x="80" y="290" font-size="13.5" font-weight="400" fill="#8a8a8a">comments → community drafts → program checks → replier posts. Never between 22:30 and 08:00;</text>
+  <text x="80" y="310" font-size="13.5" font-weight="400" fill="#8a8a8a">at most 15 a run, facts.json only. Anything sensitive or unsure is held for Michael on Telegram.</text>
   <path d="M1000,256 L1000,364" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
   <text x="1012" y="305.9" font-size="14" font-weight="400" fill="#6b6b6b">likes, saves,</text>
   <text x="1012" y="324.1" font-size="14" font-weight="400" fill="#6b6b6b">comments, views</text>

@@ -21,7 +21,7 @@ claude-agents/
 │  ├─ stats-agent/                   PLAN.md, agent.py, memory/instructions.md
 │  ├─ ai-podcast/                    PLAN.md, podcast.py, capture.py, ledger.py, tts.py, sources.json, memory/
 │  ├─ sg-podcast/                    the same agent for Singapore news (own sources, rules and 07:30 timer)
-│  └─ ai-tech-news/                  PLAN.md, DESIGN.md (+ docs/ charts), agent.py, memory/ (shared rules + producer, editor, reviewer, publisher, community, analyst, scout)
+│  └─ ai-tech-news/                  PLAN.md, DESIGN.md (+ docs/ charts), agent.py, test_agent.py, memory/ (shared rules + producer, editor, reviewer, publisher, community, replier, analyst, scout)
 ├─ .claude/skills/, .claude/agents/  links into plugins/ (so this folder loads them with plain names),
 │                                    plus HeyGen's third-party skills pinned in skills-lock.json
 ├─ x-assistant/                      data for x-assistant: playbook, posts log, cards
@@ -134,11 +134,11 @@ Every morning at 08:40 it reuses the AI podcast's capture (113 sources, 72 h win
 - an editor does a humanizer pass on the script, cover and note (facts unchanged);
 - a separate reviewer checks facts, tone, banned topics, screens and the cover **before** the HeyGen voice take, and again on the final render;
 - a publisher schedules the note in the next free slot (12:30 / 20:30) through Claude in Chrome, with 笔记含AI合成内容;
-- a community role replies to comments at +1/+3/+8/+24/+48 h (at most 15 replies, facts only) and holds anything risky for me on Telegram;
+- a read-only community role drafts replies to comments at +1/+3/+8/+24/+48 h (never at night), the program checks them, and a separate replier posts them (at most 15, facts only); anything risky is held for me on Telegram;
 - an analyst reads the 24 h / 72 h numbers and rewrites `lessons.md`, one experiment at a time, which the next producer must follow.
 - a scout studies other tech-news accounts weekly (谭同学 and top 科技快讯 / AI新闻 notes) and writes `competitors.md`: what works, what flops and what was covered in the last 3 days.
 
-A failed review holds the video. `pause` / `resume` stop and restart posting and replies; `approve <date>` posts a held video. `python3 -I agents/ai-tech-news/agent.py install` copies it (with its own copy of the skill scripts and node_modules) to `~/Library/Application Support/ai-tech-news/`. Details: [agents/ai-tech-news/PLAN.md](agents/ai-tech-news/PLAN.md); how it works, with architecture and sequence charts: [agents/ai-tech-news/DESIGN.md](agents/ai-tech-news/DESIGN.md).
+A failed review holds the video. `pause` / `resume` stop and restart posting and replies; `approve <date>` continues a held video. `python3 -I agents/ai-tech-news/agent.py install` copies it (with its own copy of the skill scripts and node_modules) to `~/Library/Application Support/ai-tech-news/`. Details: [agents/ai-tech-news/PLAN.md](agents/ai-tech-news/PLAN.md); how it works, with architecture and sequence charts: [agents/ai-tech-news/DESIGN.md](agents/ai-tech-news/DESIGN.md).
 
 ## Avatar video (plugin `avatar-video`)
 

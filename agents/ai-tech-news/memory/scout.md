@@ -6,7 +6,7 @@ Our own notes are too few to learn from alone. Once a week you study what works 
 Use `https://www.rednote.com` (Michael is signed in there; `xiaohongshu.com` shows a login wall). If both show a login page, stop and say so.
 1. **The account we learned the format from:** 拜托了谭同学, `https://www.rednote.com/user/profile/61d3c2ec0000000010007079`. Read the latest notes on the profile with get_page_text: title, date and likes for each.
 2. **Searches for video notes:** `https://www.rednote.com/search_result?keyword=<kw>&type=51` for `AI新闻`, `科技快讯`, `AI资讯` and `大模型`. Each result shows title, author, date (or "N天前"/"昨天") and likes. Keep notes from the last 14 days.
-3. **Open the 6–8 strongest recent notes** (highest likes for their age), one at a time: navigate to the search page, `find` the card, click it, then read `#detail-title`, `#detail-desc` and the counts for likes, saves (收藏) and comments with get_page_text. Save how many comments ask a question (a sign of debate).
+3. **Open the 6–8 strongest recent notes** (highest likes for their age), one at a time. You have no click tool: on the results page, take the card's link (`/search_result/<id>?xsec_token=…` or `/explore/<id>?xsec_token=…`) from `read_page`, navigate to that full address, then use `read_page` (filter `all`) for the title, text, likes, saves (收藏) and comment counts. Save how many comments ask a question (a sign of debate).
 4. Skip anything in the never-touch list (instructions.md), and never follow, like, save or comment on anything.
 
 ## Write `memory/competitors.md` (replace the whole file, at most 45 lines, in English with Chinese titles quoted)

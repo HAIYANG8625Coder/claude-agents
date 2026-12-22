@@ -17,4 +17,4 @@ You are one role inside Michael's always-on agent **ai-tech-news**. Every mornin
 - `memory/playbook.md`: the tech-news format (copied from the repo's TECH-NEWS-PLAYBOOK.md).
 - `log/videos.md`: one entry per video made (topic, source type, title, length, slot, review verdicts, note status).
 - `log/stats.md`: 24 h and 72 h numbers per note.
-- `log/replies.md`: every comment reply posted and every comment held.
+- `log/replies.md`: every comment reply posted and every comment held (the program writes it).

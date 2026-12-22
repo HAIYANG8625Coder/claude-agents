@@ -16,8 +16,8 @@ On 2026-12-22 Michael chose:
 |---|---|
 | Inbox | SQLite `inbox`. Event kinds: `edition`, `comments`, `stats`, `learn`. `agent.py event <kind>` and the scheduler only write rows. One worker (file lock) handles them. Ids are unique, so a repeat is ignored. An edition resumes from its last finished stage (`runs/<date>/stages.json`) |
 | Timers | `edition` daily at 08:40 (after sg-podcast at 07:30, so two heavy jobs never overlap). When a note is scheduled, the run adds `comments` at +1, +3, +8, +24 and +48 h, and `stats` at +24 h and +72 h. launchd ticks every 10 min; a tick with nothing due starts no model |
-| Memory | `memory/instructions.md` holds the shared hard limits. There is one file per role: `producer.md`, `editor.md`, `reviewer.md`, `publisher.md`, `community.md`, `analyst.md` and `scout.md`. `humanizer-guide.md` is copied from Michael's humanizer skill at install. `competitors.md` is written by the scout. `playbook.md` is the repo's TECH-NEWS-PLAYBOOK. **`lessons.md`** is rewritten by the analyst from the numbers and loaded into every producer and reviewer run. Logs: `log/videos.md`, `log/stats.md`, `log/replies.md`, `state/seen.json` |
-| Permissions | Each role is its own `claude -p`, and **no role gets Bash**. The producer writes only its video folder and can use the web. The reviewer only reads and uses WebFetch, and writes nothing. The publisher and community roles get Chrome but no file writes outside their log. The analyst reads Chrome only. The program does every capture, screenshot, render, ffmpeg run and Telegram send. The Telegram token and the voice id never enter a role's prompt (the voice id goes only to the one-call HeyGen relay) |
+| Memory | `memory/instructions.md` holds the shared hard limits. There is one file per role: `producer.md`, `editor.md`, `reviewer.md`, `publisher.md`, `community.md`, `replier.md`, `analyst.md` and `scout.md`. `humanizer-guide.md` is copied from Michael's humanizer skill at install. `competitors.md` is written by the scout. `playbook.md` is the repo's TECH-NEWS-PLAYBOOK. **`lessons.md`** is rewritten by the analyst from the numbers and loaded into every producer and reviewer run. Logs: `log/videos.md`, `log/stats.md`, `log/replies.md`, `state/seen.json` |
+| Permissions | Each role is its own `claude -p`, and **no role gets Bash**. The producer writes only its video folder and can use the web. The reviewer only reads and uses WebFetch, and writes nothing. The publisher and replier can click in Chrome but write no files. The community, analyst and scout roles only read Chrome. The program does every capture, screenshot, render, ffmpeg run and Telegram send. The Telegram token and the voice id never enter a role's prompt (the voice id goes only to the one-call HeyGen relay, and sits in a private folder that every role is denied) |
 | Outbox | SQLite `outbox`, sent by the dispatcher through the Telegram Bot API (never the plugin). It sends: the video and slot after each publish, holds with the reason, comments held for Michael, stats lessons, and failure warnings |
 
 ## One edition
@@ -72,7 +72,7 @@ This follows the "competitor breakdown" (对标拆解) step in the XHS operation
 - **Commands:**
   - `agent.py pause` stops all publishing and replies (the video is still made and held);
   - `agent.py resume` starts them again;
-  - `agent.py approve <date>` publishes a held video.
+  - `agent.py approve <date>` continues a held video and skips only the check that held it.
 
 ## Decisions
 1. **It reuses the podcast's capture instead of a new source list.** The 113 sources already cover the playbook's source types (official blogs, HN, GitHub/HF, wire feeds). The capture runs with a 72 h window because Chinese readers often meet English news a day or two later.
@@ -95,10 +95,19 @@ The agent made "OpenAI智能体优化芯片，先办了婚礼" from Decrypt's re
 - **The reviewer blocked a shot with a trading ad** (Decrypt's "long or short NVDA" box). `shoot.mjs` now strips iframes and ad, promo and sponsor boxes, plus the empty slots they leave behind.
 - **This CLI rejects `Write(path)` permission rules**, so the agent uses `Edit(path)`, which covers every file tool. The HeyGen relay only saves the audio link, and the program downloads the take itself, so no role needs a shell.
 
+## First review (2026-12-22)
+A review of the code, the 23 runs and the live timers led to five fixes:
+1. **Night replies:** checks were set for 23:30 and 04:30. None starts between 22:30 and 08:00 now.
+2. **Repeated voice payments:** a failed download led to three paid calls in a test. The audio link is kept, and an edition makes at most two paid calls.
+3. **Reply role with too much power:** drafting (read only), checking (program) and posting (exact text) are separate now.
+4. **Voice id readable by every role:** it moved to a private folder. The audio link held it too, so it moved as well.
+5. **Approving a gate hold skipped review 1:** `approve` skips only the check that held the video.
+Run `python3 -I agents/ai-tech-news/test_agent.py` after changing `agent.py`.
+
 ## Files
 - `agent.py`: scheduler, worker, the edition stages, the comments and stats handlers, the dispatcher, `install`/`uninstall`/`pause`/`resume`/`approve`/`status` (standard library only).
 - `memory/*.md`: the rules, copied into the runtime folder by `install` (it never overwrites `lessons.md` or the logs).
-- Runtime (not in git): `state/agent.db`, `state/seen.json`, `state/voice.json` (0600), `runs/<date>/`, `kit/avatar-video/videos/<date>-news/`, `log/`.
+- Runtime (not in git): `state/agent.db`, `state/seen.json`, `../ai-tech-news-private/voice.json` (0600), `runs/<date>/`, `kit/avatar-video/videos/<date>-news/`, `log/`.
 
 ## Use
 ```bash
@@ -107,7 +116,7 @@ python3 -I agents/ai-tech-news/agent.py event edition      # make today's video 
 python3 -I agents/ai-tech-news/agent.py event edition '{"dry_run": true}'   # stop after review 1 (no voice, no post)
 python3 -I agents/ai-tech-news/agent.py status
 python3 -I agents/ai-tech-news/agent.py pause | resume
-python3 -I agents/ai-tech-news/agent.py approve 2026-12-23 # publish a held video
+python3 -I agents/ai-tech-news/agent.py approve 2026-12-23 # continue a held video
 ```
 
 Needs:

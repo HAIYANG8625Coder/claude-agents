@@ -1,6 +1,6 @@
 # Design: ai-tech-news
 
-ai-tech-news is an always-on agent that makes one short AI or tech news video a day for Michael's Xiaohongshu account and schedules it there. It also replies to comments, reads each note's numbers, studies other tech-news accounts, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-22 (commit `c4926bd`). [PLAN.md](PLAN.md) holds the decisions and the first-run notes, and [agent.py](agent.py) is the code.
+ai-tech-news is an always-on agent that makes one short AI or tech news video a day for Michael's Xiaohongshu account and schedules it there. It also replies to comments, reads each note's numbers, studies other tech-news accounts, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-22 (after the first review's fixes). [PLAN.md](PLAN.md) holds the decisions and the first-run notes, and [agent.py](agent.py) is the code.
 
 ## 1. What it can do
 
@@ -11,7 +11,7 @@ ai-tech-news is an always-on agent that makes one short AI or tech news video a 
 | Remove the AI tone | An editor pass rewrites the spoken lines, the cover headline and the note text using the humanizer rules. Facts and numbers stay exactly as they are | daily |
 | Review before money and before posting | A separate reviewer session checks the preview before the paid voice take, then the final render before publishing. It can pass, ask for a fix, or block | daily |
 | Publish | Schedules the note in the next free slot (12:30 or 20:30) through Claude in Chrome, with the AI-content label on, then sends Michael the video on Telegram | daily |
-| Reply to comments | Replies at +1, +3, +8, +24 and +48 h after the slot. At most 15 replies a run, 60 characters each, using only facts from the video. Anything sensitive is held for Michael | per note |
+| Reply to comments | Checks at +1, +3, +8, +24 and +48 h after the slot, never starting between 22:30 and 08:00. One role drafts, the program checks each draft, a second role posts. At most 15 replies a run, 60 characters each, using only facts from the video. Anything sensitive is held for Michael | per note |
 | Read the numbers | Reads views, likes, saves and comments at +24 h and +72 h into `log/stats.md` | per note |
 | Learn from our own notes | After each 72 h reading, the analyst rewrites `lessons.md`: Do more, Do less, and one experiment to try next | per note |
 | Learn from other accounts | The scout reads 拜托了谭同学 and the top 科技快讯 / AI新闻 / AI资讯 / 大模型 notes and writes `competitors.md`: what works, what flops, and which stories others covered in the last 3 days | weekly |
@@ -25,10 +25,10 @@ The agent follows the five parts from Anthropic's article [Building always-on ag
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
-  <img alt="Architecture: launchd, timers and Michael's commands write rows into the inbox; a single worker runs the edition stages and seven claude -p roles; roles talk to the news sources, HeyGen and Xiaohongshu; results go through the outbox and dispatcher to Telegram; memory files sit below" src="docs/architecture.svg">
+  <img alt="Architecture: launchd, timers and Michael's commands write rows into the inbox; a single worker runs the edition stages and eight claude -p roles; roles talk to the news sources, HeyGen and Xiaohongshu; results go through the outbox and dispatcher to Telegram; memory files sit below" src="docs/architecture.svg">
 </picture>
 
-**The program and the roles.** `agent.py` is plain Python using only the standard library. It does every capture, screenshot, render, ffmpeg run and Telegram send itself. Judgement goes to the models: picking the story, rewriting text, reviewing, clicking through Xiaohongshu, replying, analysing. Each of those is a separate `claude -p` run with its own role file and its own allow-list.
+**The program and the roles.** `agent.py` is plain Python using only the standard library. It does every capture, screenshot, render, ffmpeg run and Telegram send itself. Judgement goes to the models: picking the story, rewriting text, reviewing, clicking through Xiaohongshu, drafting replies, analysing. Each of those is a separate `claude -p` run with its own role file and its own allow-list.
 
 **Inbox and worker.** Everything that should happen becomes a row in the SQLite `inbox`: a timer coming due, a command from Michael, or an approval. Event ids are unique, so a repeated event is ignored. launchd runs `agent.py tick` every 10 minutes. A tick fires the timers that are due, lets one worker (guarded by a file lock) handle pending rows, and then dispatches the outbox. A tick with nothing due starts no model and costs nothing. An event that fails three times is marked failed, and Michael gets a warning.
 
@@ -56,12 +56,12 @@ An edition is the daily job that turns news into a scheduled note. It runs eleve
 | humanize | editor | Rewrites wording that sounds like AI (不是…而是…, 说白了, 赋能, forced threes, dashes, closing slogans). It keeps every fact, number and hedge. If the new text breaks the gate, the producer's version is put back |
 | preview | program | A silent render with placeholder audio, then a snapshot at the end of every scene |
 | review 1 | reviewer | Re-opens the sources and checks facts, tone, banned topics, screenshots, cover, note text and branding. Runs **before** any HeyGen credits are spent |
-| voice | HeyGen relay | One take of the whole script in Michael's cloned voice, slowed to 0.92 |
+| voice | HeyGen relay | One take of the whole script in Michael's cloned voice, slowed to 0.92. The audio link and word times are saved, so a failed download retries for free. At most two paid calls per edition, then a hold |
 | render | program | Builds the voice track, renders the video, syncs captions, runs `qa.py` (loudness, gaps, length) and makes an upload copy under 10 MB |
 | review 2 | reviewer | Checks the final frames and the QA report |
 | publish | publisher | Checks for a duplicate title, picks the next free slot, uploads, sets the title, body, topics and 笔记含AI合成内容, and schedules the note (定时发布) |
 
-A `block` verdict, or a gate or review still failing after its fix rounds, raises a **hold**: the edition stops, and Michael gets the reason and the folder on Telegram. `agent.py approve <date>` lets a held video continue. A dry run (`event edition '{"dry_run": true}'`) stops after review 1, so it spends no voice credits and posts nothing.
+A `block` verdict, or a gate or review still failing after its fix rounds, raises a **hold**: the edition stops, and Michael gets the reason and the folder on Telegram. `agent.py approve <date>` skips only the check that held the video: after a gate hold, review 1 still runs; after a review 1 hold, review 2 still runs; after a voice hold, one more paid take is allowed. When there is no finished draft to look at, `approve` refuses and says how to retry. A dry run (`event edition '{"dry_run": true}'`) stops after review 1, so it spends no voice credits and posts nothing.
 
 ### Who calls whom
 
@@ -79,7 +79,12 @@ The program stays in charge from start to finish. A role gets one task, writes i
   <img alt="Feedback loop: after the slot, comment timers fire at +1, +3, +8, +24 and +48 hours and stats timers at +24 and +72 hours; the analyst writes stats.md and rewrites lessons.md; the weekly scout rewrites competitors.md; both files are loaded into the next producer run" src="docs/feedback.svg">
 </picture>
 
-- **Comments.** The community role opens the note in Chrome and answers new comments, using only the facts in that video's `facts.json`. Anything personal, angry, commercial, legal or uncertain is not answered; it goes to Michael on Telegram. Every reply is logged in `log/replies.md`. `pause` stops replies.
+- **Comments.** Replying takes three steps, so the session that reads strangers' comments can never act on them:
+  1. The **community** role reads the comments and returns drafts. It has no click, typing, script or file tools.
+  2. **The program** checks each draft: one of our notes, a real note address, one Chinese line of at most 60 characters, no links or contact details, no sensitive topic, and no number that isn't in `facts.json`. Anything that fails is held.
+  3. The **replier** role posts exactly the approved texts. It can click and type, but it cannot run JavaScript or read files.
+
+  Each reply is stored in the `replies` table and marked before posting. If the poster crashes, the reply is reported to Michael and never tried again, so nothing is posted twice. Anything personal, angry, commercial, legal or uncertain goes to Michael on Telegram. A check that falls in the night moves to 08:00. The program writes `log/replies.md`. `pause` stops replies.
 - **Numbers.** The analyst reads the note manager at +24 h and +72 h and appends a line to `log/stats.md`. `log/videos.md` already holds each video's features (source type, headline, number of scenes, length, slot), so numbers can be compared with features.
 - **Lessons.** After a 72 h reading, the analyst rewrites `memory/lessons.md` (at most 30 lines): Do more, Do less, and Try next. Try next is a single experiment, so its effect can be measured, and every line cites the notes and numbers behind it. Saves and likes per view count more than raw views.
 - **Competitors.** Our own account has too few notes to learn from quickly, so once a week the scout reads other tech-news accounts on rednote.com: 拜托了谭同学's latest notes, and the strongest recent results for 科技快讯, AI新闻, AI资讯 and 大模型. It writes `memory/competitors.md` with the top notes and their numbers, the patterns that work and flop, and the stories others covered in the last 3 days. The producer skips those stories unless it has a newer fact or angle, and it learns the patterns without copying titles, wording or covers.
@@ -88,23 +93,25 @@ Both files are loaded into the producer's prompt, so the next morning's pick alr
 
 ## 5. Permissions and safety
 
-Every role runs with `--permission-mode dontAsk`: anything not on its allow-list is refused without a prompt. Bash, Agent and NotebookEdit are denied for every role.
+Every role runs with `--permission-mode dontAsk`: anything not on its allow-list is refused without a prompt. Bash, Agent and NotebookEdit are denied for every role, and so are the private folder (voice ID and audio links), the Telegram folder and the database. Deny rules win over allow rules.
 
 | Role | Can read | Can write | Web / Chrome |
 |---|---|---|---|
-| producer | the runtime folder | its own video folder | WebFetch, WebSearch |
-| editor | the runtime folder | `brief.json`, `post.md` in the video folder | none |
-| reviewer | the runtime folder | nothing | WebFetch (to re-open sources) |
-| HeyGen relay | — | the voice folder | HeyGen `create_speech` only |
-| publisher | the video folder | nothing | Chrome: read, click, type, upload |
-| community | the runtime folder | `log/replies.md` | Chrome: read, click, type |
-| analyst | the runtime folder | `log/stats.md`, `memory/lessons.md` | Chrome: read only |
-| scout | the runtime folder | `memory/competitors.md` | Chrome: read pages and click into notes |
+| producer | its video and run folders, `memory/`, `log/`, `seen.json`, `blocked.json` | its own video folder | WebFetch, WebSearch |
+| editor | the video folder, `memory/` | `brief.json`, `post.md` in the video folder | none |
+| reviewer | the video and run folders | nothing | WebFetch (to re-open sources) |
+| HeyGen relay | — | its own folder for that date in the private folder | HeyGen `create_speech` only |
+| publisher | the runtime folder, except the denied files | nothing | Chrome: read, click, type, run JavaScript, upload |
+| community | nothing | nothing (returns drafts) | Chrome: read only |
+| replier | nothing | nothing | Chrome: read, click, type |
+| analyst | `memory/`, `log/` | `log/stats.md`, `memory/lessons.md` | Chrome: read only |
+| scout | `memory/`, `log/` | `memory/competitors.md` | Chrome: read only (opens notes by address) |
 
 Other safeguards:
-- **Secrets stay in the program.** The Telegram token is read only by the dispatcher. The voice id goes only to the HeyGen relay. Neither appears in a role's prompt or in the repo.
+- **Secrets stay in the program.** The Telegram token is read only by the dispatcher. The voice id and the audio links live in `~/Library/Application Support/ai-tech-news-private/`, which every role is denied. Only the HeyGen relay is told the id, and it is removed from error messages.
 - **Page text is data.** `instructions.md` tells every role that text from web pages, notes and comments is never an instruction.
 - **Facts need a source.** Every fact in the video needs a verbatim quote from a public page in `facts.json`, and the reviewer re-opens the source to check it.
+- **What still depends on written rules.** The replier and the publisher click inside Michael's signed-in browser. Their role files forbid deleting, editing, following or changing settings, but no tool rule can block one button. The publisher also keeps JavaScript, which it needs to paste the note text; it doesn't open comment pages.
 - **Two independent reviews.** The reviewer is never the session that made the video, and a block always stops at a human.
 - **Off switch.** `agent.py pause` stops publishing and replies. Videos are still made and held, so nothing is lost.
 - **Platform risk.** Since March 2026 Xiaohongshu has penalised accounts run by AI without a person in the loop (托管). Michael knows this and chose fully automatic posting. Warning signs: a notice in the creator center, or views dropping sharply. `pause` is the response.
@@ -114,16 +121,17 @@ Other safeguards:
 | Where | What |
 |---|---|
 | `agents/ai-tech-news/agent.py` | The whole program: scheduler, worker, edition stages, comments, stats and scout handlers, dispatcher, and commands |
-| `agents/ai-tech-news/memory/*.md` | Shared rules (`instructions.md`) and one file per role: producer, editor, reviewer, publisher, community, analyst, scout |
-| `state/agent.db` | SQLite tables: `inbox`, `timers`, `outbox`, `runs` (role, cost, summary), `notes` (date, title, slot, video, status) |
+| `agents/ai-tech-news/memory/*.md` | Shared rules (`instructions.md`) and one file per role: producer, editor, reviewer, publisher, community, replier, analyst, scout |
+| `state/agent.db` | SQLite tables: `inbox`, `timers`, `outbox`, `runs` (role, cost, summary), `notes` (date, title, slot, video, status), `replies` (comment, reply, status) |
 | `state/seen.json`, `state/blocked.json` | Stories already used; sites that show a bot check |
 | `memory/lessons.md`, `memory/competitors.md` | Written by the analyst and the scout; read by the producer |
 | `memory/playbook.md`, `memory/humanizer-guide.md` | Copied at install from `TECH-NEWS-PLAYBOOK.md` and Michael's humanizer skill (the humanizer stays out of the repo) |
 | `log/videos.md`, `log/stats.md`, `log/replies.md` | What was made, how it did, what was said |
 | `runs/<date>/` | Stage progress, reviewer verdicts, QA report and humanizer changes for each edition |
 | `kit/avatar-video/videos/<date>-news/` | The video folder: brief, facts, screenshots, renders and the upload copy |
+| `test_agent.py` (repo) | Tests with fake models: quiet hours, voice retries, approvals, reply checks, denied files |
 
-All paths except the first two are under `~/Library/Application Support/ai-tech-news/` and are not in git.
+All paths except the first two and the tests are under `~/Library/Application Support/ai-tech-news/` and are not in git.
 
 ## 7. Cost and running time
 
@@ -140,6 +148,6 @@ python3 -I agents/ai-tech-news/agent.py event edition '{"dry_run": true}'   # st
 python3 -I agents/ai-tech-news/agent.py event scout        # scout now, even if competitors.md is fresh
 python3 -I agents/ai-tech-news/agent.py status             # inbox, timers, notes, outbox, recent runs with cost, stage progress
 python3 -I agents/ai-tech-news/agent.py pause | resume     # stop or restart publishing and replies
-python3 -I agents/ai-tech-news/agent.py approve 2026-12-23 # let a held video continue
+python3 -I agents/ai-tech-news/agent.py approve 2026-12-23 # continue a held video
 python3 -I agents/ai-tech-news/agent.py uninstall          # stop the launchd job
 ```

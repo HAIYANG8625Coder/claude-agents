@@ -3,11 +3,13 @@
 
 Five parts (Anthropic, "Building always-on agents"; same setup as agents/stats-agent):
   inbox       SQLite. Handlers only write rows (`event <kind>`); one worker (file lock) handles them.
-  timers      SQLite. Daily `edition` at 08:40; `scout` checked daily at 07:50, runs weekly (competitors.md); per note: `comments` at +1/+3/+8/+24/+48 h and `stats` at +24 h / +72 h.
+  timers      SQLite. Replies never start between 22:30 and 08:00 (moved to 08:00). Daily `edition` at 08:40; `scout` checked daily at 07:50, runs weekly (competitors.md); per note: `comments` at +1/+3/+8/+24/+48 h and `stats` at +24 h / +72 h.
   memory      memory/: instructions.md + one file per role (copied from the repo), lessons.md (the analyst rewrites it),
               playbook.md (TECH-NEWS-PLAYBOOK.md). log/: videos.md, stats.md, replies.md.
   permissions Every role is its own `claude -p` with an allow-list. No role gets Bash. The program does every fetch,
-              render, ffmpeg and Telegram call; the Telegram token and the voice id never enter a prompt.
+              render, ffmpeg and Telegram call. The Telegram token and the voice id sit outside every role's
+              readable folders; only the one-call HeyGen relay is told the voice id. Comments are read by a role that
+              cannot click; the program checks its drafts; a second role posts them.
   outbox      SQLite; the dispatcher sends to Telegram (Bot API, never the plugin).
 
 One edition (stages resume after a crash; state in runs/<date>/stages.json):
@@ -29,11 +31,12 @@ Usage:
   python3 -I agents/ai-tech-news/agent.py event edition [{"date": "2026-12-23", "dry_run": true}]
   python3 -I agents/ai-tech-news/agent.py event comments | stats | learn | scout
   python3 -I agents/ai-tech-news/agent.py tick | status | pause | resume
-  python3 -I agents/ai-tech-news/agent.py approve <date>     publish a video the reviewer held (Michael's override)
+  python3 -I agents/ai-tech-news/agent.py approve <date>     continue a held video (skips only the check that held it)
 """
 import datetime as dt
 import fcntl
 import glob
+import hashlib
 import json
 import os
 import re
@@ -41,6 +44,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -48,6 +52,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 RUNTIME = os.path.expanduser("~/Library/Application Support/ai-tech-news")
 STATE, MEM, LOG, RUNS = (os.path.join(RUNTIME, d) for d in ("state", "memory", "log", "runs"))
+PRIVATE = os.path.expanduser("~/Library/Application Support/ai-tech-news-private")   # voice id and audio links: no role may read it
 KIT = os.path.join(RUNTIME, "kit")                     # mirrors the repo layout so the video scripts' relative paths work
 SK = os.path.join(KIT, "plugins", "avatar-video", "skills")
 NB, VV = os.path.join(SK, "news-brief", "scripts"), os.path.join(SK, "voice-video", "scripts")
@@ -64,10 +69,14 @@ SCOUT_EVERY_DAYS = 7
 SLOTS = ["12:30", "20:30"]
 PACE = "0.92"
 MAX_ATTEMPTS = 3
+MAX_VOICE_CALLS = 2         # paid HeyGen calls per edition; after that it is held for Michael
+QUIET_FROM, QUIET_TO = "22:30", "08:00"   # no replies start in this window (house rule: nothing public 23:00-07:00)
+MAX_REPLIES = 15
 LABEL = "com.michael.ai-tech-news"
 PLIST = os.path.expanduser("~/Library/LaunchAgents/%s.plist" % LABEL)
 PAUSED = os.path.join(STATE, "paused")
 CHROME_READ = ["tabs_context_mcp", "tabs_create_mcp", "navigate", "get_page_text", "read_page", "find", "tabs_close_mcp"]
+CHROME_CLICK = CHROME_READ + ["computer"]                 # can click and type, cannot run JavaScript
 CHROME_ACT = CHROME_READ + ["computer", "javascript_tool", "form_input"]
 
 
@@ -97,6 +106,25 @@ def next_daily(hhmm, after=None):
     return fmt(t if t > after else t + dt.timedelta(days=1))
 
 
+def quiet(t):
+    return t.strftime("%H:%M") >= QUIET_FROM or t.strftime("%H:%M") < QUIET_TO
+
+
+def daytime(t):
+    """t itself, or the next 08:00 if t falls in the quiet hours."""
+    if not quiet(t):
+        return t
+    h, m = map(int, QUIET_TO.split(":"))
+    d = t if t.strftime("%H:%M") < QUIET_TO else t + dt.timedelta(days=1)
+    return d.replace(hour=h, minute=m, second=0)
+
+
+def scrub(text):
+    """Keep the voice id out of errors, the database and Telegram."""
+    vid = json.loads(read(os.path.join(PRIVATE, "voice.json")) or "{}").get("voice_id")
+    return str(text).replace(vid, "<voice id>") if vid else str(text)
+
+
 def db():
     os.makedirs(STATE, exist_ok=True)
     c = sqlite3.connect(DB)
@@ -110,6 +138,8 @@ def db():
         status TEXT DEFAULT 'pending', created TEXT, sent TEXT, error TEXT);
     CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY AUTOINCREMENT, started TEXT, ended TEXT, event TEXT,
         role TEXT, status TEXT, cost REAL, summary TEXT);
+    CREATE TABLE IF NOT EXISTS replies (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT UNIQUE, date TEXT, note TEXT, url TEXT,
+        name TEXT, comment TEXT, reply TEXT, status TEXT, why TEXT, created TEXT);
     CREATE TABLE IF NOT EXISTS notes (date TEXT PRIMARY KEY, title TEXT, slot TEXT, video TEXT, status TEXT);
     """)
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
@@ -184,8 +214,12 @@ End your run with ONE fenced ```json block and nothing after it, in the format y
            extra=extra, rt=RUNTIME, mem=MEM, log=LOG, task=task)
 
 
-def run_claude(c, event, role, task, allowed, chrome=False, timeout=1800, turns=80):
+def run_claude(c, event, role, task, allowed, chrome=False, timeout=1800, turns=80, cwd=None):
     denied = ["Bash", "Agent", "NotebookEdit", "mcp__claude-in-chrome__file_upload"] if role != "publisher" else ["Bash", "Agent", "NotebookEdit"]
+    for f in (PRIVATE + "/**", TG_DIR + "/**", DB, os.path.join(STATE, "voice.json")):   # deny beats every allow rule
+        denied += ["Read(%s)" % R(f), "Edit(%s)" % R(f)]
+    cwd = cwd or os.path.join(RUNTIME, "work")       # an empty folder: a role may read its working folder without a rule
+    os.makedirs(cwd, exist_ok=True)
     if not chrome:
         denied.append("mcp__claude-in-chrome__*")
     cmd = [CLAUDE, "-p", "--model", MODEL, "--max-turns", str(turns), "--output-format", "json",
@@ -197,7 +231,7 @@ def run_claude(c, event, role, task, allowed, chrome=False, timeout=1800, turns=
                     (fmt(now()), event, role)).lastrowid
     c.commit()
     try:
-        p = subprocess.run(cmd, input=prompt_for(role, task), capture_output=True, text=True, cwd=RUNTIME, timeout=timeout)
+        p = subprocess.run(cmd, input=prompt_for(role, task), capture_output=True, text=True, cwd=cwd, timeout=timeout)
         if p.returncode != 0:
             raise RuntimeError((p.stderr or p.stdout)[-600:])
         data = json.loads(p.stdout)
@@ -293,14 +327,18 @@ def doc_of(path, kind):
     return "\n".join(l[3:] for l in s.splitlines()[:22] if l.startswith("//"))
 
 
-def producer_tools(vd):
-    return ["Read(%s)" % R(RUNTIME + "/**"), "Edit(%s)" % R(vd + "/**"), "WebFetch", "WebSearch"]
+def reads(*paths_):
+    return ["Read(%s)" % R(p) for p in paths_]
+
+
+def producer_tools(rd, vd):
+    return reads(rd + "/**", vd + "/**", LOG + "/**", MEM + "/**", STATE + "/seen.json", STATE + "/blocked.json") + [ "Edit(%s)" % R(vd + "/**"), "WebFetch", "WebSearch"]
 
 
 def st_produce(c, date, rd, vd, report=None):
-    res = run_claude(c, "edition:" + date, "producer", producer_task(date, rd, vd, report), producer_tools(vd), timeout=2400)
+    res = run_claude(c, "edition:" + date, "producer", producer_task(date, rd, vd, report), producer_tools(rd, vd), timeout=2400, cwd=vd)
     if not res.get("ok"):
-        raise Hold("producer stopped: " + str(res.get("summary")))
+        raise Hold("producer stopped: " + str(res.get("summary")), "produce")
     return res
 
 
@@ -377,8 +415,8 @@ def st_humanize(c, date, rd, vd):
     task = "Video folder: %s\nDo the humanizer pass on brief.json (say, head, head_accent) and post.md." % vd
     try:
         res = run_claude(c, "edition:" + date, "editor", task,
-                         ["Read(%s)" % R(RUNTIME + "/**"), "Edit(%s)" % R(vd + "/brief.json"), "Edit(%s)" % R(vd + "/post.md")],
-                         timeout=900, turns=40)
+                         reads(vd + "/**", MEM + "/**") + ["Edit(%s)" % R(vd + "/brief.json"), "Edit(%s)" % R(vd + "/post.md")],
+                         timeout=900, turns=40, cwd=vd)
     except Exception as e:   # a failed polish never stops the edition
         for f, t in keep.items():
             open(os.path.join(vd, f), "w").write(t)
@@ -400,8 +438,8 @@ def scout(c, events):
             (dt.datetime.now().timestamp() - os.path.getmtime(comp)) < SCOUT_EVERY_DAYS * 86400 - 3600:
         return   # fresh enough: no model started
     task = "Do this week's scouting and rewrite %s. Our own videos so far: %s/videos.md" % (comp, LOG)
-    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ + ["computer"]] + \
-              ["Read(%s)" % R(RUNTIME + "/**"), "Edit(%s)" % R(comp)]
+    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ] + \
+              reads(LOG + "/**", MEM + "/**") + ["Edit(%s)" % R(comp)]
     res = run_claude(c, "scout", "scout", task, allowed, chrome=True, timeout=1800, turns=120)
     if res.get("message"):
         notify(c, "🔭 " + res["message"])
@@ -437,39 +475,81 @@ Program checks: {gate}
 Contact sheet(s) (start of the video, then the end of each scene; Read them as images): {sheets}
 Write nothing; end with your verdict.""".format(stage=stage, vd=vd, gate=read(os.path.join(rd, "gate.json")), qa=qa,
                                                sheets=", ".join(sheets))
-    res = run_claude(c, "edition:" + date, "reviewer", task, ["Read(%s)" % R(RUNTIME + "/**"), "WebFetch"], timeout=1500)
+    res = run_claude(c, "edition:" + date, "reviewer", task, reads(rd + "/**", vd + "/**") + ["WebFetch"], timeout=1500, cwd=vd)
     json.dump(res, open(os.path.join(rd, "review-%s.json" % stage), "w"), ensure_ascii=False, indent=1)
     return res
 
 
 def voice_id():
-    return json.load(open(os.path.join(STATE, "voice.json")))["voice_id"]
+    return json.load(open(os.path.join(PRIVATE, "voice.json")))["voice_id"]
+
+
+def take_dir(date):
+    d = os.path.join(PRIVATE, "voice", date)
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def good_words(path):
+    try:
+        w = json.loads(read(path))
+        return isinstance(w, list) and len(w) > 0
+    except ValueError:
+        return False
 
 
 def st_voice(c, date, rd, vd):
+    """One paid take. The audio link and word times are kept in PRIVATE, so a retry downloads again and does not pay
+    again. calls is written before each paid call, so a crash still counts; MAX_VOICE_CALLS is the hard stop."""
     script = json.load(open(os.path.join(vd, "script.json")))
     text = "".join(re.sub(r"(?<![A-Za-z'])[A-Z](?: [A-Z](?![A-Za-z]))+", lambda m: m.group(0).replace(" ", ""), l["say"]) for l in script)
+    t = take_dir(date)
+    meta, urlf, wordsf = (os.path.join(t, f) for f in ("take.json", "audio_url.txt", "words.json"))
+    take = json.loads(read(meta) or "{}")
+    key = hashlib.sha1(text.encode()).hexdigest()
+    have = lambda: read(urlf).strip().startswith("https://") and good_words(wordsf)
+    if take.get("key") != key or not have():
+        if take.get("calls", 0) >= MAX_VOICE_CALLS:
+            raise Hold("voice: %d paid HeyGen calls made and still no usable take" % take["calls"], "voice")
+        for f in (urlf, wordsf):
+            if os.path.exists(f):
+                os.remove(f)
+        json.dump({"key": key, "calls": take.get("calls", 0) + 1}, open(meta, "w"))
+        mcp = json.dumps({"mcpServers": {"heygen": {"type": "http", "url": "https://mcp.heygen.com/mcp/v1/"}}})
+        prompt = ("Do this now without asking questions. Call the heygen MCP tool create_speech exactly ONCE with: voice_id %s, NO model "
+                  "parameter (the server picks it for the plan), language zh, withTimestamps true, text:\n%s\n"
+                  "Then use the Write tool twice: 1) save the returned audio URL, alone, to %s  2) save the response's "
+                  "original_words array, unchanged, as JSON to %s. Do not download anything, create videos, upgrade or "
+                  "buy anything. Each call costs money: if it fails, do NOT call it again, report the exact error."
+                  % (voice_id(), text, urlf, wordsf))
+        try:
+            p = subprocess.run([CLAUDE, "-p", "--model", MODEL, "--mcp-config", mcp, "--permission-mode", "dontAsk",
+                                "--allowedTools", "mcp__heygen__create_speech,Edit(%s)" % R(t + "/**"),
+                                "--disallowedTools", "Bash,WebFetch,WebSearch,Agent",
+                                "--settings", '{"enabledPlugins":{"telegram@claude-plugins-official":false}}'],
+                               input=prompt, capture_output=True, text=True, cwd=t, timeout=600)
+            out = scrub(p.stdout + p.stderr)
+        except subprocess.TimeoutExpired:
+            out = "the relay timed out after 600 s"
+        if not have():
+            raise RuntimeError("voice take failed (HeyGen sign-in in the CLI? run: claude, /mcp, heygen): " + out[-400:])
     d = os.path.join(vd, ".voice-heygen-full")
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
-    mcp = json.dumps({"mcpServers": {"heygen": {"type": "http", "url": "https://mcp.heygen.com/mcp/v1/"}}})
-    prompt = ("Do this now without asking questions. Call the heygen MCP tool create_speech ONCE with: voice_id %s, NO model "
-              "parameter (the server picks it for the plan), language zh, withTimestamps true, text:\n%s\n"
-              "Then use the Write tool twice: 1) save the returned audio URL, alone, to %s/audio_url.txt  2) save the response's "
-              "original_words array, unchanged, as JSON to %s/words.json. Do not download anything, create videos, upgrade or "
-              "buy anything. If the call fails, retry once, then report the exact error." % (voice_id(), text, d, d))
-    p = subprocess.run([CLAUDE, "-p", "--model", MODEL, "--mcp-config", mcp, "--permission-mode", "dontAsk",
-                        "--allowedTools", "mcp__heygen__create_speech,Edit(%s)" % R(d + "/**"),
-                        "--disallowedTools", "Bash,WebFetch,WebSearch,Agent",
-                        "--settings", '{"enabledPlugins":{"telegram@claude-plugins-official":false}}', prompt],
-                       capture_output=True, text=True, cwd=RUNTIME, timeout=600)
-    url = read(os.path.join(d, "audio_url.txt")).strip()
-    if not url.startswith("https://") or not os.path.exists(os.path.join(d, "words.json")):
-        raise RuntimeError("voice take failed (HeyGen sign-in in the CLI? run: claude, /mcp, heygen): " + (p.stdout + p.stderr)[-400:])
-    with urllib.request.urlopen(url, timeout=120) as r, open(os.path.join(d, "full.raw"), "wb") as f:   # the program downloads, not the model
-        f.write(r.read())
-    if os.path.getsize(os.path.join(d, "full.raw")) < 10000:
-        raise RuntimeError("voice download too small")
+    try:                                             # the program downloads, not the model
+        with urllib.request.urlopen(read(urlf).strip(), timeout=120) as r:
+            audio = r.read()
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 404, 410):           # the link expired: only a new take helps (still under the cap)
+            os.remove(urlf)
+        raise RuntimeError("voice download failed: HTTP %d" % e.code)
+    except OSError as e:
+        raise RuntimeError("voice download failed, the paid take is kept: " + scrub(e)[:200])
+    if len(audio) < 10000:
+        raise RuntimeError("voice download too small, the paid take is kept")
+    with open(os.path.join(d, "full.raw"), "wb") as f:
+        f.write(audio)
+    shutil.copy2(wordsf, os.path.join(d, "words.json"))
 
 
 def st_render(c, date, rd, vd):
@@ -521,7 +601,7 @@ def post_parts(vd):
 
 def st_publish(c, date, rd, vd, force=False):
     if os.path.exists(PAUSED) and not force:
-        raise Hold("paused: video ready, not published")
+        raise Hold("paused: video ready, not published", "publish")
     title, text, topics = post_parts(vd)
     slots = pick_slot(c)
     task = """Publish this reviewed video note.
@@ -536,7 +616,7 @@ Slot: {slot} (alternatives if that one is taken: {alts})""".format(up=os.path.jo
                                                                 text=text, topics=" ".join("#" + t for t in topics),
                                                                 slot=slots[0], alts=", ".join(slots[1:]) or "none")
     allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_ACT + ["file_upload"]] + ["Read(%s)" % R(vd + "/**")]
-    res = run_claude(c, "edition:" + date, "publisher", task, allowed, chrome=True, timeout=1800, turns=120)
+    res = run_claude(c, "edition:" + date, "publisher", task, allowed, chrome=True, timeout=1800, turns=120, cwd=RUNTIME)   # file_upload was proven with this folder
     if not res.get("published"):
         raise RuntimeError("publisher: %s" % (res.get("reason") or res.get("summary")))
     slot = res.get("scheduled_for") or slots[0]
@@ -544,7 +624,7 @@ Slot: {slot} (alternatives if that one is taken: {alts})""".format(up=os.path.jo
               (date, res.get("title") or title, slot, vd))
     t0 = parse(slot)
     for h in (1, 3, 8, 24, 48):
-        add_timer(c, "comments:%s:%d" % (date, h), "comments", t0 + dt.timedelta(hours=h), {"date": date})
+        add_timer(c, "comments:%s:%d" % (date, h), "comments", daytime(t0 + dt.timedelta(hours=h)), {"date": date})
     for h in (24, 72):
         add_timer(c, "stats:%s:%d" % (date, h), "stats", t0 + dt.timedelta(hours=h, minutes=10), {"date": date, "mark": "%dh" % h})
     seen = json.load(open(os.path.join(STATE, "seen.json")))
@@ -555,7 +635,42 @@ Slot: {slot} (alternatives if that one is taken: {alts})""".format(up=os.path.jo
 
 
 class Hold(Exception):
-    """Stop the edition and hand it to Michael (not retried)."""
+    """Stop the edition and hand it to Michael (not retried). at = where it stopped; approve() depends on it."""
+    def __init__(self, why, at):
+        super().__init__(why)
+        self.at = at
+
+
+HOLD_HINT = {
+    "gate": "approve %s 会忽略程序检查的问题，但还会先过预览审核，再配音和发布。",
+    "review1": "approve %s 会接受这个预览，继续配音，成片审核通过后发布。",
+    "review2": "approve %s 会直接发布这个成片。",
+    "voice": "approve %s 允许再付费配音一次。",
+    "publish": "approve %s 会现在排期发布。",
+}
+
+
+def approve(c, date):
+    """Michael's override. It only skips the check he was shown: a review that never ran still runs."""
+    rd = os.path.join(RUNS, date)
+    s = done_stages(rd)
+    held = s.get("held")
+    at = held.get("at") if isinstance(held, dict) else None
+    if at not in HOLD_HINT:
+        return "nothing to approve for %s (%s). To try again: agent.py event edition '{\"date\": \"%s\"}'" % (
+            date, "no finished draft to look at" if held else "it is not held", date)
+    s.pop("held")
+    if at == "gate":
+        s.update(gate="approved by Michael", humanize="skipped: the gate was overridden")
+    elif at in ("review1", "review2"):
+        s[at] = "approved by Michael"
+    elif at == "voice":
+        meta = os.path.join(take_dir(date), "take.json")
+        take = json.loads(read(meta) or "{}")
+        json.dump(dict(take, calls=MAX_VOICE_CALLS - 1), open(meta, "w"))
+    json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
+    add_event(c, "approve:%s@%s" % (date, fmt(now())), "edition", {"date": date, "force": at in ("review1", "review2", "publish")})
+    return "queued: %s continues after the %s hold%s" % (date, at, " (review 1 runs next)" if at == "gate" else "")
 
 
 def log_video(date, vd, extra):
@@ -576,6 +691,8 @@ def edition(c, ev):
     dry = payload.get("dry_run")
     rd, vd = paths(date)
     s = done_stages(rd)
+    if s.pop("held", None):                          # a new try: the old hold no longer counts
+        json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
     try:
         if "capture" not in s:
             st_capture(c, date, rd, vd); mark(rd, "capture")
@@ -591,7 +708,7 @@ def edition(c, ev):
                 st_shoot(c, date, rd, vd)
                 g = st_gate(c, date, rd, vd)
             if not g["ok"]:
-                raise Hold("gate still failing after two fixes: " + "; ".join(g["issues"][:5]))
+                raise Hold("gate still failing after two fixes: " + "; ".join(g["issues"][:5]), "gate")
             mark(rd, "gate")
         if "humanize" not in s:
             mark(rd, "humanize", st_humanize(c, date, rd, vd))
@@ -610,11 +727,11 @@ def edition(c, ev):
                     st_shoot(c, date, rd, vd)
                     g = st_gate(c, date, rd, vd)
                     if not g["ok"]:
-                        raise Hold("gate failing after the review fix: " + "; ".join(g["issues"][:5]))
+                        raise Hold("gate failing after the review fix: " + "; ".join(g["issues"][:5]), "gate")
                 sheets = st_preview(c, date, rd, vd)
                 r = review(c, date, rd, vd, "preview", sheets)
             if r.get("verdict") != "pass":
-                raise Hold("reviewer (%s): %s" % (r.get("verdict"), r.get("summary")))
+                raise Hold("reviewer (%s): %s" % (r.get("verdict"), r.get("summary")), "review1")
             mark(rd, "review1")
         if dry:
             notify(c, "🧪 ai-tech-news 试运行 %s：预览已通过审核（未配音、未发布）。\n%s" % (date, vd))
@@ -627,7 +744,7 @@ def edition(c, ev):
             sheets = snapshots(vd, "final") + [os.path.join(vd, "renders", "qa.png")]
             r = review(c, date, rd, vd, "final", sheets, qa="qa.py report:\n" + read(os.path.join(rd, "qa.txt")))
             if r.get("verdict") != "pass":
-                raise Hold("final review (%s): %s" % (r.get("verdict"), r.get("summary")))
+                raise Hold("final review (%s): %s" % (r.get("verdict"), r.get("summary")), "review2")
             mark(rd, "review2")
         if "publish" not in s:
             res, slot = st_publish(c, date, rd, vd, force=payload.get("force"))
@@ -636,9 +753,10 @@ def edition(c, ev):
             notify(c, "✅ ai-tech-news 已定时发布：%s\n时间：%s\n审核：预览、成片都通过。\n回复评论和数据我会跟进。" % (res.get("title"), slot),
                    os.path.join(vd, "renders", "upload.mp4"))
     except Hold as h:
-        mark(rd, "held", str(h))
+        mark(rd, "held", {"at": h.at, "why": str(h)})
         log_video(date, vd, "HELD: %s" % h)
-        notify(c, "⏸ ai-tech-news %s 暂停，等你决定：%s\n视频文件夹：%s\n要发就运行：agent.py approve %s" % (date, str(h)[:600], vd, date))
+        notify(c, "⏸ ai-tech-news %s 暂停，等你决定：%s\n视频文件夹：%s\n%s" % (
+            date, str(h)[:600], vd, HOLD_HINT[h.at] % date if h.at in HOLD_HINT else "没有可以批准的成稿；重试请运行 event edition。"))
 
 
 def notes_for(c, date=None):
@@ -646,21 +764,136 @@ def notes_for(c, date=None):
     return c.execute(q, (date,) if date else ()).fetchall()
 
 
+NOTE_URL = re.compile(r"^https://www\.(?:rednote|xiaohongshu)\.com/(?:discovery/item|explore|user/profile/[0-9a-f]{24})/[0-9a-f]{24}(?:\?[\w=&%.\-]*)?$")
+SENSITIVE = re.compile(r"台湾|香港|新疆|西藏|习近平|共产党|政治|战争|宗教|股票|炒股|买入|加密货币|比特币|合约|贷款|赌|色情|律师|起诉|投诉|举报|侵权|合作|商务|报价|广告位")
+CONTACT = re.compile(r"https?:|www\.|\.com|[@#]|微信|私信|加我|加群|\bVX\b|\bQQ\b|\d{5,}", re.I)
+
+
+def reply_problem(d, titles, facts):
+    """Why a drafted reply may not be posted, or None. The poster only ever gets text that passed this."""
+    r, comment = d.get("reply"), d.get("comment")
+    if d.get("note") not in titles:
+        return "not one of our notes"
+    if not all(isinstance(d.get(k), str) and d[k].strip() for k in ("name", "comment", "reply", "url")):
+        return "incomplete draft"
+    if not NOTE_URL.match(d["url"]):
+        return "unexpected note address"
+    if any(ord(ch) < 32 for ch in r) or len(r) > 60 or not re.search(r"[\u4e00-\u9fff]", r):
+        return "reply must be one Chinese line of at most 60 characters"
+    if CONTACT.search(r):
+        return "reply holds a link, contact, tag or long number"
+    if SENSITIVE.search(r) or SENSITIVE.search(comment):
+        return "sensitive topic"
+    known = set(re.findall(r"\d+(?:\.\d+)?", facts + " " + d["note"]))
+    extra = [n for n in re.findall(r"\d+(?:\.\d+)?", r) if n not in known]
+    if extra:
+        return "number not in facts.json: " + ", ".join(extra)
+    return None
+
+
+def facts_text(vd):
+    """The facts and quotes only: a number that appears just in a link doesn't count as a fact."""
+    return "\n".join("%s (%s)" % (f.get("fact"), f.get("quote")) for f in json.loads(read(os.path.join(vd, "facts.json")) or "[]"))
+
+
+def reply_key(date, name, comment):
+    return hashlib.sha1("|".join([date, name, re.sub(r"\s+", "", comment)]).encode()).hexdigest()
+
+
+def log_reply(note, name, comment, result):
+    clean = lambda t: " ".join(str(t).split())
+    with open(os.path.join(LOG, "replies.md"), "a", encoding="utf-8") as f:
+        f.write("- %s · %s · @%s: \"%s\" → %s\n" % (fmt(now()), clean(note), clean(name), clean(comment)[:200], clean(result)))
+
+
 def comments(c, events):
-    dates = {json.loads(e["payload"] or "{}").get("date") for e in events} - {None}
-    week = (now() - dt.timedelta(days=7)).strftime("%Y-%m-%d")
-    rows = [n for n in notes_for(c) if (n["date"] in dates if dates else n["date"] >= week) and parse(n["slot"]) <= now()]
-    if not rows or os.path.exists(PAUSED):
+    if os.path.exists(PAUSED):
         return
-    task = "Reply to new comments on these ai-tech-news notes:\n" + "\n".join(
-        "- \"%s\" (scheduled %s). Facts you may use: %s" % (n["title"], n["slot"], read(os.path.join(n["video"], "facts.json"))[:2500])
-        for n in rows)
-    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_ACT] + ["Read(%s)" % R(RUNTIME + "/**"),
-               "Edit(%s)" % R(LOG + "/replies.md")]
-    res = run_claude(c, "comments", "community", task, allowed, chrome=True, timeout=1800, turns=120)
-    if res.get("held"):
-        notify(c, "💬 ai-tech-news 有 %d 条评论需要你来回：\n%s" % (len(res["held"]), "\n".join(
-            "· %s：%s（%s）" % (h.get("note", ""), h.get("comment", "")[:80], h.get("why", "")) for h in res["held"][:8])))
+    if quiet(now()):                                  # e.g. the Mac woke up at night: wait for the morning
+        add_timer(c, "comments:morning", "comments", daytime(now()), {})
+        return
+    dates = {json.loads(e["payload"] or "{}").get("date") for e in events}
+    week = (now() - dt.timedelta(days=7)).strftime("%Y-%m-%d")
+    rows = [n for n in notes_for(c) if (n["date"] in dates if None not in dates else n["date"] >= week) and parse(n["slot"]) <= now()]
+    if not rows:
+        return
+    held = draft_replies(c, rows)
+    held += post_replies(c)
+    if held:
+        notify(c, "💬 ai-tech-news 有 %d 条评论需要你来看：\n%s" % (len(held), "\n".join(
+            "· %s：%s（%s）" % (str(h[0])[:30], str(h[1])[:80], str(h[2])[:80]) for h in held[:8])))
+
+
+def draft_replies(c, rows):
+    """The community role reads strangers' comments, so it gets no click, no typing, no JavaScript and no file writes.
+    It returns drafts; this function checks and stores them."""
+    by_title = {n["title"]: n for n in rows}
+    facts = {n["title"]: facts_text(n["video"]) for n in rows}
+    done = c.execute("SELECT note, name, comment FROM replies ORDER BY id DESC LIMIT 200").fetchall()
+    task = "Draft replies to new comments on these ai-tech-news notes:\n%s\nAlready handled (skip):\n%s" % (
+        "\n".join("- \"%s\" (live since %s). Facts you may use: %s" % (n["title"], n["slot"], facts[n["title"]]) for n in rows),
+        json.dumps([[r["note"], r["name"], r["comment"][:80]] for r in done if r["note"] in by_title], ensure_ascii=False))
+    res = run_claude(c, "comments", "community", task, ["mcp__claude-in-chrome__" + t for t in CHROME_READ],
+                     chrome=True, timeout=1500, turns=100)
+    items = [(d, None) for d in (res.get("drafts") or [])] + [(d, d.get("why") or "held") for d in (res.get("held") or []) if isinstance(d, dict)]
+    held, ready = [], 0
+    for d, why in items:
+        if not isinstance(d, dict) or d.get("note") not in by_title or not d.get("comment"):
+            continue
+        n = by_title[d["note"]]
+        why = why or reply_problem(d, by_title, facts[d["note"]])
+        if not why and ready >= MAX_REPLIES:
+            continue                                  # not stored, so a later run can answer it
+        name, comment = str(d.get("name") or ""), str(d["comment"])
+        cur = c.execute("INSERT OR IGNORE INTO replies (key, date, note, url, name, comment, reply, status, why, created) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                        (reply_key(n["date"], name, comment), n["date"], n["title"], str(d.get("url") or ""), name, comment,
+                         str(d.get("reply") or ""), "held" if why else "ready", why, fmt(now())))
+        c.commit()
+        if cur.rowcount != 1:
+            continue                                  # already answered or held
+        if why:
+            held.append((n["title"], comment, why))
+            log_reply(n["title"], name, comment, "held: " + why)
+        else:
+            ready += 1
+    return held
+
+
+def post_replies(c):
+    """A second session posts the checked texts and nothing else. Each row is marked 'posting' first, so a crash can
+    never post a reply twice: an unclear one goes to Michael instead of being tried again."""
+    lost = c.execute("SELECT * FROM replies WHERE status='posting'").fetchall()
+    rows = c.execute("SELECT * FROM replies WHERE status='ready' ORDER BY id LIMIT ?", (MAX_REPLIES,)).fetchall()
+    if os.path.exists(PAUSED) or quiet(now()):
+        rows = []
+        add_timer(c, "comments:morning", "comments", daytime(now()), {})
+    results, why = {}, "the poster's result is unclear: please check the note"
+    if rows:
+        ids = [r["id"] for r in rows]
+        c.execute("UPDATE replies SET status='posting' WHERE id IN (%s)" % ",".join("?" * len(ids)), ids)
+        c.commit()
+        task = "Post exactly these replies:\n" + json.dumps(
+            [{"id": r["id"], "note": r["note"], "url": r["url"], "name": r["name"], "comment": r["comment"], "reply": r["reply"]} for r in rows],
+            ensure_ascii=False, indent=1)
+        try:
+            res = run_claude(c, "comments", "replier", task, ["mcp__claude-in-chrome__" + t for t in CHROME_CLICK],
+                             chrome=True, timeout=1500, turns=120)
+            results = {r.get("id"): r for r in res.get("results") or [] if isinstance(r, dict)}
+        except Exception as e:                        # not raised: a retry could post twice
+            why = "the poster stopped (%s): please check the note" % scrub(e)[:100]
+    held = []
+    for r in list(lost) + list(rows):
+        res = results.get(r["id"], {})
+        if res.get("posted") is True:
+            c.execute("UPDATE replies SET status='posted' WHERE id=?", (r["id"],))
+            log_reply(r["note"], r["name"], r["comment"], 'posted "%s"' % r["reply"])
+        else:
+            w = str(res.get("why") or why)
+            c.execute("UPDATE replies SET status='unclear', why=? WHERE id=?", (w, r["id"]))
+            log_reply(r["note"], r["name"], r["comment"], "not confirmed: " + w)
+            held.append((r["note"], r["comment"], w))
+        c.commit()
+    return held
 
 
 def stats(c, events):
@@ -672,7 +905,7 @@ def stats(c, events):
     learn = any(json.loads(e["payload"] or "{}").get("mark") == "72h" or e["kind"] == "learn" for e in events)
     task = "Notes due:\n%s\n%s" % ("\n".join(due) or "(none: just learn)",
                                    "After writing the numbers, update memory/lessons.md (learning step)." if learn else "Do not change lessons.md this time.")
-    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ] + ["Read(%s)" % R(RUNTIME + "/**"),
+    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ] + reads(LOG + "/**", MEM + "/**") + [
                "Edit(%s)" % R(LOG + "/stats.md"), "Edit(%s)" % R(MEM + "/lessons.md")]
     res = run_claude(c, "stats", "analyst", task, allowed, chrome=True, timeout=1500)
     for f in res.get("follow_ups") or []:
@@ -712,7 +945,7 @@ def work(c):
                 scout(c, evs)
             c.execute("UPDATE inbox SET status='done', done=?, error=NULL WHERE id IN (%s)" % ",".join("?" * len(ids)), [fmt(now())] + ids)
         except Exception as e:
-            err = str(e)[:500]
+            err = scrub(e)[:500]
             c.execute("UPDATE inbox SET error=? WHERE id IN (%s)" % ",".join("?" * len(ids)), [err] + ids)
             dead = [r[0] for r in c.execute("SELECT id FROM inbox WHERE attempts>=? AND id IN (%s)" % ",".join("?" * len(ids)), [MAX_ATTEMPTS] + ids)]
             if dead:
@@ -773,8 +1006,12 @@ def status(c):
 
 # ---------------------------------------------------------------- install
 def install():
-    for d in (STATE, MEM, LOG, RUNS, NB, VV, PODCAST, os.path.join(AV, "videos")):
+    for d in (STATE, MEM, LOG, RUNS, NB, VV, PODCAST, os.path.join(AV, "videos"), PRIVATE):
         os.makedirs(d, exist_ok=True)
+    os.chmod(PRIVATE, 0o700)
+    for f in glob.glob(os.path.join(AV, "videos", "*", ".voice-heygen-full*", "audio_url.txt")):   # links hold the voice id
+        date = f.split(os.sep)[-3].replace("-news", "")
+        shutil.move(f, os.path.join(take_dir(date), "audio_url.txt"))
     shutil.copy2(os.path.abspath(__file__), os.path.join(RUNTIME, "agent.py"))
     for f in glob.glob(os.path.join(HERE, "memory", "*.md")):
         shutil.copy2(f, os.path.join(MEM, os.path.basename(f)))
@@ -805,8 +1042,15 @@ def install():
     vid = re.search(r"^voice_id:\s*(\S+)", read(cfg[0]), re.M) if cfg else None
     if not vid:
         sys.exit("no voice_id in AVATAR-*.md at the repo root")
-    json.dump({"voice_id": vid.group(1)}, open(os.path.join(STATE, "voice.json"), "w"))
-    os.chmod(os.path.join(STATE, "voice.json"), 0o600)
+    vf = os.path.join(PRIVATE, "voice.json")
+    json.dump({"voice_id": vid.group(1)}, open(vf, "w"))
+    os.chmod(vf, 0o600)
+    if os.path.exists(os.path.join(STATE, "voice.json")):      # the old place, which every role could read
+        os.remove(os.path.join(STATE, "voice.json"))
+    c = db()
+    for t in c.execute("SELECT id, due FROM timers WHERE kind='comments' AND status='active'").fetchall():
+        c.execute("UPDATE timers SET due=? WHERE id=?", (fmt(daytime(parse(t["due"]))), t["id"]))
+    c.commit()
     log = os.path.join(STATE, "launchd.log")
     path = "%s:%s:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin" % (os.path.dirname(CLAUDE), NODE_BIN)
     plist = """<?xml version="1.0" encoding="UTF-8"?>
@@ -851,15 +1095,7 @@ def main():
         payload = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}
         print("queued" if add_event(c, "manual:%s@%s" % (kind, fmt(now())), kind, payload) else "duplicate, ignored")
     elif cmd == "approve":
-        date = sys.argv[2]
-        rd, _ = paths(date)
-        s = done_stages(rd)
-        for k in ("held", "review1", "review2"):
-            s.pop(k, None)
-        s.update({"review1": "approved by Michael", "review2": "approved by Michael"} if "render" in s else {"review1": "approved by Michael"})
-        json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
-        add_event(c, "approve:%s@%s" % (date, fmt(now())), "edition", {"date": date, "force": True})
-        print("queued: %s continues from %s" % (date, "publish" if "render" in s else "voice"))
+        print(approve(c, sys.argv[2]))
     elif cmd == "pause":
         open(PAUSED, "w").write(fmt(now()))
         print("paused: no publishing or comment replies until `resume`")
