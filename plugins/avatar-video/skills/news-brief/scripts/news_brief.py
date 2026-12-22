@@ -28,6 +28,11 @@ brief.json
                                             not screenshot. Verbatim only (≤ 320 characters); needs src
       "sfx": "whoosh"}, ...]}               optional sound at the scene start (product_intro_mix.py)
 
+English version ("lang": "en")
+  Same fields, English text. Captions are cut into chunks of at most 20 characters. Write a number or a name the
+  voice should say differently as {spoken words|SHOWN}, e.g. "about {fifteen thousand|15,000} messages".
+  "layout": "tiktok" moves everything up and the source chip to the left, clear of TikTok's buttons and caption.
+
 Writes script.json and index.html. Then run sync.py (scene and caption timing):
   python3 -I news_brief.py <folder> [--placeholder]
   python3 -I ../../voice-video/scripts/sync.py <folder> [--dir .voice-fake] --karaoke --cut
@@ -45,7 +50,12 @@ beats = open(os.path.join(D, "beats.js")).read() if os.path.exists(os.path.join(
 scenes = cfg["scenes"]
 n = len(scenes)
 
-script = [{"say": s["say"]} for s in scenes]
+EN = cfg.get("lang", "zh") == "en"
+TT = cfg.get("layout") == "tiktok"
+ALT = re.compile(r"\{([^{}|]*)\|([^{}|]*)\}")          # {spoken|shown}, English only
+spoken = lambda x: ALT.sub(r"\1", x) if EN else x
+shown = lambda x: ALT.sub(r"\2", x) if EN else x
+script = [{"say": spoken(s["say"])} for s in scenes]
 json.dump(script, open(os.path.join(D, "script.json"), "w"), ensure_ascii=False, indent=1)
 
 # ---- placeholder take
@@ -54,12 +64,12 @@ if placeholder:
     words, t, lines = [], 0.3, []
     for i, s in enumerate(script):
         st = None
-        for tok in re.findall(r"[A-Za-z0-9]+|[一-鿿]|[，。？：、！；]", s["say"]):
-            if tok in "，、：；":
+        for tok in re.findall(r"[^\W_]+|[,.;:?!]" if EN else r"[A-Za-z0-9]+|[一-鿿]|[，。？：、！；]", s["say"]):
+            if tok in "，、：；,;:":
                 t += 0.15; continue
-            if tok in "。？！":
+            if tok in "。？！.?!":
                 t += 0.4; continue
-            d = 0.35 if tok.isascii() else 0.2
+            d = (0.12 + 0.05 * len(tok)) if EN else 0.35 if tok.isascii() else 0.2
             if st is None: st = t
             words.append({"text": tok, "start_time": round(t, 3), "end_time": round(t + d, 3)})
             t += d
@@ -84,9 +94,10 @@ if not 1 <= nl <= 3:
     sys.exit("the headline needs 1-3 lines in all (head + head_accent), found %d" % nl)
 units = lambda s: sum(0.55 if c.isascii() else 1 for c in s)
 hsize = int(min(86, 880 / max(units(l) for l in head + head_a)))
-wtop = int(290 + nl * hsize * 1.24 + 44)
-wh = 1440 - wtop                      # window bottom stays at 1440 px whatever the headline
-ctop = 1490
+# TikTok covers about the last 370 px (caption) and the right edge (buttons), so its layout sits higher
+tagtop, headtop, wbot, ctop, sigtop = (130, 215, 1300, 1345, 1500) if TT else (196, 290, 1440, 1490, 1800)
+wtop = int(headtop + nl * hsize * 1.24 + 44)
+wh = wbot - wtop                      # the window's bottom edge stays put whatever the headline
 VW, VH = 902, wh - 10 - 70            # inner view size (window minus borders and title bar)
 
 def png_size(p):
@@ -133,8 +144,8 @@ for i, s in enumerate(scenes):
         body = esc(text)
         if mark:
             body = body.replace(esc(mark), "<mark>%s</mark>" % esc(mark), 1)
-        scene_html.append('          <div class="scene" id="sc%d"><div class="quote"><div class="ql">原文摘录</div><div class="qt" style="font-size:%dpx">%s</div>%s</div>%s</div>'
-                          % (i, fs, body, '<div class="qs">%s</div>' % esc(q["s"]) if q.get("s") else "", src))
+        scene_html.append('          <div class="scene" id="sc%d"><div class="quote"><div class="ql">%s</div><div class="qt" style="font-size:%dpx">%s</div>%s</div>%s</div>'
+                          % (i, "From the source" if EN else "原文摘录", fs, body, '<div class="qs">%s</div>' % esc(q["s"]) if q.get("s") else "", src))
         continue
     m = s.get("media")
     if not m:
@@ -179,9 +190,29 @@ for i, s in enumerate(scenes):
         moves.append('      tl.fromTo("#im%d", { scale: 1.08 }, { scale: 1, duration: %.3f, ease: "none" }, %.3f);' % (i, dur, a))
 
 # ---- captions: one per clause, sized to fit between the quote marks
-caps = [c.strip() for s in script for c in re.split(r"[，。？：、！；,?!]", s["say"]) if c.strip()]
-cap_html = "\n".join('        <div class="cap" id="c%d" style="font-size:%dpx">%s</div>'
-                     % (i, int(max(40, min(62, 640 / units(c)))), c) for i, c in enumerate(caps))
+def english_chunks(say, most=20):
+    """Cut at punctuation, then into even groups of whole words; {spoken|shown} is one word."""
+    for clause in re.split(r"[,;:?!.]+(?=\s|$)|\s*[—–]\s*", say):
+        toks = re.findall(r"(?:[^\s{]*\{[^{}]*\}[^\s{]*)+|\S+", clause)
+        # the fewest lines of at most `most` characters, then the most even ones (no single leftover word)
+        wide = lambda a, b: len(shown(" ".join(toks[a:b])))
+        best = [(0, 0, 0)]                            # best[k] = (lines, unevenness, start of the last line) for the first k words
+        for k in range(1, len(toks) + 1):
+            best.append(min((best[a][0] + 1, best[a][1] + max(0, most - wide(a, k)) ** 2, a)
+                            for a in range(k) if wide(a, k) <= most or a == k - 1))
+        cuts, k = [], len(toks)
+        while k:
+            cuts.append((best[k][2], k)); k = best[k][2]
+        for a, b in reversed(cuts):
+            yield " ".join(toks[a:b])
+
+if EN:
+    caps = [c for s in scenes for c in english_chunks(s["say"]) if re.search(r"\w", c)]
+else:
+    caps = [c.strip() for s in script for c in re.split(r"[，。？：、！；,?!]", s["say"]) if c.strip()]
+cap_html = "\n".join('        <div class="cap" id="c%d" style="font-size:%dpx"%s>%s</div>'
+                     % (i, int(max(40, min(62, 640 / units(shown(c))))),
+                        ' data-say="%s"' % esc(spoken(c)) if shown(c) != c else "", esc(shown(c)) if EN else c) for i, c in enumerate(caps))
 
 head_html = "\n".join(['        <div>%s</div>' % l for l in head] + ['        <div class="a">%s</div>' % l for l in head_a])
 # watermark: the letters stacked down the right edge, very faint, as an SVG data URI
@@ -201,10 +232,11 @@ if not os.path.exists(os.path.join(D, audio)):
     audio = "assets/silence.wav"
 html = open(os.path.join(here, "news_brief_template.html")).read()
 for k, v in {"{{TOTAL}}": str(total), "{{ACCENT}}": cfg.get("accent", "#2f6bff"), "{{HSIZE}}": str(hsize),
-             "{{WTOP}}": str(wtop), "{{WH}}": str(wh), "{{CTOP}}": str(ctop), "{{MARKSVG}}": mark_svg,
-             "{{BRAND}}": cfg.get("brand", "Michael · AI 快讯"), "{{HEAD}}": head_html, "{{WINDOW}}": cfg.get("window", "MICHAEL.AI"),
+             "{{WTOP}}": str(wtop), "{{LANG}}": "en" if EN else "zh", "{{TAGTOP}}": str(tagtop), "{{HEADTOP}}": str(headtop), "{{SIGTOP}}": str(sigtop),
+             "{{SRCSIDE}}": "left" if TT else "right", "{{WH}}": str(wh), "{{CTOP}}": str(ctop), "{{MARKSVG}}": mark_svg,
+             "{{BRAND}}": cfg.get("brand", "Michael · AI News" if EN else "Michael · AI 快讯"), "{{HEAD}}": head_html, "{{WINDOW}}": cfg.get("window", "MICHAEL.AI"),
              "{{SCENES}}": "\n".join(scene_html), "{{CLIPS}}": clips, "{{CAPS}}": cap_html, "{{MOVES}}": "\n".join(moves),
-             "{{BEATS}}": beats, "{{AUDIO}}": audio, "{{SIG}}": cfg.get("sig", "AI 克隆声音 · 画面来自公开网页")}.items():
+             "{{BEATS}}": beats, "{{AUDIO}}": audio, "{{SIG}}": cfg.get("sig", "AI voice clone · visuals from public web pages" if EN else "AI 克隆声音 · 画面来自公开网页")}.items():
     html = html.replace(k, v)
 open(os.path.join(D, "index.html"), "w").write(html)
 print("scenes %d · captions %d · length %.1f s%s · headline %d px · window %d-%d px · audio %s"

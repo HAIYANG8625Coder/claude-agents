@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh" data-resolution="portrait">
+<html lang="{{LANG}}" data-resolution="portrait">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
@@ -19,9 +19,9 @@
       /* giant faded watermark down the right edge */
       /* drawn as an SVG background, not text, so the contrast checks leave it alone */
       #mark { position:absolute; right:0; top:120px; width:300px; height:1500px; background:url("{{MARKSVG}}") no-repeat right top / 300px 1500px; }
-      #tag { position:absolute; left:92px; top:196px; display:flex; align-items:center; gap:18px; font-size:34px; font-weight:800; color:#d9dde5; white-space:nowrap; }
+      #tag { position:absolute; left:92px; top:{{TAGTOP}}px; display:flex; align-items:center; gap:18px; font-size:34px; font-weight:800; color:#d9dde5; white-space:nowrap; }
       #tag i { width:9px; height:46px; background:var(--accent); display:block; border-radius:2px; }
-      #head { position:absolute; left:84px; right:60px; top:290px; }
+      #head { position:absolute; left:84px; right:60px; top:{{HEADTOP}}px; }
       #head div { font-size:{{HSIZE}}px; font-weight:900; line-height:1.24; white-space:nowrap; letter-spacing:1px; }
       #head .a { color:var(--accent); }
       /* the evidence window */
@@ -60,10 +60,10 @@
       .quote .qt { font-family:"Inter",var(--sans); font-weight:600; line-height:1.45; }
       .quote mark { background:#ffe45c; color:#111; padding:2px 4px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
       .quote .qs { font-size:28px; font-weight:700; color:#8b93a3; }
-      .src { position:absolute; right:14px; bottom:12px; font-size:28px; font-weight:700; color:#fff; background:rgba(10,12,16,.78);
+      .src { position:absolute; {{SRCSIDE}}:14px; bottom:12px; font-size:28px; font-weight:700; color:#fff; background:rgba(10,12,16,.78);
         padding:6px 14px; border-radius:10px; white-space:nowrap; z-index:3; }
       /* over a page: a solid strip along the bottom edge, so no line of the page is half hidden */
-      .src.strip { left:0; right:0; bottom:0; text-align:right; border-radius:0; background:#0a0c10; padding:8px 18px; }
+      .src.strip { left:0; right:0; bottom:0; text-align:{{SRCSIDE}}; border-radius:0; background:#0a0c10; padding:8px 18px; }
       /* subtitle band between two big quote marks */
       #caps { position:absolute; left:0; right:0; top:{{CTOP}}px; height:150px; }
       #caps .q { position:absolute; font-family:var(--sans); font-size:130px; font-weight:900; color:var(--accent); line-height:1; }
@@ -72,7 +72,7 @@
       .cap { position:absolute; left:170px; right:170px; top:28px; text-align:center; font-weight:900; line-height:1.25; visibility:hidden;
         color:#fff; white-space:nowrap; }
       .cap .k { opacity:.35; }
-      #sig { position:absolute; left:0; right:0; top:1800px; text-align:center; font-family:"Inter",var(--sans); font-size:28px; font-weight:700; color:var(--dim); white-space:nowrap; }
+      #sig { position:absolute; left:0; right:0; top:{{SIGTOP}}px; text-align:center; font-family:"Inter",var(--sans); font-size:28px; font-weight:700; color:var(--dim); white-space:nowrap; }
       .hid { opacity:0; }
     </style>
   </head>

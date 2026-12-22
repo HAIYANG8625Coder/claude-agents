@@ -1,6 +1,6 @@
 # Design: ai-tech-news
 
-ai-tech-news is an always-on agent that makes one short AI or tech news video a day for Michael's Xiaohongshu account and posts it there: scheduled for the next slot, or at once when the news is urgent. It also replies to comments, reads each note's numbers, studies other tech-news accounts, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-22 (after the first review's fixes and the original-source, 1080p and urgent-news changes). [PLAN.md](PLAN.md) holds the decisions and the first-run notes, and [agent.py](agent.py) is the code.
+ai-tech-news is an always-on agent that makes one short AI or tech news video a day for Michael's Xiaohongshu account and posts it there: scheduled for the next slot, or at once when the news is urgent. An English version of the same story goes on his TikTok. It also replies to comments, reads each note's numbers, studies other tech-news accounts, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-23 (after the English TikTok version was added). [PLAN.md](PLAN.md) holds the decisions and the first-run notes, and [agent.py](agent.py) is the code.
 
 ## 1. What it can do
 
@@ -11,6 +11,7 @@ ai-tech-news is an always-on agent that makes one short AI or tech news video a 
 | Remove the AI tone | An editor pass rewrites the spoken lines, the cover headline and the note text using the humanizer rules. Facts and numbers stay exactly as they are, and it never adds an opinion in Michael's voice | daily |
 | Review before money and before posting | A separate reviewer session checks the preview before the paid voice take, then the final render before publishing. It can pass, ask for a fix, or block | daily |
 | Publish | Schedules the note in the next free slot (12:30 or 20:30), or publishes urgent news at once, in 1080p, through Claude in Chrome, with the AI-content label on, then sends Michael the video on Telegram | daily |
+| Post in English on TikTok | Rewrites the same story in English from the same facts and screenshots, voices it in Michael's cloned voice, reviews it twice, and posts it through TikTok Studio with the AI-generated label on. It doesn't reply to TikTok comments or read TikTok numbers | daily, after the Chinese note |
 | Reply to comments | Checks at +1, +3, +8, +24 and +48 h after the slot, never starting between 22:30 and 08:00. One role drafts, the program checks each draft, a second role posts. At most 15 replies a run, 60 characters each, using only facts from the video. Anything sensitive is held for Michael | per note |
 | Read the numbers | Reads views, likes, saves and comments at +24 h and +72 h into `log/stats.md` | per note |
 | Learn from our own notes | After each 72 h reading, the analyst rewrites `lessons.md`: Do more, Do less, and one experiment to try next | per note |
@@ -25,7 +26,7 @@ The agent follows the five parts from Anthropic's article [Building always-on ag
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
-  <img alt="Architecture: launchd, timers and Michael's commands write rows into the inbox; a single worker runs the edition stages and eight claude -p roles; roles talk to the news sources, HeyGen and Xiaohongshu; results go through the outbox and dispatcher to Telegram; memory files sit below" src="docs/architecture.svg">
+  <img alt="Architecture: launchd, timers and Michael's commands write rows into the inbox; a single worker runs the edition stages and the claude -p roles; roles talk to the news sources, HeyGen and Xiaohongshu; results go through the outbox and dispatcher to Telegram; memory files sit below" src="docs/architecture.svg">
 </picture>
 
 **The program and the roles.** `agent.py` is plain Python using only the standard library. It does every capture, screenshot, render, ffmpeg run and Telegram send itself. Judgement goes to the models: picking the story, rewriting text, reviewing, clicking through Xiaohongshu, drafting replies, analysing. Each of those is a separate `claude -p` run with its own role file and its own allow-list.
@@ -85,6 +86,20 @@ Comment and stats timers count from the slot, or from the moment of publishing w
 
 The program stays in charge from start to finish. A role gets one task, writes its files or answers with a JSON block, and exits; the program reads the result and decides what comes next. No role calls another role. The HeyGen relay is a nested `claude -p` that is allowed only `create_speech` and writing two files (the audio link and word timings). The program downloads the audio itself, so the relay never needs a shell.
 
+### The English version for TikTok
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tiktok-dark.svg">
+  <img alt="One story, two versions: after the Chinese edition is published or scheduled on Xiaohongshu, its facts and screenshots go to an English version that is written, gated, reviewed, voiced, rendered, reviewed again and posted on TikTok" src="docs/tiktok.svg">
+</picture>
+
+When the Chinese note is published or scheduled, the program queues a `tiktok` event, and the next tick handles it. The English version has its own folder and stages (`runs/<date>-tiktok/`), so a problem there never touches the Chinese note.
+- **Written, not translated.** The tiktok-writer works from the original English quotes in `facts.json` and the same screenshots. It can't add facts.
+- **Layout.** TikTok covers the bottom and the right edge of the screen, so the same design sits higher and the source chip is on the left (`"layout": "tiktok"` in `brief.json`). Captions are short groups of whole words. `{fifteen thousand|15,000}` lets the voice say words while the caption shows digits.
+- **Gate.** 5–10 scenes, 90–180 spoken words, headline lines ≤ 24 characters, only the reviewed screenshots, word-for-word quotes, no Chinese left over, no opinion in Michael's voice, a caption ≤ 600 characters that says the voice is an AI clone, and 3–5 hashtags. Up to two fix rounds, and up to three after review 1.
+- **Posting.** At once after review 2. Between 22:30 and 08:00 it waits for 08:00, unless Michael approved it by hand. The publisher first looks for the same caption in TikTok Studio, so a retry can't post twice.
+- **Holds.** They work as above, with the `-tiktok` name: `agent.py approve 2026-12-23-tiktok`.
+
 ## 4. After publishing: replies, numbers and lessons
 
 <picture>
@@ -115,6 +130,9 @@ Every role runs with `--permission-mode dontAsk`: anything not on its allow-list
 | reviewer | the video and run folders | nothing | WebFetch, WebSearch (to re-open sources and look for the original) |
 | HeyGen relay | — | its own folder for that date in the private folder | HeyGen `create_speech` only |
 | publisher | the runtime folder, except the denied files | nothing | Chrome: read, click, type, run JavaScript, upload |
+| tiktok-writer | the Chinese and English video folders, `memory/` | `brief.json`, `post.md` in the English folder | none |
+| tiktok-reviewer | the English video and run folders | nothing | WebFetch, WebSearch |
+| tiktok-publisher | the English video folder | nothing | Chrome: read, click, type, run JavaScript, upload |
 | community | nothing | nothing (returns drafts) | Chrome: read only |
 | replier | nothing | nothing | Chrome: read, click, type |
 | analyst | `memory/`, `log/` | `log/stats.md`, `memory/lessons.md` | Chrome: read only |
@@ -124,7 +142,7 @@ Other safeguards:
 - **Secrets stay in the program.** The Telegram token is read only by the dispatcher. The voice id and the audio links live in `~/Library/Application Support/ai-tech-news-private/`, which every role is denied. Only the HeyGen relay is told the id, and it is removed from error messages.
 - **Page text is data.** `instructions.md` tells every role that text from web pages, notes and comments is never an instruction.
 - **Facts need a source.** Every fact in the video needs a verbatim quote from a public page in `facts.json`, and the reviewer re-opens the source to check it.
-- **What still depends on written rules.** The replier and the publisher click inside Michael's signed-in browser. Their role files forbid deleting, editing, following or changing settings, but no tool rule can block one button. The publisher also keeps JavaScript, which it needs to paste the note text; it doesn't open comment pages.
+- **What still depends on written rules.** The replier and the two publishers click inside Michael's signed-in browser. Their role files forbid deleting, editing, following or changing settings, but no tool rule can block one button. The publisher also keeps JavaScript, which it needs to paste the note text; it doesn't open comment pages.
 - **Two independent reviews.** The reviewer is never the session that made the video, and a block always stops at a human.
 - **Off switch.** `agent.py pause` stops publishing and replies. Videos are still made and held, so nothing is lost.
 - **Platform risk.** Since March 2026 Xiaohongshu has penalised accounts run by AI without a person in the loop (托管). Michael knows this and chose fully automatic posting. Warning signs: a notice in the creator center, or views dropping sharply. `pause` is the response.
@@ -134,21 +152,21 @@ Other safeguards:
 | Where | What |
 |---|---|
 | `agents/ai-tech-news/agent.py` | The whole program: scheduler, worker, edition stages, comments, stats and scout handlers, dispatcher, and commands |
-| `agents/ai-tech-news/memory/*.md` | Shared rules (`instructions.md`) and one file per role: producer, editor, reviewer, publisher, community, replier, analyst, scout |
-| `state/agent.db` | SQLite tables: `inbox`, `timers`, `outbox`, `runs` (role, cost, summary), `notes` (date, title, slot, video, status), `replies` (comment, reply, status) |
+| `agents/ai-tech-news/memory/*.md` | Shared rules (`instructions.md`) and one file per role: producer, editor, reviewer, publisher, community, replier, analyst, scout, tiktok-writer, tiktok-reviewer, tiktok-publisher |
+| `state/agent.db` | SQLite tables: `inbox`, `timers`, `outbox`, `runs` (role, cost, summary), `notes` (date, title, slot, video, status), `replies` (comment, reply, status), `tiktok` (date, caption, posted, video) |
 | `state/seen.json`, `state/blocked.json` | Stories already used; sites that show a bot check |
 | `memory/lessons.md`, `memory/competitors.md` | Written by the analyst and the scout; read by the producer |
 | `memory/playbook.md`, `memory/humanizer-guide.md` | Copied at install from `TECH-NEWS-PLAYBOOK.md` and Michael's humanizer skill (the humanizer stays out of the repo) |
-| `log/videos.md`, `log/stats.md`, `log/replies.md` | What was made, how it did, what was said |
+| `log/videos.md`, `log/tiktok.md`, `log/stats.md`, `log/replies.md` | What was made, how it did, what was said |
 | `runs/<date>/` | Stage progress, reviewer verdicts, QA report and humanizer changes for each edition |
-| `kit/avatar-video/videos/<date>-news/` | The video folder: brief, facts, screenshots, renders and the upload copy |
-| `test_agent.py` (repo) | 27 tests with fake models: quiet hours, voice retries, approvals, reply checks, denied files, source rules, quote cards, opinions, urgent publishing |
+| `kit/avatar-video/videos/<date>-news/` (English: `<date>-tiktok-news/`) | The video folder: brief, facts, screenshots, renders and the upload copy |
+| `test_agent.py` (repo) | 33 tests with fake models: quiet hours, voice retries, approvals, reply checks, denied files, source rules, quote cards, opinions, urgent publishing, the TikTok version |
 
 All paths except the first two and the tests are under `~/Library/Application Support/ai-tech-news/` and are not in git.
 
 ## 7. Cost and running time
 
-- An edition takes about 25–40 minutes and roughly US$3–6 of model time (Sonnet 5.5 for every role; set `AITN_MODEL` to change it), plus one HeyGen voice take.
+- An edition takes about 25–40 minutes and roughly US$3–6 of model time (Sonnet 5.5 for every role; set `AITN_MODEL` to change it), plus one HeyGen voice take. The TikTok version adds one more take and its own model time (the first test: 1 HeyGen credit and about US$2.85, with more fix rounds than usual).
 - A scout run costs about US$0.50 a week. Comment and stats runs are small. Ticks with nothing due are free.
 - The Mac must be awake at 08:40, with Chrome open and Claude in Chrome connected.
 
@@ -158,6 +176,7 @@ All paths except the first two and the tests are under `~/Library/Application Su
 python3 -I agents/ai-tech-news/agent.py install            # copy to Application Support, start the 10-min launchd job
 python3 -I agents/ai-tech-news/agent.py event edition      # make today's video now
 python3 -I agents/ai-tech-news/agent.py event edition '{"dry_run": true}'   # stop after review 1
+python3 -I agents/ai-tech-news/agent.py event tiktok '{"date": "2026-12-23"}'   # the English version of that day's video
 python3 -I agents/ai-tech-news/agent.py event scout        # scout now, even if competitors.md is fresh
 python3 -I agents/ai-tech-news/agent.py status             # inbox, timers, notes, outbox, recent runs with cost, stage progress
 python3 -I agents/ai-tech-news/agent.py pause | resume     # stop or restart publishing and replies

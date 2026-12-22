@@ -12,9 +12,10 @@ Two modes:
     timeline position is mapped piecewise-linearly from timing.prev.json (written by build_vo.py).
 Every data-duration equal to the old root duration becomes the new total.
 
-Usage: python3 -I sync.py <video folder> [--dir .voice-heygen-full-0.92] [--karaoke] [--push] [--cut]
+Usage: python3 -I sync.py <video folder> [--dir .voice-heygen-full-0.92] [--karaoke [--words]] [--push] [--cut]
   --cut      hard cuts between scenes and snappy pops (market / bold styles); default is a soft 0.2 s fade
   --karaoke  captions light up character by character as spoken (needs CSS: .cap .k { opacity:.35 })
+  --words    with --karaoke: light up whole words instead of characters (for English)
   --push     each scene slowly zooms 1 -> 1.04 while it is on screen
   An element with id="progress" gets a bar that fills over the whole video.
   The generated block starts with `const AT = {...}`: each spoken word's start time (lower-case letters and digits;
@@ -90,9 +91,15 @@ if B in h and E in h:
         L.append('tl.set("#c%d", { visibility: "visible" }, %.3f);' % (cid, on))
         L.append('tl.set("#c%d", { visibility: "hidden" }, %.3f);' % (cid, off))
     if "--karaoke" in sys.argv:  # each character lights up as it is spoken (captions with data-say just show whole)
+        by_word = "--words" in sys.argv
         def wrap(cid, inner):
             n = [0]
             def chars(text):
+                if by_word:
+                    def one(w):
+                        n[0] += 1
+                        return '<span class="k" id="c%dk%d">%s</span>' % (cid, n[0] - 1, w.group(0))
+                    return re.sub(r"\S*\w\S*", one, text)
                 out = ""
                 for ch in text:
                     if ch.isalnum():
@@ -106,6 +113,11 @@ if B in h and E in h:
             m = re.search(r'(<div class="cap" id="c%d"[^>]*>)(.*?)(</div>)' % cid, h)
             if 'class="k"' not in m.group(2):
                 h = h[:m.start(2)] + wrap(cid, m.group(2)) + h[m.end(2):]
+            if by_word:  # keep the time of each word's first letter
+                k0, firsts = 0, []
+                for w in re.findall(r"\S*\w\S*", H.unescape(re.sub(r"<[^>]+>", "", m.group(2)))):
+                    if U(w): firsts.append(times[k0]); k0 += len(U(w))
+                times = firsts
             for j, t in enumerate(times):
                 L.append('tl.to("#c%dk%d", { opacity: 1, duration: 0.08 }, %.3f);' % (cid, j, max(on, t - 0.03)))
     if 'id="vbars"' in h:  # a "live" voice meter: bars jump on every spoken character, rest in the pauses

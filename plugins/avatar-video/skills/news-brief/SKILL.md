@@ -49,6 +49,8 @@ Read the contact sheet. Check that:
 - no shot shows a blank area or a wrong crop.
 Render the preview (`npx hyperframes render`, rename it `renders/<slug>-preview-no-voice.mp4`) and send it with the script table. **Wait for Michael's OK** (script and cards before the voice, always).
 
+**English version (TikTok):** `"lang": "en"` and `"layout": "tiktok"` in `brief.json`; write numbers as `{fifteen thousand|15,000}` (voice | caption), and run `sync.py` with `--karaoke --words --cut`. Take the voice with `language: en`. Details: the header of `news_brief.py`; rules that worked: `agents/ai-tech-news/memory/tiktok-writer.md`.
+
 ## 5. Voice, build, render
 ```bash
 zsh $S/heygen_take.sh $V                              # one take of the whole script (free model; say so first)

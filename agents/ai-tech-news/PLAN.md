@@ -10,13 +10,15 @@ On 2026-12-22 Michael chose:
 - **automatic comment replies**, inside the community rules.
 - **one video a day in his HeyGen voice.**
 
+On 2026-12-23 he asked for the content on TikTok too, in English. It is an extra version of each day's story; Xiaohongshu stays as it was.
+
 ## The five parts
 
 | Part | Here |
 |---|---|
-| Inbox | SQLite `inbox`. Event kinds: `edition`, `comments`, `stats`, `learn`. `agent.py event <kind>` and the scheduler only write rows. One worker (file lock) handles them. Ids are unique, so a repeat is ignored. An edition resumes from its last finished stage (`runs/<date>/stages.json`) |
+| Inbox | SQLite `inbox`. Event kinds: `edition`, `tiktok`, `comments`, `stats`, `learn`. `agent.py event <kind>` and the scheduler only write rows. One worker (file lock) handles them. Ids are unique, so a repeat is ignored. An edition resumes from its last finished stage (`runs/<date>/stages.json`) |
 | Timers | `edition` daily at 08:40 (after sg-podcast at 07:30, so two heavy jobs never overlap). When a note is scheduled, the run adds `comments` at +1, +3, +8, +24 and +48 h, and `stats` at +24 h and +72 h. launchd ticks every 10 min; a tick with nothing due starts no model |
-| Memory | `memory/instructions.md` holds the shared hard limits. There is one file per role: `producer.md`, `editor.md`, `reviewer.md`, `publisher.md`, `community.md`, `replier.md`, `analyst.md` and `scout.md`. `humanizer-guide.md` is copied from Michael's humanizer skill at install. `competitors.md` is written by the scout. `playbook.md` is the repo's TECH-NEWS-PLAYBOOK. **`lessons.md`** is rewritten by the analyst from the numbers and loaded into every producer and reviewer run. Logs: `log/videos.md`, `log/stats.md`, `log/replies.md`, `state/seen.json` |
+| Memory | `memory/instructions.md` holds the shared hard limits. There is one file per role: `producer.md`, `editor.md`, `reviewer.md`, `publisher.md`, `community.md`, `replier.md`, `analyst.md`, `scout.md`, `tiktok-writer.md`, `tiktok-reviewer.md` and `tiktok-publisher.md`. `humanizer-guide.md` is copied from Michael's humanizer skill at install. `competitors.md` is written by the scout. `playbook.md` is the repo's TECH-NEWS-PLAYBOOK. **`lessons.md`** is rewritten by the analyst from the numbers and loaded into every producer and reviewer run. Logs: `log/videos.md`, `log/stats.md`, `log/replies.md`, `state/seen.json` |
 | Permissions | Each role is its own `claude -p`, and **no role gets Bash**. The producer writes only its video folder and can use the web. The reviewer only reads and uses WebFetch, and writes nothing. The publisher and replier can click in Chrome but write no files. The community, analyst and scout roles only read Chrome. The program does every capture, screenshot, render, ffmpeg run and Telegram send. The Telegram token and the voice id never enter a role's prompt (the voice id goes only to the one-call HeyGen relay, and sits in a private folder that every role is denied) |
 | Outbox | SQLite `outbox`, sent by the dispatcher through the Telegram Bot API (never the plugin). It sends: the video and slot after each publish, holds with the reason, comments held for Michael, stats lessons, and failure warnings |
 
@@ -41,6 +43,18 @@ review 2  reviewer on the final frames + qa report → pass, or hold
 publish   publisher (Chrome): no duplicate title, next free slot 12:30 / 20:30 (urgent news: at once), 1080p upload, frame-0 cover,
           title, body, topics, 笔记含AI合成内容, 定时发布 → timers for comments and stats → Telegram with the video
 ```
+
+## The English version (TikTok)
+```
+queue     when the Chinese note is published or scheduled (event `tiktok`, next tick)
+write     tiktok-writer: English brief.json + post.md from the same facts.json quotes and screenshots
+gate      program: English checks (words, headline ≤24, numbers as {spoken|shown}, no Chinese, no opinion, AI clone line, 3–5 hashtags)
+review 1  tiktok-reviewer, before the voice → one more HeyGen take → render → review 2
+publish   tiktok-publisher: TikTok Studio, posted at once, AI-generated content on (22:30–08:00 waits for 08:00)
+```
+It has its own folder (`runs/<date>-tiktok/`) and holds (`approve <date>-tiktok`), so it can't disturb the Chinese note. No comment replies or numbers on TikTok yet. The agent never deletes posts (Michael had his older short-drama posts removed on 2026-12-23, outside the agent).
+
+First test, 2026-12-23: the OpenAI story from 22 Dec in English, 52.8 s, both reviews passed after five fix rounds. The reviewer caught "lead agent" sounding like a human manager. Posting on TikTok by the agent itself has not been tried yet.
 
 ## Learning from competitors (the scout)
 Our own notes are too few to learn from alone, so a **scout** role studies other tech-news accounts once a week. The timer checks daily at 07:50, and the scout starts a model only when `competitors.md` is 7+ days old; `event scout` forces a run.
@@ -130,7 +144,7 @@ Needs:
 - macOS, Python 3, and Node at `~/.local/node/bin`;
 - `npm install` done in `avatar-video/`;
 - the Claude Code CLI signed in, with the HeyGen MCP signed in from the CLI (`claude`, then `/mcp`);
-- Chrome open with Claude in Chrome connected and signed in to Xiaohongshu;
+- Chrome open with Claude in Chrome connected and signed in to Xiaohongshu and TikTok;
 - `AVATAR-*.md` with `voice_id:` at the repo root;
 - the Telegram bot configured (`~/.claude/channels/telegram/`).
 
