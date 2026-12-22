@@ -16,7 +16,7 @@ On 2026-12-22 Michael chose:
 |---|---|
 | Inbox | SQLite `inbox`. Event kinds: `edition`, `comments`, `stats`, `learn`. `agent.py event <kind>` and the scheduler only write rows. One worker (file lock) handles them. Ids are unique, so a repeat is ignored. An edition resumes from its last finished stage (`runs/<date>/stages.json`) |
 | Timers | `edition` daily at 08:40 (after sg-podcast at 07:30, so two heavy jobs never overlap). When a note is scheduled, the run adds `comments` at +1, +3, +8, +24 and +48 h, and `stats` at +24 h and +72 h. launchd ticks every 10 min; a tick with nothing due starts no model |
-| Memory | `memory/instructions.md` holds the shared hard limits. There is one file per role: `producer.md`, `reviewer.md`, `publisher.md`, `community.md` and `analyst.md`. `playbook.md` is the repo's TECH-NEWS-PLAYBOOK. **`lessons.md`** is rewritten by the analyst from the numbers and loaded into every producer and reviewer run. Logs: `log/videos.md`, `log/stats.md`, `log/replies.md`, `state/seen.json` |
+| Memory | `memory/instructions.md` holds the shared hard limits. There is one file per role: `producer.md`, `editor.md`, `reviewer.md`, `publisher.md`, `community.md`, `analyst.md` and `scout.md`. `humanizer-guide.md` is copied from Michael's humanizer skill at install. `competitors.md` is written by the scout. `playbook.md` is the repo's TECH-NEWS-PLAYBOOK. **`lessons.md`** is rewritten by the analyst from the numbers and loaded into every producer and reviewer run. Logs: `log/videos.md`, `log/stats.md`, `log/replies.md`, `state/seen.json` |
 | Permissions | Each role is its own `claude -p`, and **no role gets Bash**. The producer writes only its video folder and can use the web. The reviewer only reads and uses WebFetch, and writes nothing. The publisher and community roles get Chrome but no file writes outside their log. The analyst reads Chrome only. The program does every capture, screenshot, render, ffmpeg run and Telegram send. The Telegram token and the voice id never enter a role's prompt (the voice id goes only to the one-call HeyGen relay) |
 | Outbox | SQLite `outbox`, sent by the dispatcher through the Telegram Bot API (never the plugin). It sends: the video and slot after each publish, holds with the reason, comments held for Michael, stats lessons, and failure warnings |
 
@@ -30,6 +30,8 @@ shoot     shoot.mjs: real screenshots, yellow marker on the quoted sentence
 gate      program: 5–10 scenes, 150–300 spoken units, clauses fit the subtitle band, every shot exists with a
           source chip, highlights found, ≥3 facts with url + quote, title ≤20, body ≤1000, AI-voice line, topics.
           One producer fix round, then hold
+humanize  editor (separate session): humanizer pass on spoken lines, cover headline and note, facts unchanged;
+          a gate failure puts the producer's version back
 preview   news_brief.py --placeholder → sync → hyperframes check → a snapshot at the end of every scene
 review 1  reviewer (separate session, before any credits are spent): facts vs sources (re-opens the source),
           tone, never-touch topics, screens, cover, note text, branding → pass / fix (one round) / block → hold
@@ -39,6 +41,13 @@ review 2  reviewer on the final frames + qa report → pass, or hold
 publish   publisher (Chrome): no duplicate title, next free slot 12:30 / 20:30, upload, recommended cover,
           title, body, topics, 笔记含AI合成内容, 定时发布 → timers for comments and stats → Telegram with the video
 ```
+
+## Learning from competitors (the scout)
+Our own notes are too few to learn from alone, so a **scout** role studies other tech-news accounts once a week. The timer checks daily at 07:50, and the scout starts a model only when `competitors.md` is 7+ days old; `event scout` forces a run.
+- It reads 拜托了谭同学's latest notes and the video results for 科技快讯 / AI新闻 / AI资讯 / 大模型, then opens the 6–8 strongest recent notes for likes, saves and comments. It only reads, on rednote.com.
+- It writes `memory/competitors.md`: top notes with numbers, what works and what flops (each with evidence), topics covered in the last 3 days, and 1–2 ideas to try.
+- The producer loads that file. It skips a story others covered in the last 3 days unless it has a newer fact or angle, and it learns patterns without copying titles, wording or covers.
+This follows the "competitor breakdown" (对标拆解) step in the XHS operations skill sets studied on 2026-12-22.
 
 ## Getting better (the feedback loop)
 1. `log/videos.md` records each video's features: source type, cover headline, number of scenes, bars card or not, length and slot.
@@ -71,6 +80,9 @@ publish   publisher (Chrome): no duplicate title, next free slot 12:30 / 20:30, 
 3. **It runs from `~/Library/Application Support/ai-tech-news/`** with its own copy of the skill scripts and node_modules (`kit/`, the same layout as the repo). macOS blocks background jobs from `~/Documents`, and this way the job never sees the repo. Run `install` again after changing the skill or the rules.
 4. **Slots are 12:30 and 20:30**, the ones `x-assistant/xhs-schedule.md` uses. The publisher skips a slot that already has a note within 2 hours, so the agent doesn't crowd Michael's own posts.
 5. **Model:** Sonnet 5.5 for every role (`AITN_MODEL` to change).
+
+## Platform risk (checked 2026-12-22)
+Xiaohongshu has banned "AI托管" accounts since March 2026: AI that writes and publishes on its own, and scripted or bulk replies. Penalties run from warnings and reduced reach to bans, and by July 2026 about 420,000 accounts had been dealt with. Michael was told this and chose to keep fully automatic posting and replies. Signs to watch: a warning in the creator center, or views dropping sharply after the agent's notes. Run `agent.py pause` stops posting and replies.
 
 ## First run (2026-12-22)
 The agent made "OpenAI智能体优化芯片，先办了婚礼" from Decrypt's report and scheduled it for Wed 23 Dec 20:30. Michael's own S2 episodes held the three earlier slots. Model time was about US$6 across the test runs, plus one HeyGen take. What the run taught us:

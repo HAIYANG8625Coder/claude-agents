@@ -3,7 +3,7 @@
 
 Five parts (Anthropic, "Building always-on agents"; same setup as agents/stats-agent):
   inbox       SQLite. Handlers only write rows (`event <kind>`); one worker (file lock) handles them.
-  timers      SQLite. Daily `edition` at 08:40; per note: `comments` at +1/+3/+8/+24/+48 h and `stats` at +24 h / +72 h.
+  timers      SQLite. Daily `edition` at 08:40; `scout` checked daily at 07:50, runs weekly (competitors.md); per note: `comments` at +1/+3/+8/+24/+48 h and `stats` at +24 h / +72 h.
   memory      memory/: instructions.md + one file per role (copied from the repo), lessons.md (the analyst rewrites it),
               playbook.md (TECH-NEWS-PLAYBOOK.md). log/: videos.md, stats.md, replies.md.
   permissions Every role is its own `claude -p` with an allow-list. No role gets Bash. The program does every fetch,
@@ -14,7 +14,9 @@ One edition (stages resume after a crash; state in runs/<date>/stages.json):
   capture   ai-podcast's capture.py + ledger.py over its 113 sources -> candidates.md, required-decisions.json
   produce   producer: pick one story, write pick.json, facts.json, shots.json, brief.json, post.md
   shoot     news-brief shoot.mjs: real screenshots with the yellow marker (a missing highlight = a gate issue)
-  gate      program checks (lengths, files, highlights, AI line). One producer fix round
+  gate      program checks (lengths, files, highlights, AI line). Up to two producer fix rounds
+  humanize  editor (separate session): humanizer pass on the spoken lines, cover headline and note; facts stay.
+            If its edit breaks the gate, the producer's version is put back
   preview   news_brief.py --placeholder + sync + hyperframes check + snapshots of every scene
   review1   reviewer (separate session) BEFORE the paid voice take: pass / fix (one round) / block (held for Michael)
   voice     one HeyGen take in Michael's cloned voice (nested claude with the HeyGen MCP), slowed to 0.92
@@ -25,7 +27,7 @@ One edition (stages resume after a crash; state in runs/<date>/stages.json):
 Usage:
   python3 -I agents/ai-tech-news/agent.py install | uninstall
   python3 -I agents/ai-tech-news/agent.py event edition [{"date": "2026-12-23", "dry_run": true}]
-  python3 -I agents/ai-tech-news/agent.py event comments | stats | learn
+  python3 -I agents/ai-tech-news/agent.py event comments | stats | learn | scout
   python3 -I agents/ai-tech-news/agent.py tick | status | pause | resume
   python3 -I agents/ai-tech-news/agent.py approve <date>     publish a video the reviewer held (Michael's override)
 """
@@ -57,6 +59,8 @@ CLAUDE = os.path.expanduser("~/.local/bin/claude")
 NODE_BIN = os.path.expanduser("~/.local/node/bin")
 MODEL = os.environ.get("AITN_MODEL", "claude-sonnet-5-5")
 EDITION_AT = "08:40"
+SCOUT_AT = "07:50"          # checked daily; the scout runs only when competitors.md is 7+ days old (no model otherwise)
+SCOUT_EVERY_DAYS = 7
 SLOTS = ["12:30", "20:30"]
 PACE = "0.92"
 MAX_ATTEMPTS = 3
@@ -110,6 +114,8 @@ def db():
     """)
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
               ("schedule:edition", "edition", next_daily(EDITION_AT), EDITION_AT, "{}"))
+    c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
+              ("schedule:scout", "scout", next_daily(SCOUT_AT), SCOUT_AT, "{}"))
     c.commit()
     return c
 
@@ -148,6 +154,12 @@ def prompt_for(role, task):
     extra = ""
     if role in ("producer", "reviewer"):
         extra += "\n### memory/playbook.md (the format)\n" + read(os.path.join(MEM, "playbook.md"))
+    if role in ("producer", "scout"):
+        extra += ("\n### memory/competitors.md (what works for other tech-news accounts; learn patterns, never copy)\n"
+                  + (read(os.path.join(MEM, "competitors.md")) or "(not scouted yet)"))
+    if role == "editor":
+        extra += ("\n### memory/humanizer-guide.md (the humanizer skill)\n"
+                  + (read(os.path.join(MEM, "humanizer-guide.md")) or "(missing: use the patterns in your role file)"))
     return """You are the {role} of Michael's always-on agent ai-tech-news. Current time (Singapore): {now}
 Follow the shared rules and your role file exactly.
 
@@ -358,6 +370,43 @@ def st_gate(c, date, rd, vd):
     return res
 
 
+def st_humanize(c, date, rd, vd):
+    """Editor session: a humanizer pass on the spoken lines, the cover headline and the note. Facts stay; if the
+    edited files break the gate, the program puts the producer's versions back."""
+    keep = {f: read(os.path.join(vd, f)) for f in ("brief.json", "post.md")}
+    task = "Video folder: %s\nDo the humanizer pass on brief.json (say, head, head_accent) and post.md." % vd
+    try:
+        res = run_claude(c, "edition:" + date, "editor", task,
+                         ["Read(%s)" % R(RUNTIME + "/**"), "Edit(%s)" % R(vd + "/brief.json"), "Edit(%s)" % R(vd + "/post.md")],
+                         timeout=900, turns=40)
+    except Exception as e:   # a failed polish never stops the edition
+        for f, t in keep.items():
+            open(os.path.join(vd, f), "w").write(t)
+        return "skipped: %s" % str(e)[:150]
+    g = st_gate(c, date, rd, vd)
+    if not g["ok"]:
+        for f, t in keep.items():
+            open(os.path.join(vd, f), "w").write(t)
+        st_gate(c, date, rd, vd)
+        return "reverted (gate: %s)" % "; ".join(g["issues"][:3])
+    json.dump(res, open(os.path.join(rd, "humanize.json"), "w"), ensure_ascii=False, indent=1)
+    return "changed %s lines" % res.get("changed")
+
+
+def scout(c, events):
+    comp = os.path.join(MEM, "competitors.md")
+    forced = any(e["id"].startswith("manual:") for e in events)
+    if not forced and os.path.exists(comp) and \
+            (dt.datetime.now().timestamp() - os.path.getmtime(comp)) < SCOUT_EVERY_DAYS * 86400 - 3600:
+        return   # fresh enough: no model started
+    task = "Do this week's scouting and rewrite %s. Our own videos so far: %s/videos.md" % (comp, LOG)
+    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ + ["computer"]] + \
+              ["Read(%s)" % R(RUNTIME + "/**"), "Edit(%s)" % R(comp)]
+    res = run_claude(c, "scout", "scout", task, allowed, chrome=True, timeout=1800, turns=120)
+    if res.get("message"):
+        notify(c, "🔭 " + res["message"])
+
+
 def scene_times(vd):
     tm = json.load(open(os.path.join(vd, "timing.json")))
     return [0.0] + [round(max(l["start"] + 0.5, l["end"] - 0.15), 2) for l in tm["lines"]]
@@ -544,6 +593,8 @@ def edition(c, ev):
             if not g["ok"]:
                 raise Hold("gate still failing after two fixes: " + "; ".join(g["issues"][:5]))
             mark(rd, "gate")
+        if "humanize" not in s:
+            mark(rd, "humanize", st_humanize(c, date, rd, vd))
         if "review1" not in s:
             sheets = st_preview(c, date, rd, vd)
             r = review(c, date, rd, vd, "preview", sheets)
@@ -657,6 +708,8 @@ def work(c):
                 comments(c, evs)
             elif kind == "stats":
                 stats(c, evs)
+            elif kind == "scout":
+                scout(c, evs)
             c.execute("UPDATE inbox SET status='done', done=?, error=NULL WHERE id IN (%s)" % ",".join("?" * len(ids)), [fmt(now())] + ids)
         except Exception as e:
             err = str(e)[:500]
@@ -726,6 +779,9 @@ def install():
     for f in glob.glob(os.path.join(HERE, "memory", "*.md")):
         shutil.copy2(f, os.path.join(MEM, os.path.basename(f)))
     shutil.copy2(os.path.join(REPO, "avatar-video", "brand", "TECH-NEWS-PLAYBOOK.md"), os.path.join(MEM, "playbook.md"))
+    hum = os.path.expanduser("~/.claude/skills/humanizer/SKILL.md")   # Michael's user skill: copied to the runtime, never into the repo
+    if os.path.exists(hum):
+        shutil.copy2(hum, os.path.join(MEM, "humanizer-guide.md"))
     if not os.path.exists(os.path.join(MEM, "lessons.md")):
         open(os.path.join(MEM, "lessons.md"), "w").write("# Lessons (the analyst rewrites this)\n(none yet: no ai-tech-news note has 72 h numbers)\n")
     for f in ("videos.md", "stats.md", "replies.md"):

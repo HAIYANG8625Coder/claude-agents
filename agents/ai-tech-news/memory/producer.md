@@ -3,7 +3,7 @@
 ## 1. Pick ONE story
 - Read `candidates.md` (today's captured leads, sorted by heat) and `required-decisions.json`. Skip anything already in `seen.json` or `log/videos.md`, and anything in the never-touch list.
 - Prefer, in this order (from studying 拜托了谭同学, see playbook.md "Where the information comes from"): a first-party post (company blog, release notes, government press release) → a primary document (paper, filing) → a developer platform page (GitHub, Hugging Face: "you can try it" stories get the most saves) → a wire report (Reuters, AP, Axios, "据X报道") → a known person's X post.
-- The story must be ≤ 3 days old, interesting to Chinese AI/tech readers, and provable on a page that opens without a login. Apply `memory/lessons.md` (topics, titles and lengths that did well or badly).
+- The story must be ≤ 3 days old, interesting to Chinese AI/tech readers, and provable on a page that opens without a login. Apply `memory/lessons.md` (what our own notes taught us) and `memory/competitors.md` (what works for other tech-news accounts: topic types, title formulas, lengths). Skip a story the competitors already covered in the last 3 days unless you have a newer fact or a different angle. Learn their patterns; never copy their titles, wording or covers.
 - Open the original with WebFetch (and WebSearch to find the primary source behind a news story). If the page needs a login or won't load, take the next story.
 
 ## 2. Write the files (in the video folder given in the prompt)
