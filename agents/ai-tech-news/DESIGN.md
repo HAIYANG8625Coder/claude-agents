@@ -1,6 +1,6 @@
 # Design: ai-tech-news
 
-ai-tech-news is an always-on agent that makes one short English AI or tech news video a day for Michael's TikTok, on the story most likely to get views, and posts it there. It also replies to comments, reads each note's numbers, studies other tech-news accounts, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-23 (after the TikTok account was handed over). **Since 2026-12-23 Michael wants no more Xiaohongshu videos from this agent** (`XHS_VIDEOS = False` in `agent.py`): the daily edition and its scout are off. The Xiaohongshu parts below describe that edition, which can be switched back on; notes already published still get their comment replies and numbers. [PLAN.md](PLAN.md) holds the decisions and the first-run notes, and [agent.py](agent.py) is the code.
+ai-tech-news is an always-on agent that makes one short English AI or tech news video a day for Michael's TikTok, on the story most likely to get views, and posts it there. It also replies to comments, reads each note's numbers, checks search demand and trends every morning, studies other tech-news accounts, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-24 (the agent runs the TikTok account on its own, profile included). **Since 2026-12-23 Michael wants no more Xiaohongshu videos from this agent** (`XHS_VIDEOS = False` in `agent.py`): the daily edition and its scout are off. The Xiaohongshu parts below describe that edition, which can be switched back on; notes already published still get their comment replies and numbers. [PLAN.md](PLAN.md) holds the decisions and the first-run notes, and [agent.py](agent.py) is the code.
 
 ## 1. What it can do
 
@@ -22,7 +22,7 @@ ai-tech-news is an always-on agent that makes one short English AI or tech news 
 | Learn from other accounts | The scout reads 拜托了谭同学 and the top 科技快讯 / AI新闻 / AI资讯 / 大模型 notes and writes `competitors.md`: what works, what flops, and which stories others covered in the last 3 days | weekly |
 | Take orders | `pause`, `resume`, `approve <date>`, `event <kind>` and `status` from the command line | any time |
 
-It never deletes or edits a published note, never follows, likes, DMs or reports anyone, never changes account settings, and never buys anything. Every role gets these rules in `memory/instructions.md`.
+It never deletes or edits a published note, never follows, likes, DMs or reports anyone, never changes account settings (one exception: the TikTok bio, name and pinned post, after the program checks them), and never buys anything. Every role gets these rules in `memory/instructions.md`.
 
 ## 2. Architecture
 
@@ -37,7 +37,7 @@ The agent follows the five parts from Anthropic's article [Building always-on ag
 
 **Inbox and worker.** Everything that should happen becomes a row in the SQLite `inbox`: a timer coming due, a command from Michael, or an approval. Event ids are unique, so a repeated event is ignored. launchd runs `agent.py tick` every 10 minutes. A tick fires the timers that are due, lets one worker (guarded by a file lock) handle pending rows, and then dispatches the outbox. A tick with nothing due starts no model and costs nothing. An event that fails three times is marked failed, and Michael gets a warning.
 
-**Timers.** Two timers repeat daily: `tiktok` at 08:10 (after the podcast agent's 07:30 run) , `tiktok-scout` at 08:05 and `tiktok-operator` at 07:40 (the scout skips without a model while its file is fresh). `edition` (08:40) and `scout` (07:50) are off with the Xiaohongshu videos. The scout check skips without a model unless `competitors.md` is at least 7 days old. Publishing a note adds one-off timers for comments and stats.
+**Timers.** Three timers repeat daily: `tiktok-operator` at 07:40, `tiktok-scout` at 08:05 and `tiktok` at 08:10 (after the podcast agent's 07:30 run; the scout skips without a model while its file is fresh). `edition` (08:40) and `scout` (07:50) are off with the Xiaohongshu videos. The scout check skips without a model unless `competitors.md` is at least 7 days old. Publishing a note adds one-off timers for comments and stats.
 
 **Outbox.** Roles never message Michael directly. The program writes rows to the `outbox`, and the dispatcher, the only code that reads the Telegram bot token, sends them through the Bot API: the video after publishing, holds with their reason, comments held for Michael, lessons, and failure warnings.
 
@@ -94,10 +94,10 @@ The program stays in charge from start to finish. A role gets one task, writes i
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/tiktok-dark.svg">
-  <img alt="The TikTok video: today's leads are scored and one story is picked, then the English video is written, gated, reviewed, voiced, rendered, reviewed again and posted; its numbers become lessons for the next pick" src="docs/tiktok.svg">
+  <img alt="The TikTok account: at 07:40 the operator reads the numbers, checks the market and writes today's brief; then today's leads are scored and one story is picked, then the English video is written, gated, reviewed, voiced, rendered, reviewed again and posted; its numbers become lessons for the next pick" src="docs/tiktok.svg">
 </picture>
 
-The `tiktok` timer fires at 08:10. The run has its own folder and stages (`runs/<date>-tiktok/`).
+The operator writes today's brief at 07:40, and the `tiktok` timer fires at 08:10. The run has its own folder and stages (`runs/<date>-tiktok/`).
 - **Its own story, picked for views.** The tiktok-producer scores the leads 0–2 on five points and must state the hook as one sentence of at most 14 words. The program rejects a story that scores 0 on "stops the scroll" or "matters to many people". If nothing qualifies, it skips the day and tells Michael.
 - **Short, hook first.** 75–120 spoken words (30–45 s), the surprise in the first scene, something useful at the end. The tiktok-writer works only from the quotes in `facts.json`. The surprise must come from the facts: no clickbait the video doesn't answer.
 - **Layout.** TikTok covers the bottom and the right edge of the screen, so the same design sits higher and the source chip is on the left (`"layout": "tiktok"` in `brief.json`). Captions are short groups of whole words. `{fifteen thousand|15,000}` lets the voice say words while the caption shows digits.
@@ -190,8 +190,9 @@ All paths except the first two and the tests are under `~/Library/Application Su
 ## 7. Cost and running time
 
 - An edition takes about 25–40 minutes and roughly US$3–6 of model time (Sonnet 5.5 for every role; set `AITN_MODEL` to change it), plus one HeyGen voice take. The TikTok version adds one more take and its own model time (the first test: 1 HeyGen credit and about US$2.85, with more fix rounds than usual).
+- An operator run costs about US$0.50 a day (first full run: $0.48), and a profile change about US$0.25.
 - A scout run costs about US$0.50 a week. Comment and stats runs are small. Ticks with nothing due are free.
-- The Mac must be awake at 08:40, with Chrome open and Claude in Chrome connected.
+- The Mac must be awake from 07:40, with Chrome open and Claude in Chrome connected.
 
 ## 8. Commands
 

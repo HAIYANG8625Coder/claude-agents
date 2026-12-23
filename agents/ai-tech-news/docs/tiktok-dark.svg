@@ -1,9 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 710" width="1200" height="710" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <defs><marker id="aink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ece8e1"/></marker><marker id="aaccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="agrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6a63"/></marker></defs>
-  <rect width="1200" height="520" fill="#0d1117"/>
-  <text x="40" y="48" font-size="25" font-weight="700" fill="#ece8e1">The TikTok video, every morning at 08:10</text>
+  <rect width="1200" height="710" fill="#0d1117"/>
+  <text x="40" y="48" font-size="25" font-weight="700" fill="#ece8e1">The TikTok account, every morning</text>
+  <rect x="40" y="80" width="1120" height="150" rx="14" fill="#1c1a17"/>
+  <text x="1130" y="114" font-size="19" font-weight="700" fill="#ece8e1" text-anchor="end">Plan the day, 07:40 (operator)</text>
+  <rect x="840" y="130" width="260" height="80" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
+  <text x="970" y="163.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Read our numbers</text>
+  <text x="970" y="193.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">find the one weak point</text>
+  <rect x="470" y="130" width="280" height="80" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
+  <text x="610" y="163.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Check the market</text>
+  <text x="610" y="193.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">search demand, trends</text>
+  <rect x="64" y="124" width="292" height="92" rx="12" fill="#6b4024"/>
+  <rect x="70" y="130" width="280" height="80" rx="9" fill="#3d2616" stroke="#f0883e" stroke-width="2.5"/>
+  <text x="210" y="163.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Today's brief</text>
+  <text x="210" y="193.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">directions, words, one hook</text>
+  <path d="M833,170 L757,170" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <path d="M463,170 L363,170" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <g transform="translate(0,190)">
   <rect x="40" y="80" width="1120" height="170" rx="14" fill="#1c1a17"/>
-  <text x="70" y="114" font-size="19" font-weight="700" fill="#ece8e1">Make it</text>
+  <text x="70" y="114" font-size="19" font-weight="700" fill="#ece8e1">Make it, 08:10</text>
   <rect x="64" y="134" width="232" height="98" rx="12" fill="#6b4024"/>
   <rect x="70" y="140" width="220" height="86" rx="9" fill="#3d2616" stroke="#f0883e" stroke-width="2.5"/>
   <text x="180" y="176.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Pick a story</text>
@@ -38,4 +53,6 @@
   <path d="M180,350 L180,233" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
   <text x="196" y="282" font-size="17" font-weight="400" fill="#aca69d">the next pick and script follow the lessons</text>
   <text x="40" y="490" font-size="17" font-weight="400" fill="#8f8a82">If no story is good enough, it skips the day and tells Michael.</text>
+  </g>
+  <path d="M240,216 L240,322" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
 </svg>
