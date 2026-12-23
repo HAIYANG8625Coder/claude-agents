@@ -333,7 +333,7 @@ class TikTok(Base):
         super().tearDown()
 
     def write(self, say="They sent about {fifteen thousand|15,000} messages. ", caption="Hook. AI clone of my voice.", tags="#AI #a #b", **k):
-        sc = [{"say": say + "word " * 12, "media": "assets/shots/1.png", "src": "Source: OpenAI"} for _ in range(6)]
+        sc = [{"say": say + "word " * (12 if i else 6), "media": "assets/shots/1.png", "src": "Source: OpenAI"} for i in range(6)]
         json.dump(dict({"lang": "en", "layout": "tiktok", "head": ["OpenAI agents"], "scenes": sc}, **k), open(self.tvd + "/brief.json", "w"))
         open(self.tvd + "/post.md", "w").write("# Caption\n%s\n\n%s" % (caption, tags))
 
@@ -348,7 +348,7 @@ class TikTok(Base):
         return {"published": True, "summary": "ok"}
 
     def go(self, **k):
-        a.tiktok(self.c, {"payload": json.dumps(dict({"date": D}, **k))})
+        a.tiktok(self.c, {"payload": json.dumps(dict({"date": D, "from": "xhs"}, **k))})
 
     def gate(self, **k):
         os.makedirs(self.tvd + "/assets/shots", exist_ok=True)
@@ -385,7 +385,7 @@ class TikTok(Base):
         self.at("2026-01-02 23:00")
         self.go()
         self.assertNotIn("tiktok-publisher", self.ran)
-        self.assertEqual(self.one("select due from timers where kind='tiktok'"), [("2026-01-03 08:00",)])
+        self.assertEqual(self.one("select due from timers where id like 'tiktok-post:%'"), [("2026-01-03 08:00",)])
         self.at("2026-01-03 08:00")
         open(a.PAUSED, "w").close()
         self.go()
@@ -400,9 +400,45 @@ class TikTok(Base):
                           (dict(head=["x" * 25]), "24"), (dict(layout=""), "layout")):
             self.assertIn(want, self.gate(**bad), bad)
 
+    def test_after_a_post_come_comments_and_numbers(self):
+        self.go()
+        self.assertEqual(self.one("select kind, count(*) from timers where kind in ('tiktok-comments','tiktok-stats') group by 1"),
+                         [("tiktok-comments", 5), ("tiktok-stats", 2)])
+        got = {}
+        a.run_claude = lambda c, ev, role, task, allowed, **k: got.update({role: (task, " ".join(allowed))}) or {}
+        a.tiktok_stats(self.c, [{"payload": json.dumps({"date": D, "mark": "24h"})}])
+        self.assertIn("24h", got["tiktok-analyst"][0])
+        self.assertNotIn("tiktok-lessons.md", got["tiktok-analyst"][1])
+        a.tiktok_stats(self.c, [{"payload": json.dumps({"date": D, "mark": "72h"})}])
+        self.assertIn("tiktok-lessons.md", got["tiktok-analyst"][1])
+        self.assertNotIn("computer", got["tiktok-analyst"][1])
+
+    def test_replies_stay_on_their_platform(self):
+        self.go()
+        ok = {"note": "Hook. AI clone of my voice.", "url": "https://www.tiktok.com/@x.y/video/123", "name": "sam", "comment": "is this ai?",
+              "reply": "Yes, the voice is an AI clone and the video is made with AI."}
+        bad = [dict(ok, name="b%d" % i, **b) for i, b in enumerate((
+            {"reply": "Follow me"}, {"reply": "They sent 9 messages"}, {"reply": "谢谢"}, {"reply": "I think so"}, {"reply": "x" * 151},
+            {"url": "https://www.tiktok.com/tiktokstudio/comment"}, {"comment": "should I buy the stock?"}))]
+        self.c.execute("insert into replies (key, date, note, url, name, comment, reply, status) values ('k', ?, 'n', 'u', 'x', 'c', 'r', 'ready')", (D,))
+        posted = []
+
+        def run(c, ev, role, task, allowed, **k):
+            if role == "tiktok-community":
+                self.assertNotIn("computer", " ".join(allowed))
+                return {"drafts": [ok] + bad}
+            self.assertEqual(role, "tiktok-replier")
+            posted.extend(json.loads(task.split("\n", 1)[1]))
+            return {"results": [{"id": r["id"], "posted": True} for r in posted]}
+        a.run_claude = run
+        a.tiktok_comments(self.c, [])
+        self.assertEqual([p["name"] for p in posted], ["sam"])
+        self.assertEqual(self.one("select status, count(*) from replies group by 1 order by 1"), [("held", len(bad)), ("posted", 1), ("ready", 1)])
+
     def test_edition_queues_it(self):
         for s in ("capture", "produce", "gate", "humanize", "review1", "voice", "render", "review2"):
             a.mark(self.rd, s)
+        a.mark(self.trd, "held", {"at": "pick", "why": "no story"})
         old = a.st_publish, a.log_video
         a.st_publish, a.log_video = lambda *x, **k: ({"title": "t"}, "2026-01-02 12:30"), lambda *x: None
         try:
@@ -410,6 +446,166 @@ class TikTok(Base):
         finally:
             a.st_publish, a.log_video = old
         self.assertEqual(self.one("select id, kind from inbox"), [("tiktok:" + D, "tiktok")])
+        self.assertIn('"from": "xhs"', self.one("select payload from inbox")[0][0])
+
+    def test_facts_corrections_go_to_their_owner(self):
+        self.verdicts = ["fix"]
+        calls = []
+
+        def run(c, ev, role, task, allowed, **k):
+            r = self.model(c, ev, role, task, allowed, **k)
+            if role == "tiktok-reviewer" and r["verdict"] == "fix":
+                r["issues"] = [{"where": "facts.json item 7", "fix": "risk score"}]
+            if role == "tiktok-producer":
+                calls.append(" ".join(allowed))
+                open(self.tvd + "/facts.json", "w").write("broken")
+                return {"ok": True}
+            return r
+        a.run_claude = run
+        self.go()
+        self.assertEqual(self.ran[:5], ["tiktok-writer", "tiktok-reviewer", "tiktok-producer", "tiktok-writer", "tiktok-reviewer"])
+        self.assertNotIn("brief.json", calls[0])
+        self.assertIn(self.Q, open(self.tvd + "/facts.json").read())     # a broken edit is put back
+        self.assertEqual(self.one("select count(*) from tiktok"), [(1,)])
+
+    def test_reviewer_sees_earlier_findings(self):
+        tasks = []
+
+        def run(c, ev, role, task, allowed, **k):
+            tasks.append(task)
+            return {"verdict": "fix", "issues": [{"where": "scene 4", "fix": "another agent's action"}]}
+        a.run_claude = run
+        for stage in ("preview", "final"):
+            a.review(self.c, D, self.trd, self.tvd, stage, [], role="tiktok-reviewer")
+        self.assertNotIn("another agent's action", tasks[0])
+        self.assertIn("another agent's action", tasks[1])
+
+    def test_operator_plans_and_sets_the_hour(self):
+        got = []
+
+        def run(c, ev, role, task, allowed, **k):
+            got.append((role, " ".join(allowed)))
+            open(a.MEM + "/tiktok-strategy.md", "w").write("PLAN-X")
+            open(a.MEM + "/tiktok-trends.md", "w").write("# TikTok brief 2026-01-02\nTREND-X")
+            return {"post_at": "12:15", "for_michael": ["bio"], "message": "m"}
+        a.run_claude = run
+        try:
+            a.tiktok_operator(self.c, [{"id": "schedule:x", "payload": "{}"}])
+            a.tiktok_operator(self.c, [{"id": "schedule:x", "payload": "{}"}])            # done today: no second model run
+            self.assertEqual([g[0] for g in got], ["tiktok-operator"])
+            self.assertNotIn("computer", got[0][1])
+            self.assertIn("PLAN-X", a.prompt_for("tiktok-writer", "t"))
+            a.run_claude = self.model
+            self.at("2026-01-02 09:00")
+            self.go()
+            self.assertNotIn("tiktok-publisher", self.ran)
+            self.assertEqual(self.one("select due from timers where id like 'tiktok-slot:%'"), [("2026-01-02 12:15",)])
+            self.at("2026-01-02 12:15")
+            self.go()
+            self.assertIn("tiktok-publisher", self.ran)
+            self.assertFalse(a.post_time("23:00") or a.post_time("now") or a.post_time("9:00"))
+        finally:
+            for f in (a.MEM + "/tiktok-strategy.md", a.MEM + "/tiktok-trends.md", a.STATE + "/tiktok-plan.json"):
+                if os.path.exists(f):
+                    os.remove(f)
+
+    def test_operator_runs_daily_and_plans_when_due(self):
+        got, ev, wrote = [], [{"id": "schedule:x", "payload": "{}"}], [True]
+
+        def run(c, ev, role, task, allowed, **k):
+            got.append(" ".join(allowed))
+            if wrote[0]:
+                open(a.MEM + "/tiktok-trends.md", "w").write("# TikTok brief %s\nTREND-X" % a.fmt(a.now())[:10])
+            return {"post_at": "now", "message": "m"}
+        a.run_claude = run
+        open(a.MEM + "/tiktok-strategy.md", "w").write("PLAN")
+        a.tiktok_operator(self.c, ev)
+        self.assertNotIn("tiktok-strategy.md", got[0].replace("Read(", ""))      # a fresh plan can't be edited
+        for role in ("tiktok-producer", "tiktok-writer"):
+            self.assertIn("TREND-X", a.prompt_for(role, "t"))
+        self.at("2026-01-03 07:40")
+        self.assertNotIn("TREND-X", a.prompt_for("tiktok-producer", "t"))       # yesterday's brief is dropped
+        os.utime(a.MEM + "/tiktok-strategy.md", (0, 0))
+        a.tiktok_operator(self.c, ev)
+        self.assertEqual(len(got), 2)
+        self.assertIn("Edit(%s)" % a.R(a.MEM + "/tiktok-strategy.md"), got[1])
+        self.at("2026-01-04 00:15")
+        a.tiktok_operator(self.c, [{"id": "manual:x", "payload": "{}"}])        # a run at night doesn't replace the morning's
+        self.assertEqual(json.load(open(a.STATE + "/tiktok-plan.json"))["day"], "")
+        self.at("2026-01-04 07:40")
+        wrote[0] = False
+        os.remove(a.MEM + "/tiktok-trends.md")
+        self.assertRaises(RuntimeError, a.tiktok_operator, self.c, ev)          # no brief: tried again, not marked done
+        self.assertEqual(json.load(open(a.STATE + "/tiktok-plan.json"))["day"], "")
+
+    def test_profile_changes_are_checked_and_applied_once(self):
+        got = []
+
+        def run(c, ev, role, task, allowed, **k):
+            got.append((role, task, " ".join(allowed)))
+            return {"results": [{"field": "bio", "applied": True, "old": "No bio"}]}
+        a.run_claude = run
+        good = "One sourced AI news story a day, in plain English"
+        for f, v in [("bio", "x" * 81), ("bio", "Visit www.x.com"), ("bio", "DM @me"), ("bio", "每日AI新闻"), ("bio", "I think AI is great"),
+                     ("bio", "a\nb"), ("bio", "The official AI news"), ("bio", 5), ("name", "AI News"), ("name", "Michael OpenAI"), ("pin", "https://evil.com/video/1")]:
+            self.assertTrue(a.profile_problem(self.c, f, v), (f, v))
+        self.assertIsNone(a.profile_problem(self.c, "name", "Michael | AI News"))
+        self.assertIsNone(a.profile_problem(self.c, "pin", "https://www.tiktok.com/@me/video/123"))
+        self.assertEqual(a.tiktok_profile(self.c, {"bio": "www.x.com"}), [])
+        open(a.PAUSED, "w").close()
+        self.assertEqual(a.tiktok_profile(self.c, {"bio": good}), [])
+        os.remove(a.PAUSED)
+        self.assertEqual(got, [])
+        out = a.tiktok_profile(self.c, {"bio": good, "username": "x", "why": "w"})
+        self.assertIn("已改", out[0])
+        self.assertIn(good, got[0][1])
+        self.assertNotIn("username", got[0][1])
+        self.assertNotIn("Web", got[0][2])
+        self.assertNotIn("javascript", got[0][2])
+        self.assertEqual(a.tiktok_profile(self.c, {"bio": good + "!"}), [])     # once in 7 days
+        self.at("2026-01-10 12:00")
+        a.run_claude = lambda *x, **k: {"results": [{"field": "bio", "applied": False, "untouched": True, "why": "human check"}]}
+        self.assertIn("human check", a.tiktok_profile(self.c, {"bio": good + "!"})[0])
+        self.assertIsNone(a.profile_problem(self.c, "bio", good + "!"))          # nothing was saved: may be tried again
+
+        def crash(*x, **k):
+            raise RuntimeError("boom")
+        a.run_claude = crash
+        self.assertIn("没确认", a.tiktok_profile(self.c, {"bio": good + "!"})[0])
+        self.assertEqual(self.one("select status from profile where status!='refused' order by id"), [("applied",), ("untouched",), ("unclear",)])
+
+    def test_no_xiaohongshu_videos(self):
+        self.assertEqual(self.one("select id from timers where status='active' and daily_at is not null order by id"),
+                         [("schedule:tiktok",), ("schedule:tiktok-operator",), ("schedule:tiktok-scout",)])
+
+    def test_own_story(self):
+        good = {"hook": "An AI planned a wedding at work.", "scores": [2, 2, 1, 1, 2], "url": "https://openai.com/r", "source_type": "first-party"}
+        picks, tasks = [dict(good, scores=[0, 2, 2, 2, 2]), good], []
+
+        def run(c, ev, role, task, allowed, **k):
+            if role == "tiktok-producer":
+                self.ran.append(role)
+                tasks.append(task)
+                json.dump(picks.pop(0), open(self.tvd + "/pick.json", "w"))
+                json.dump([{"fact": "x", "url": "https://openai.com/r", "quote": self.Q}] * 4, open(self.tvd + "/facts.json", "w"))
+                return {"ok": True}
+            return self.model(c, ev, role, task, allowed, **k)
+        old = a.st_capture, a.st_shoot
+        a.run_claude, a.st_capture = run, lambda *x: self.ran.append("capture")
+
+        def shoot(*x):
+            os.makedirs(self.tvd + "/assets/shots", exist_ok=True)
+            open(self.tvd + "/assets/shots/1.png", "w").close()
+            return "ok"
+        a.st_shoot = shoot
+        try:
+            a.tiktok(self.c, {"payload": json.dumps({"due": D + " 08:10", "timer": "schedule:tiktok"})})
+        finally:
+            a.st_capture, a.st_shoot = old
+        self.assertEqual(self.ran[:4], ["capture", "tiktok-producer", "tiktok-producer", "tiktok-writer"])
+        self.assertIn("take another story", tasks[1])
+        self.assertIn("capture", a.done_stages(self.rd))      # the Chinese edition reuses it
+        self.assertEqual(self.one("select date from tiktok"), [(D,)])
 
 
 if __name__ == "__main__":

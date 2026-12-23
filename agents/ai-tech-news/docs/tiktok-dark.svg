@@ -1,44 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <defs><marker id="aink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ece8e1"/></marker><marker id="aaccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="agrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6a63"/></marker></defs>
-  <rect width="1200" height="560" fill="#0d1117"/>
-  <text x="40" y="48" font-size="25" font-weight="700" fill="#ece8e1">One story, two versions</text>
-  <rect x="40" y="80" width="1120" height="150" rx="14" fill="#1c1a17"/>
-  <text x="70" y="114" font-size="19" font-weight="700" fill="#ece8e1">Chinese edition → Xiaohongshu</text>
-  <rect x="70" y="130" width="300" height="80" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
-  <text x="220" y="163.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Story, facts, screenshots</text>
-  <text x="220" y="193.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">one original source</text>
-  <rect x="450" y="130" width="300" height="80" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
-  <text x="600" y="163.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Two reviews + voice</text>
-  <text x="600" y="193.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">Chinese video</text>
-  <rect x="830" y="130" width="300" height="80" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
-  <text x="980" y="163.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Xiaohongshu</text>
-  <text x="980" y="193.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">12:30, 20:30 or at once</text>
-  <path d="M376,170 L443,170" fill="none" stroke="#ece8e1" stroke-width="2" marker-end="url(#aink)"/>
-  <path d="M756,170 L823,170" fill="none" stroke="#ece8e1" stroke-width="2" marker-end="url(#aink)"/>
-  <rect x="40" y="290" width="1120" height="170" rx="14" fill="#1c1a17"/>
-  <text x="1130" y="326" font-size="19" font-weight="700" fill="#ece8e1" text-anchor="end">English version → TikTok</text>
-  <rect x="64" y="344" width="212" height="98" rx="12" fill="#6b4024"/>
-  <rect x="70" y="350" width="200" height="86" rx="9" fill="#3d2616" stroke="#f0883e" stroke-width="2.5"/>
-  <text x="170" y="386.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Write</text>
-  <text x="170" y="416.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">rewritten in English</text>
-  <rect x="310" y="350" width="180" height="86" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
-  <text x="400" y="386.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Gate</text>
-  <text x="400" y="416.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">program checks</text>
-  <rect x="530" y="350" width="180" height="86" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
-  <text x="620" y="386.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Review 1</text>
-  <text x="620" y="416.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">before the voice</text>
-  <rect x="750" y="350" width="180" height="86" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
-  <text x="840" y="386.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Voice, render</text>
-  <text x="840" y="416.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">review 2</text>
-  <rect x="964" y="344" width="172" height="98" rx="12" fill="#6b4024"/>
-  <rect x="970" y="350" width="160" height="86" rx="9" fill="#3d2616" stroke="#f0883e" stroke-width="2.5"/>
-  <text x="1050" y="386.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">TikTok</text>
-  <text x="1050" y="416.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">AI label on</text>
-  <path d="M276,393 L303,393" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
-  <path d="M496,393 L523,393" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
-  <path d="M716,393 L743,393" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
-  <path d="M936,393 L963,393" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
-  <path d="M170,216 L170,343" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
-  <text x="186" y="268" font-size="17" font-weight="400" fill="#aca69d">same facts and screenshots, after the Chinese note is published or scheduled</text>
-  <text x="40" y="500" font-size="17" font-weight="400" fill="#8f8a82">The English version has its own folder and stages. If it fails or is held, the Chinese note is not affected.</text>
+  <rect width="1200" height="520" fill="#0d1117"/>
+  <text x="40" y="48" font-size="25" font-weight="700" fill="#ece8e1">The TikTok video, every morning at 08:10</text>
+  <rect x="40" y="80" width="1120" height="170" rx="14" fill="#1c1a17"/>
+  <text x="70" y="114" font-size="19" font-weight="700" fill="#ece8e1">Make it</text>
+  <rect x="64" y="134" width="232" height="98" rx="12" fill="#6b4024"/>
+  <rect x="70" y="140" width="220" height="86" rx="9" fill="#3d2616" stroke="#f0883e" stroke-width="2.5"/>
+  <text x="180" y="176.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Pick a story</text>
+  <text x="180" y="206.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">scored for views</text>
+  <rect x="340" y="140" width="200" height="86" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
+  <text x="440" y="176.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Write</text>
+  <text x="440" y="206.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">hook first, 30-45 s</text>
+  <rect x="590" y="140" width="200" height="86" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
+  <text x="690" y="176.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Gate, review 1</text>
+  <text x="690" y="206.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">before the voice</text>
+  <rect x="840" y="140" width="290" height="86" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
+  <text x="985" y="176.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Voice, render, review 2</text>
+  <text x="985" y="206.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">cloned voice</text>
+  <path d="M296,183 L333,183" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <path d="M546,183 L583,183" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <path d="M796,183 L833,183" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <rect x="40" y="300" width="1120" height="150" rx="14" fill="#1c1a17"/>
+  <text x="1130" y="334" font-size="19" font-weight="700" fill="#ece8e1" text-anchor="end">Learn from it</text>
+  <rect x="834" y="344" width="272" height="92" rx="12" fill="#6b4024"/>
+  <rect x="840" y="350" width="260" height="80" rx="9" fill="#3d2616" stroke="#f0883e" stroke-width="2.5"/>
+  <text x="970" y="383.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Post on TikTok</text>
+  <text x="970" y="413.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">AI label on</text>
+  <rect x="470" y="350" width="280" height="80" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
+  <text x="610" y="383.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Read the numbers</text>
+  <text x="610" y="413.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">after 24 h and 72 h</text>
+  <rect x="70" y="350" width="280" height="80" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
+  <text x="210" y="383.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Lessons</text>
+  <text x="210" y="413.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">one experiment at a time</text>
+  <path d="M970,232 L970,343" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <path d="M833,390 L757,390" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <path d="M463,390 L357,390" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <path d="M180,350 L180,233" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="196" y="282" font-size="17" font-weight="400" fill="#aca69d">the next pick and script follow the lessons</text>
+  <text x="40" y="490" font-size="17" font-weight="400" fill="#8f8a82">If no story is good enough, it skips the day and tells Michael.</text>
 </svg>

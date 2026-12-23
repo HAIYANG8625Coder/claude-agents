@@ -21,7 +21,7 @@ claude-agents/
 │  ├─ stats-agent/                   PLAN.md, agent.py, memory/instructions.md
 │  ├─ ai-podcast/                    PLAN.md, podcast.py, capture.py, ledger.py, tts.py, sources.json, memory/
 │  ├─ sg-podcast/                    the same agent for Singapore news (own sources, rules and 07:30 timer)
-│  └─ ai-tech-news/                  PLAN.md, DESIGN.md (+ docs/ charts), agent.py, test_agent.py, memory/ (shared rules + producer, editor, reviewer, publisher, community, replier, analyst, scout, tiktok-writer, tiktok-reviewer, tiktok-publisher)
+│  └─ ai-tech-news/                  PLAN.md, DESIGN.md (+ docs/ charts), agent.py, test_agent.py, memory/ (shared rules + producer, editor, reviewer, publisher, community, replier, analyst, scout, and ten tiktok-* roles)
 ├─ .claude/skills/, .claude/agents/  links into plugins/ (so this folder loads them with plain names),
 │                                    plus HeyGen's third-party skills pinned in skills-lock.json
 ├─ x-assistant/                      data for x-assistant: playbook, posts log, cards
@@ -129,7 +129,9 @@ The AI podcast pipeline pointed at Singapore: 15 government newsrooms, local and
 
 ## AI tech news videos (`agents/ai-tech-news`)
 
-Every morning at 08:40 it reuses the AI podcast's capture (113 sources, 72 h window). A producer picks one story and traces it to the original post, document or developer page; a news report needs a written reason. It writes the facts with verbatim quotes, the screenshots, the `news-brief` video and the note. Then:
+It runs my TikTok account: every morning at 08:10 it scores the leads for views, picks one story, makes a 30–45 s English video in my cloned voice, has it reviewed twice and posts it with the AI label on. It reads watch time and followers, turns them into lessons for the next video, studies other AI news accounts and answers comments. An operator role runs the account every day at 07:40: it reads the numbers, finds the weak point, checks search demand and trends, gives the day's direction, plans the channel every 3 days and keeps the bio, name and pinned post current.
+
+The Xiaohongshu edition is switched off since 2026-12-23 (`XHS_VIDEOS` in `agent.py`). When it is on: every morning at 08:40 it reuses the AI podcast's capture (113 sources, 72 h window). A producer picks one story and traces it to the original post, document or developer page; a news report needs a written reason. It writes the facts with verbatim quotes, the screenshots, the `news-brief` video and the note. Then:
 - a program gate checks lengths, shots, highlights and the AI label;
 - an editor does a humanizer pass on the script, cover and note (facts unchanged, never an opinion in his voice);
 - a separate reviewer checks facts, tone, banned topics, screens and the cover **before** the HeyGen voice take, and again on the final render;
@@ -137,8 +139,6 @@ Every morning at 08:40 it reuses the AI podcast's capture (113 sources, 72 h win
 - a read-only community role drafts replies to comments at +1/+3/+8/+24/+48 h (never at night), the program checks them, and a separate replier posts them (at most 15, facts only); anything risky is held for me on Telegram;
 - an analyst reads the 24 h / 72 h numbers and rewrites `lessons.md`, one experiment at a time, which the next producer must follow.
 - a scout studies other tech-news accounts weekly (谭同学 and top 科技快讯 / AI新闻 notes) and writes `competitors.md`: what works, what flops and what was covered in the last 3 days.
-
-After the Chinese note, it posts an English version of the same story on TikTok: rewritten from the original English quotes, voiced, reviewed twice, AI label on.
 
 A failed review holds the video. `pause` / `resume` stop and restart posting and replies; `approve <date>` continues a held video. `python3 -I agents/ai-tech-news/agent.py install` copies it (with its own copy of the skill scripts and node_modules) to `~/Library/Application Support/ai-tech-news/`. Details: [agents/ai-tech-news/PLAN.md](agents/ai-tech-news/PLAN.md); how it works, with architecture and sequence charts: [agents/ai-tech-news/DESIGN.md](agents/ai-tech-news/DESIGN.md).
 

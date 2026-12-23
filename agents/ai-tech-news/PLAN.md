@@ -10,15 +10,15 @@ On 2026-12-22 Michael chose:
 - **automatic comment replies**, inside the community rules.
 - **one video a day in his HeyGen voice.**
 
-On 2026-12-23 he asked for the content on TikTok too, in English. It is an extra version of each day's story; Xiaohongshu stays as it was.
+On 2026-12-23 he asked for the content on TikTok too, in English. The same day he handed the whole TikTok account over with one goal, more views, and said this agent doesn't need to post Xiaohongshu videos any more. So the daily edition is off (`XHS_VIDEOS = False`), and TikTok picks its own story.
 
 ## The five parts
 
 | Part | Here |
 |---|---|
-| Inbox | SQLite `inbox`. Event kinds: `edition`, `tiktok`, `comments`, `stats`, `learn`. `agent.py event <kind>` and the scheduler only write rows. One worker (file lock) handles them. Ids are unique, so a repeat is ignored. An edition resumes from its last finished stage (`runs/<date>/stages.json`) |
+| Inbox | SQLite `inbox`. Event kinds: `edition`, `tiktok`, `tiktok-comments`, `tiktok-stats`, `tiktok-scout`, `tiktok-operator`, `comments`, `stats`, `learn`. `agent.py event <kind>` and the scheduler only write rows. One worker (file lock) handles them. Ids are unique, so a repeat is ignored. An edition resumes from its last finished stage (`runs/<date>/stages.json`) |
 | Timers | `edition` daily at 08:40 (after sg-podcast at 07:30, so two heavy jobs never overlap). When a note is scheduled, the run adds `comments` at +1, +3, +8, +24 and +48 h, and `stats` at +24 h and +72 h. launchd ticks every 10 min; a tick with nothing due starts no model |
-| Memory | `memory/instructions.md` holds the shared hard limits. There is one file per role: `producer.md`, `editor.md`, `reviewer.md`, `publisher.md`, `community.md`, `replier.md`, `analyst.md`, `scout.md`, `tiktok-writer.md`, `tiktok-reviewer.md` and `tiktok-publisher.md`. `humanizer-guide.md` is copied from Michael's humanizer skill at install. `competitors.md` is written by the scout. `playbook.md` is the repo's TECH-NEWS-PLAYBOOK. **`lessons.md`** is rewritten by the analyst from the numbers and loaded into every producer and reviewer run. Logs: `log/videos.md`, `log/stats.md`, `log/replies.md`, `state/seen.json` |
+| Memory | `memory/instructions.md` holds the shared hard limits. There is one file per role: `producer.md`, `editor.md`, `reviewer.md`, `publisher.md`, `community.md`, `replier.md`, `analyst.md`, `scout.md`, ten `tiktok-*.md` role files. `humanizer-guide.md` is copied from Michael's humanizer skill at install. `competitors.md` is written by the scout. `playbook.md` is the repo's TECH-NEWS-PLAYBOOK. **`lessons.md`** is rewritten by the analyst from the numbers and loaded into every producer and reviewer run. Logs: `log/videos.md`, `log/stats.md`, `log/replies.md`, `state/seen.json` |
 | Permissions | Each role is its own `claude -p`, and **no role gets Bash**. The producer writes only its video folder and can use the web. The reviewer only reads and uses WebFetch, and writes nothing. The publisher and replier can click in Chrome but write no files. The community, analyst and scout roles only read Chrome. The program does every capture, screenshot, render, ffmpeg run and Telegram send. The Telegram token and the voice id never enter a role's prompt (the voice id goes only to the one-call HeyGen relay, and sits in a private folder that every role is denied) |
 | Outbox | SQLite `outbox`, sent by the dispatcher through the Telegram Bot API (never the plugin). It sends: the video and slot after each publish, holds with the reason, comments held for Michael, stats lessons, and failure warnings |
 
@@ -44,17 +44,28 @@ publish   publisher (Chrome): no duplicate title, next free slot 12:30 / 20:30 (
           title, body, topics, 笔记含AI合成内容, 定时发布 → timers for comments and stats → Telegram with the video
 ```
 
-## The English version (TikTok)
+## The TikTok video
 ```
-queue     when the Chinese note is published or scheduled (event `tiktok`, next tick)
-write     tiktok-writer: English brief.json + post.md from the same facts.json quotes and screenshots
+pick      08:10, tiktok-producer: scores the leads for views, traces the winner to its original → pick.json, facts.json, shots.json
+write     tiktok-writer: 30–45 s script, hook in the first scene → brief.json + post.md
 gate      program: English checks (words, headline ≤24, numbers as {spoken|shown}, no Chinese, no opinion, AI clone line, 3–5 hashtags)
 review 1  tiktok-reviewer, before the voice → one more HeyGen take → render → review 2
 publish   tiktok-publisher: TikTok Studio, posted at once, AI-generated content on (22:30–08:00 waits for 08:00)
 ```
-It has its own folder (`runs/<date>-tiktok/`) and holds (`approve <date>-tiktok`), so it can't disturb the Chinese note. No comment replies or numbers on TikTok yet. The agent never deletes posts (Michael had his older short-drama posts removed on 2026-12-23, outside the agent).
+It has its own folder (`runs/<date>-tiktok/`) and holds (`approve <date>-tiktok`). It also has: numbers at +24/+72 h and lessons (tiktok-analyst), comment replies in English at +3/+8/+24/+48/+72 h (tiktok-community, program check, tiktok-replier), and a weekly scout (tiktok-scout). Only the first scout has run for real so far. The agent never deletes posts (Michael had his older short-drama posts removed on 2026-12-23, outside the agent).
 
 First test, 2026-12-23: the OpenAI story from 22 Dec in English, 52.8 s, both reviews passed after five fix rounds. The reviewer caught "lead agent" sounding like a human manager. The agent then posted it itself at 00:57, after Michael said yes. TikTok shows a new post as Private with "Content under review" at first; the agent leaves that alone.
+
+On 2026-12-23 Michael also asked for a professional TikTok operator: `tiktok-operator` plans the channel every 3 days (`tiktok-strategy.md`), and the other TikTok roles follow it.
+
+On 2026-12-24 he asked for a professional operator with market data and trends, and for the agent to run the account, profile included, on its own. The operator now works **every day at 07:40**, before the video:
+- it reads every post's numbers (`log/tiktok-daily.md`) and names the one weak point: reach, hook, pace, value or promise;
+- it checks demand: Creator Search Insights (`tiktok.com/csi/search?keyword=`, works on desktop), Google Trends, Creative Center's top hashtags, and the day's AI stories. TikTok's `/tag/` pages showed a human check, so it doesn't use them;
+- it writes today's brief, `memory/tiktok-trends.md` (story directions, search words, one hook idea). The producer and writer load it only on its own date; without one the video is made as before;
+- it logs each decision and later its result in `log/tiktok-decisions.md`, and rewrites the channel plan when it is 3 days old;
+- it may propose a bio, name or pinned post. It reads the open web, so it can't click: the program checks the text (length, no links, no company names, one change per field in 7 days) and `tiktok-profile` applies it. On the first run TikTok showed a human check on the profile page: the role stopped, nothing changed, and it may try again the next day. The old value is kept in the `profile` table, and Telegram gets every change. Username, picture, login, privacy and security stay with Michael.
+
+The same day a posted video had a wrong line (an agent scoring "its own" action; the source says another agent's). An early review had caught it and a later rewrite brought it back. Michael had it deleted and reposted. Since then each review gets the list of earlier findings, the reviewer checks every spoken claim against the source, and a script has at most 3 numbers.
 
 ## Learning from competitors (the scout)
 Our own notes are too few to learn from alone, so a **scout** role studies other tech-news accounts once a week. The timer checks daily at 07:50, and the scout starts a model only when `competitors.md` is 7+ days old; `event scout` forces a run.
@@ -84,7 +95,7 @@ This follows the "competitor breakdown" (对标拆解) step in the XHS operation
   - answers come only from `facts.json`;
   - anything personal, angry, commercial, legal or uncertain is held for Michael on Telegram.
 - **Commands:**
-  - `agent.py pause` stops all publishing and replies (the video is still made and held);
+  - `agent.py pause` stops all publishing, replies and profile changes (the video is still made and held);
   - `agent.py resume` starts them again;
   - `agent.py approve <date>` continues a held video and skips only the check that held it.
 
