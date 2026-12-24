@@ -187,6 +187,7 @@ Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edit
 | `avatar-video/brand/product-intro/muse/` | Preset J's worked example: the Meta Muse intro video's `intro.json`, `scenes.html` and `beats.js` |
 | `avatar-video/brand/product-intro/personal-site/` | Preset J with the real product full screen: the personal-site tutorial's `intro.json` (with `"clip"`), `scenes.html`, `beats.js` and `record.json` |
 | `avatar-video/brand/DESIGN.md` | Video look: colors, safe zones, captions, the 3 effects, style presets A–M |
+| `avatar-video/brand/AI-WIKI.md` | How the video skills use Michael's private AI wiki: background before research, never the proof; skipped when the wiki isn't there |
 | `avatar-video/brand/EXPLAINER-PLAYBOOK.md` | How the deep-dive format works (learned from a Xiaohongshu AI creator, 2026-11-15) |
 | `avatar-video/videos.md` | Every video made (avoids repeats, notes what to improve) |
 | `.claude/skills/hyperframes*`, `media-use`, `heygen-*` | Third-party skills from HeyGen, pinned in `skills-lock.json` |

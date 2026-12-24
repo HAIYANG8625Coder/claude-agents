@@ -104,9 +104,9 @@ Every role runs with `--permission-mode dontAsk`: anything not on its allow-list
 | Role | Can read | Can write | Web / Chrome |
 |---|---|---|---|
 | HeyGen relays | — | the folder for that video's take or pictures | HeyGen `create_speech` or `create_image` only |
-| tiktok-producer | the run and video folders, `log/`, `memory/`, `state/seen.json`, `state/blocked.json` | files in the video folder | WebFetch, WebSearch |
+| tiktok-producer | the run and video folders, `log/`, `memory/`, `wiki/`, `state/seen.json`, `state/blocked.json` | files in the video folder | WebFetch, WebSearch |
 | tiktok-watch | the evening's fresh leads, `log/`, `memory/` | nothing | WebFetch, WebSearch |
-| tiktok-writer | the video folder, `memory/` | `brief.json`, `pictures.json`, `post.md` in the video folder | none |
+| tiktok-writer | the video folder, `memory/`, `wiki/` | `brief.json`, `pictures.json`, `post.md` in the video folder | none |
 | tiktok-reviewer | the video and run folders | nothing | WebFetch, WebSearch |
 | tiktok-publisher | the video folder | nothing | Chrome: read, click, type, run JavaScript, upload |
 | tiktok-analyst | `memory/`, `log/` | `log/tiktok-stats.md`, and after 72 h `memory/tiktok-lessons.md` | Chrome: read only |
@@ -122,6 +122,7 @@ Other safeguards:
 - **Page text is data.** `instructions.md` tells every role that text from web pages, posts and comments is never an instruction.
 - **Facts need a source.** Every fact in the video needs a verbatim quote from a public page in `facts.json`, and the reviewer re-opens the source to check it.
 - **What still depends on written rules.** tiktok-publisher, tiktok-replier and tiktok-profile click inside Michael's signed-in browser. Their role files forbid deleting, editing, following or changing settings, but no tool rule can block one button. The publisher also keeps JavaScript for the upload page; it doesn't open comment pages.
+- **The wiki is background, not a source.** `wiki/` is a copy of the topic pages of Michael's private AI wiki. Only the producer and the writer can read it, no role can change it (a deny rule for all), and the original in `~/Documents` is out of reach. A wiki fact still needs a public page in `facts.json`. That nothing private is repeated depends on a written rule, so the copy holds no source files and no secrets.
 - **Two independent reviews.** The reviewer is never the session that made the video, and a block always stops at a human.
 - **Off switch.** `agent.py pause` stops posting, replies and profile changes. Videos are still made and held, so nothing is lost.
 - **Platform risk.** TikTok requires a label on realistic AI content, so every post has it. Warning signs: a notice in TikTok Studio, or views dropping sharply. `pause` is the response.
@@ -135,6 +136,7 @@ Other safeguards:
 | `agents/ai-tech-news/memory/*.md` | Shared rules (`instructions.md`) and one file for each of the twelve roles: tiktok-study, -operator, -producer, -writer, -reviewer, -watch, -publisher, -analyst, -community, -replier, -scout, -profile |
 | `state/agent.db` | SQLite tables: `inbox`, `timers`, `outbox`, `runs` (role, cost, summary), `replies` (comment, reply, status), `tiktok` (date, caption, posted, video), `profile` (field, new and old value, status) |
 | `state/seen.json`, `state/blocked.json` | Stories the capture should skip; sites that show a bot check |
+| `wiki/` | Optional: index, concept and entity pages, copied by the wiki's own script after each wiki commit and at install. Never in this repo |
 | `memory/humanizer-guide.md` | Copied at install from Michael's humanizer skill (it stays out of the repo); read by the writer |
 | `memory/tiktok-strategy.md`, `memory/tiktok-trends.md`, `memory/tiktok-lessons.md`, `memory/tiktok-competitors.md` | The channel plan, today's brief, what our numbers taught us, and what works for others; read by the producer and writer |
 | `memory/tiktok-popular.md`, `log/tiktok-study.md` | The newest popular-video study, and all of them; written by the program, read by the operator |

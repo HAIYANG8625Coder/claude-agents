@@ -23,7 +23,7 @@ class Base(unittest.TestCase):
         self.t = tempfile.TemporaryDirectory()
         r = self.t.name
         for k, v in dict(RUNTIME=r, STATE=r + "/state", MEM=r + "/memory", LOG=r + "/log", RUNS=r + "/runs", AV=r + "/av", MUSIC=r + "/music",
-                         PRIVATE=r + "/private", DB=r + "/state/agent.db", PAUSED=r + "/state/paused").items():
+                         PRIVATE=r + "/private", WIKI=r + "/wiki", DB=r + "/state/agent.db", PAUSED=r + "/state/paused").items():
             setattr(a, k, v)
         for d in ("state", "memory", "log", "runs", "av", "private"):
             os.makedirs(os.path.join(r, d))
@@ -225,6 +225,39 @@ class Permissions(Base):
         self.assertIn("Read(/%s/**)" % a.PRIVATE, seen["denied"])
         self.assertIn("Bash", seen["denied"])
         self.assertEqual(os.listdir(seen["cwd"]), [])
+
+
+class Wiki(Base):
+    """Two roles read the wiki copy; no role can write it; without a copy everything works as before."""
+    def call(self, role, allowed):
+        seen = {}
+
+        def run(cmd, input=None, **k):
+            seen.update(allowed=cmd[cmd.index("--allowedTools") + 1].split(","), denied=cmd[cmd.index("--disallowedTools") + 1].split(","), prompt=input)
+            return type("P", (), {"stdout": json.dumps({"result": "```json\n{}\n```"}), "stderr": "", "returncode": 0})
+        a.subprocess.run = run
+        a.run_claude(self.c, "e", role, "t", allowed)
+        return seen
+
+    def test_who_reads_and_nobody_writes(self):
+        os.makedirs(a.WIKI)
+        with open(a.WIKI + "/index.md", "w") as f:
+            f.write("# Index\n- [Hooks](concepts/hooks.md): fixed moments\n- [MCP](entities/mcp.md): tools\n- [Notes](sources/n.md): private notes\n")
+        roles = [f[:-3] for f in os.listdir(os.path.join(a.HERE, "memory")) if f.startswith("tiktok-")]
+        self.assertGreater(len(roles), 10)
+        for role in roles:
+            mine = ["WebSearch"]
+            s = self.call(role, mine)
+            reader = role in ("tiktok-producer", "tiktok-writer")
+            self.assertEqual("Read(/%s/**)" % a.WIKI in s["allowed"], reader, role)
+            self.assertEqual("concepts/hooks.md" in s["prompt"], reader, role)
+            self.assertNotIn("private notes", s["prompt"])
+            self.assertIn("Edit(/%s/**)" % a.WIKI, s["denied"])
+            self.assertFalse([x for x in s["allowed"] if x.startswith(("Edit", "Write")) and a.WIKI in x])
+            self.assertEqual(mine, ["WebSearch"])
+
+    def test_no_copy_no_section(self):
+        self.assertNotIn("Michael's AI wiki", self.call("tiktok-writer", [])["prompt"])
 
 
 class Sources(Base):

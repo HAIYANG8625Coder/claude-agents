@@ -10,9 +10,10 @@ What this makes: a vertical video where the headline stays fixed and the evidenc
 Scripts: this skill's `scripts/` (`$N` = `.claude/skills/news-brief/scripts`), plus voice-video's take, sync, mix and QA scripts (`$S` = `.claude/skills/voice-video/scripts`). Run from the repo root with `export PATH="$HOME/.local/node/bin:$PATH"`. Setup checks (voice id, node_modules, HeyGen sign-in): voice-video SKILL.md step 0.
 
 ## 1. Facts first
-1. Read the source Michael gave, then find the **primary source**: the official post, the filing, the paper, the repo. Note 3–6 facts with their URL and the exact sentence that proves each one.
-2. Decide the kind: **brief** (one launch or event, 25–40 s, 5–8 sentences) or **analysis** (a story with a point, 60–90 s, 12–18 sentences). Use the playbook's structure for that kind.
-3. If a fact is only reported, the script says "据报道". Don't write what you can't point to on screen.
+1. **AI topic: read the AI wiki first** and follow `avatar-video/brand/AI-WIKI.md` (background only; the news itself needs its own source).
+2. Read the source Michael gave, then find the **primary source**: the official post, the filing, the paper, the repo. Note 3–6 facts with their URL and the exact sentence that proves each one.
+3. Decide the kind: **brief** (one launch or event, 25–40 s, 5–8 sentences) or **analysis** (a story with a point, 60–90 s, 12–18 sentences). Use the playbook's structure for that kind.
+4. If a fact is only reported, the script says "据报道". Don't write what you can't point to on screen.
 
 ## 2. Script and headline (Michael approves before anything is built)
 - Headline: two white lines `topic：` + hook, one blue line with the news (≤ 12 characters a line). Same words for the note title, shortened.
@@ -66,7 +67,7 @@ Music is optional and quiet. If wanted, fetch a calm catalog track as `assets/bg
 Check `renders/qa.png`: length, peak ≤ −1 dB, no long silences, captions match the words, and the end signature shows. Send the MP4 (SendUserFile) and say what to listen for (names, numbers). Log it in `avatar-video/videos.md` (`· 9:16 ·`, preset L, length, render path).
 
 ## 6. Hand over
-After Michael's yes: the `xhs-post` skill for a Xiaohongshu video note (in Chinese; the script as the note text in short paragraphs, the sources named, a line that the voice is an AI clone, 笔记含AI合成内容, topics like #科技资讯 #人工智能 plus the company's tag), or `x-post` / `youtube-post`. Never post without his OK.
+After Michael's yes: the `xhs-post` skill for a Xiaohongshu video note (in Chinese; the script as the note text in short paragraphs, the sources named, a line that the voice is an AI clone, 笔记含AI合成内容, topics like #科技资讯 #人工智能 plus the company's tag), or `x-post` / `youtube-post`. Never post without his OK. Then offer to add new sources to the AI wiki.
 
 ## Rules
 - Our brand, not theirs: `Michael · AI 快讯`, window `MICHAEL.AI` or the series name. Never copy another creator's name, watermark or window label.

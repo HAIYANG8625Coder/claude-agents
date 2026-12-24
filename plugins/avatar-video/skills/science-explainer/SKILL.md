@@ -25,6 +25,7 @@ Paths: `$K` = `.claude/skills/science-explainer/scripts`, `$S` = `.claude/skills
 - Start the folder: `python3 -I $K/new_video.py <slug>`.
 
 ## 2. Research (RESEARCH.md)
+- AI topic only: read the AI wiki first and follow `avatar-video/brand/AI-WIKI.md`.
 - Every number, date and name in the script goes into `RESEARCH.md` with its scope and a source link (web search). Write each claim so it is exactly true ("电场每秒翻转约 49 亿次", not "水分子每秒转 49 亿次").
 - When sources disagree (the chocolate bar: 1945 or 1946?), the script says less ("二战刚结束") and gives a year only for what is certain (the 1945 patent filing).
 

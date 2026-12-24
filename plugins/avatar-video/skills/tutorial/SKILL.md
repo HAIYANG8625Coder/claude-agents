@@ -16,6 +16,7 @@ Flow: **topic → real demo → first 10 seconds (approve) → script + cards (a
 ## 1. Topic
 - One lesson = one thing the viewer has working at the end. Say it in one sentence; if you can't, the topic is too big: split it.
 - **Title [testing]:** what they will be able to do + a time + who it is for (`15分钟学会Claude Code小白版`). No `第N集`; the series name goes in the 合集 or playlist. At most 20 characters on Xiaohongshu. A time in the title is the time to do it, not the video's length; it must be true.
+- **AI topic: read the AI wiki first** and follow `avatar-video/brand/AI-WIKI.md`. It also says what to add after the video.
 - Prices, versions and menu names: look them up on the official page on the day and put the date on the card.
 
 ## 2. Real demo, before any script
@@ -87,8 +88,8 @@ Look at `renders/qa.png` and at frames where clips start and end. Fix every chec
 - **Order [testing]:** full lesson first, the short about an hour later on the same evening, on both sites. The short's YouTube description links the lesson (Studio shows the link as soon as the upload starts).
 - Give a date only with its reason, and offer the earliest one. Michael asked twice why he had to wait; the dates were only a planning choice.
 - Post with `xhs-post` and `youtube-post`, uploaded covers, AI label on, times read back. The lesson is usually over 10 MB: he picks the original file on both upload pages.
-- After each post goes live he messages you: check it is public, then add and pin the comments.
-- Log in `x-assistant/posts.md` and `avatar-video/videos.md`; "scheduled" until it is live.
+- After each post goes live he messages you: check it is public (open it from 笔记管理), then add the comments. The website can only delete a comment, not pin it (checked 2026-12-24): he pins it in the phone app.
+- Log in `x-assistant/posts.md` and `avatar-video/videos.md`; "scheduled" until it is live. Then offer to add new sources to the AI wiki.
 
 ## 9. Learn from the numbers
 At 72 h read, for each Xiaohongshu note: new followers (the number that decides), views, still watching at 5 s, cover click rate, saves. YouTube: views and average view duration. Put them here and in the series plan:

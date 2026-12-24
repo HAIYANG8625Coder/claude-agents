@@ -30,6 +30,7 @@ Run every `npx` command with Node 24 on the PATH: `export PATH="$HOME/.local/nod
 - Frame: check `avatar-video/brand/DESIGN.md` → "Vertical or landscape" first. If the topic should be landscape (a walk through one source, over ~3 min, dense figures), tell Michael and switch to the `article-explainer` skill. If it isn't clear, ask once and give your pick.
 - Length: `NN s` if given, else 30–45 s. With an avatar, make a **10 s test** before the first full avatar render (test small before paying for the whole thing).
 - Facts: from Michael, files he points at, or a session transcript (same rules as `xhs-post` step 1). No invented numbers or experiences.
+- **AI topics:** read the AI wiki first and follow `avatar-video/brand/AI-WIKI.md`.
 - **News, market or other current-event topics:** research first and write the facts to `videos/<folder>/RESEARCH.md` (timeline, numbers, sources) before any script. Worked example: `videos/2026-11-13-nvda-huang/RESEARCH.md`. Rules learned on that video:
   - Check the core event in a primary source (company press release, SEC filing, official statement), not only news articles.
   - Pull prices with code (e.g. Yahoo's chart API) and compute every percentage and share with code. "Nearly half" was really 71%.
@@ -88,7 +89,7 @@ Start `npx hyperframes preview` and tell Michael he can watch it (and edit in th
 Ask where to post, then run that platform's skill with the MP4 as its video: `x-post` (media = video, English under 280), `xhs-post` (video note, Chinese) or `youtube-post` (long video or Short). All three upload video. Each still waits for Michael's yes on the exact text before publishing. A render that finishes late at night is not posted that night: `xhs-post` schedules the note for the next slot in `x-assistant/xhs-schedule.md` and sets the AI-content declaration, so tell it the video is AI-generated. Give them the video folder, so they can check the post's numbers against `script.json` and `RESEARCH.md`.
 
 ## 11. Log
-Append to `avatar-video/videos.md`:
+AI topic: offer to add the new sources to the wiki (`avatar-video/brand/AI-WIKI.md`). Append to `avatar-video/videos.md`:
 ```
 ## YYYY-MM-DD — <title>
 Platform: xhs | x · Length: NN s · Folder: videos/<folder>

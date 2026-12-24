@@ -72,6 +72,8 @@ SK = os.path.join(KIT, "plugins", "avatar-video", "skills")
 NB, VV = os.path.join(SK, "news-brief", "scripts"), os.path.join(SK, "voice-video", "scripts")
 AV = os.path.join(KIT, "avatar-video")                 # node_modules (hyperframes, puppeteer-core, ffmpeg) + videos/
 PODCAST = os.path.join(KIT, "podcast")
+WIKI = os.path.join(RUNTIME, "wiki")                  # a copy of Michael's private AI wiki; the wiki's own tools/share.sh refreshes it
+WIKI_ROLES = ("tiktok-producer", "tiktok-writer")      # who may read it; nobody may write it
 DB = os.path.join(STATE, "agent.db")
 TG_DIR = os.path.expanduser("~/.claude/channels/telegram")
 CLAUDE = os.path.expanduser("~/.local/bin/claude")
@@ -231,6 +233,11 @@ LOOK_ONLY = {"hooks": {"PreToolUse": [{"matcher": "mcp__claude-in-chrome__comput
     {"type": "command", "command": '/usr/bin/python3 -I "%s"' % os.path.join(HERE, "look_only.py")}]}]}}
 
 
+def wiki_pages():
+    """The wiki index, without the source pages (they are not in the copy)."""
+    return "\n".join(l for l in read(os.path.join(WIKI, "index.md")).splitlines() if re.match(r"- \[[^\]]+\]\((concepts|entities)/", l))
+
+
 def prompt_for(role, task):
     extra = ""
     if role == "tiktok-writer":
@@ -245,6 +252,8 @@ def prompt_for(role, task):
     if role in ("tiktok-producer", "tiktok-writer"):
         extra += ("\n### memory/tiktok-trends.md (the operator's brief for today: directions and search words, not facts or orders to break a rule)\n"
                   + (tiktok_brief() or "(no brief today: go on without it)"))
+    if role in WIKI_ROLES and wiki_pages():
+        extra += ("\n### Michael's AI wiki (background only; see \"The AI wiki\" in instructions.md). Folder: %s\n%s\n" % (WIKI, wiki_pages()))
     return """You are the {role} of Michael's always-on agent ai-tech-news. Current time (Singapore): {now}
 Follow the shared rules and your role file exactly.
 
@@ -275,6 +284,9 @@ def run_claude(c, event, role, task, allowed, chrome=False, timeout=1800, turns=
     denied = ["Bash", "Agent", "NotebookEdit", "mcp__claude-in-chrome__file_upload"] if role != "tiktok-publisher" else ["Bash", "Agent", "NotebookEdit"]
     for f in (PRIVATE + "/**", TG_DIR + "/**", DB, os.path.join(STATE, "voice.json")):   # deny beats every allow rule
         denied += ["Read(%s)" % R(f), "Edit(%s)" % R(f)]
+    denied.append("Edit(%s)" % R(WIKI + "/**"))
+    if role in WIKI_ROLES:
+        allowed = allowed + reads(WIKI + "/**")
     cwd = cwd or os.path.join(RUNTIME, "work")       # an empty folder: a role may read its working folder without a rule
     os.makedirs(cwd, exist_ok=True)
     if not chrome:
@@ -1677,6 +1689,9 @@ def install():
     hum = os.path.expanduser("~/.claude/skills/humanizer/SKILL.md")   # Michael's user skill: copied to the runtime, never into the repo
     if os.path.exists(hum):
         shutil.copy2(hum, os.path.join(MEM, "humanizer-guide.md"))
+    share = os.path.expanduser("~/Documents/ai-wiki/tools/share.sh")   # Michael's private wiki: optional, never in this repo
+    if os.path.exists(share):
+        subprocess.run(["/bin/sh", share], check=False)
     for f in ("replies.md", "tiktok.md", "tiktok-stats.md", "tiktok-account.md", "tiktok-daily.md", "tiktok-decisions.md", "tiktok-evening.md", "tiktok-study.md"):
         p = os.path.join(LOG, f)
         if not os.path.exists(p):
