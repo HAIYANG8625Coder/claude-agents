@@ -1,0 +1,41 @@
+{
+ "source": "HeyGen audio catalog (MCP search_audio_sounds), fetched 2026-12-24, levelled to -16 LUFS into the runtime's music/ folder",
+ "tracks": {
+  "playful-1": [
+   "a86dfb38c3df40c9b701e5d96b988d72",
+   "soft upbeat playful news-update music, bright synth pulses"
+  ],
+  "playful-2": [
+   "ac06ea58082a48daab0286193e510d54",
+   "light upbeat news-explainer background music"
+  ],
+  "playful-3": [
+   "4882e512a4c847ca8a1835c7cf988d0a",
+   "upbeat curious news-beat electronic, playful bass"
+  ],
+  "serious-1": [
+   "ae5f9108c98146eb8ace7a5358a1b960",
+   "tense investigative news underscore, low pulses, ominous strings"
+  ],
+  "serious-2": [
+   "71f2686b69414850b292821e872cd158",
+   "serious news background, low pulsing bass"
+  ],
+  "warm-1": [
+   "dc728cc17aed438198038cda5173b02f",
+   "emotional instrumental storytelling, soft acoustic guitar and piano"
+  ],
+  "warm-2": [
+   "e5a99266c00e409f934f1eefdfca8bee",
+   "gentle emotional piano and soft strings"
+  ],
+  "bright-1": [
+   "e372ec93dda24bef96234feec5784e79",
+   "modern energetic confident tech ad music, bright pulsing synths"
+  ],
+  "bright-2": [
+   "b972b3a3d9934c9eb100d594e12ebfe7",
+   "upbeat positive corporate tech-launch music, light"
+  ]
+ }
+}

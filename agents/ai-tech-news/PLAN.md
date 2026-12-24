@@ -37,7 +37,7 @@ humanize  editor (separate session): humanizer pass on spoken lines, cover headl
 preview   news_brief.py --placeholder → sync → hyperframes check → a snapshot at the end of every scene
 review 1  reviewer (separate session, before any credits are spent): facts vs sources (re-opens the source),
           tone, never-touch topics, screens, cover, note text, branding → pass / fix (one round) / block → hold
-voice     one HeyGen take (Michael's clone, server-picked model) → slowed to 0.92
+voice     one HeyGen take (Michael's clone, server-picked model) → slowed to 0.92 (TikTok: 0.84 since 2026-12-24, Michael found the English too fast)
 render    build_vo → news_brief → sync --karaoke --cut → check → render → qa.py → a <10 MB upload copy
 review 2  reviewer on the final frames + qa report → pass, or hold
 publish   publisher (Chrome): no duplicate title, next free slot 12:30 / 20:30 (urgent news: at once), 1080p upload, frame-0 cover,
@@ -46,13 +46,21 @@ publish   publisher (Chrome): no duplicate title, next free slot 12:30 / 20:30 (
 
 ## The TikTok video
 ```
-pick      08:10, tiktok-producer: scores the leads for views, traces the winner to its original → pick.json, facts.json, shots.json
-write     tiktok-writer: 30–45 s script, hook in the first scene → brief.json + post.md
-gate      program: English checks (words, headline ≤24, numbers as {spoken|shown}, no Chinese, no opinion, AI clone line, 3–5 hashtags)
-review 1  tiktok-reviewer, before the voice → one more HeyGen take → render → review 2
+pick      08:10, tiktok-producer: scores the leads for views, traces the winner to its original → pick.json, facts.json (2-3 pages), shots.json, clips.json
+write     tiktok-writer: a story of 45 s or 45–75 s, hook in the first scene → brief.json + pictures.json + post.md
+gate      program: English checks (words, headline ≤24, numbers as {spoken|shown}, no Chinese, no opinion, AI clone line, 3–5 hashtags;
+          at most a third pages of text, opens on a picture, labels on pictures)
+pictures  program: free photos (StockSnap through Openverse) and up to 6 HeyGen illustrations, 1 credit each
+review 1  tiktok-reviewer, before the voice → one more HeyGen take → render with music → review 2
 publish   tiktok-publisher: TikTok Studio, posted at once, AI-generated content on (22:30–08:00 waits for 08:00)
 ```
 It has its own folder (`runs/<date>-tiktok/`) and holds (`approve <date>-tiktok`). It also has: numbers at +24/+72 h and lessons (tiktok-analyst), comment replies in English at +3/+8/+24/+48/+72 h (tiktok-community, program check, tiktok-replier), and a weekly scout (tiktok-scout). Only the first scout has run for real so far. The agent never deletes posts (Michael had his older short-drama posts removed on 2026-12-23, outside the agent).
+
+**Richer videos (2026-12-24).** Michael compared our posts with 拜托了谭同学: ours had no music and were mostly pages of text. What changed:
+- Story: human and strange details first, a turn, the most memorable fact last; facts from 2–3 pages.
+- Pictures (free photo search: 10 a day without an account, so answers are kept and a video uses at most 3): `assets/clips/` (official product footage), `assets/pics/` (photos and illustrations from `pictures.json`). Illustrations share one paper-cut style (`ART_STYLE`), always say "AI illustration", and stop at 6 per video and 10 paid ones per video with fixes.
+- Music: nine tracks from HeyGen's catalog in the runtime's `music/` (`playful`, `serious`, `warm`, `bright`), levelled to −16 LUFS and mixed about 16 dB under the voice; ids in `music.json`. The catalog links expire, so a lost track is searched again by its id's description and levelled with ffmpeg `loudnorm=I=-16`. HeyGen's terms allow commercial use of what a paid plan makes; they don't name the music catalog.
+- Layout: captions are whole clauses on two lines, the window is taller, and a glow fills the part TikTok covers.
 
 First test, 2026-12-23: the OpenAI story from 22 Dec in English, 52.8 s, both reviews passed after five fix rounds. The reviewer caught "lead agent" sounding like a human manager. The agent then posted it itself at 00:57, after Michael said yes. TikTok shows a new post as Private with "Content under review" at first; the agent leaves that alone.
 

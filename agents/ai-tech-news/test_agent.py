@@ -22,7 +22,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.TemporaryDirectory()
         r = self.t.name
-        for k, v in dict(RUNTIME=r, STATE=r + "/state", MEM=r + "/memory", LOG=r + "/log", RUNS=r + "/runs", AV=r + "/av",
+        for k, v in dict(RUNTIME=r, STATE=r + "/state", MEM=r + "/memory", LOG=r + "/log", RUNS=r + "/runs", AV=r + "/av", MUSIC=r + "/music",
                          PRIVATE=r + "/private", DB=r + "/state/agent.db", PAUSED=r + "/state/paused").items():
             setattr(a, k, v)
         for d in ("state", "memory", "log", "runs", "av", "private"):
@@ -319,9 +319,10 @@ class TikTokBase(Base):
         open(self.vd + "/assets/shots/1.png", "w").close()
         json.dump([{"fact": "x", "url": "https://openai.com/r", "quote": self.Q}], open(self.vd + "/facts.json", "w"))
         json.dump({}, open(self.vd + "/pick.json", "w"))
-        self.saved = {k: getattr(a, k) for k in ("st_preview", "st_voice", "st_render", "snapshots", "doc_of")}
+        self.saved = {k: getattr(a, k) for k in ("st_preview", "st_voice", "st_render", "st_pictures", "snapshots", "doc_of")}
         a.st_preview = a.snapshots = lambda *x: []
         a.doc_of = lambda *x: ""
+        a.st_pictures = lambda *x: []
         a.st_voice = lambda *x, **k: self.ran.append("voice " + k["lang"])
         a.st_render = lambda *x: self.ran.append("render")
         self.ran, self.tools, self.verdicts, self.drafts = [], {}, [], [{}]
@@ -333,8 +334,14 @@ class TikTokBase(Base):
         super().tearDown()
 
     def write(self, say="They sent about {fifteen thousand|15,000} messages. ", caption="Hook. AI clone of my voice.", tags="#AI #a #b", **k):
-        sc = [{"say": say + "word " * (12 if i else 6), "media": "assets/shots/1.png", "src": "Source: OpenAI"} for i in range(6)]
-        json.dump(dict({"lang": "en", "layout": "tiktok", "head": ["OpenAI agents"], "scenes": sc}, **k), open(self.tvd + "/brief.json", "w"))
+        sc = [{"say": say + "word " * 6, "media": "assets/pics/%d.jpg" % i, "src": "AI illustration"} for i in range(6)]
+        sc[2].update(media="assets/shots/1.png", src="Source: OpenAI")
+        pics = [{"file": s["media"], "kind": "illustration", "prompt": "Two small robots under a flower arch"} for s in sc if "pics" in s["media"]]
+        change = k.pop("change", None)
+        if change:
+            change(sc, pics)
+        json.dump(pics, open(self.tvd + "/pictures.json", "w"))
+        json.dump(dict({"lang": "en", "layout": "tiktok", "mood": "playful", "head": ["OpenAI agents"], "scenes": sc}, **k), open(self.tvd + "/brief.json", "w"))
         open(self.tvd + "/post.md", "w").write("# Caption\n%s\n\n%s" % (caption, tags))
 
     def model(self, c, ev, role, task, allowed, **k):
@@ -399,8 +406,92 @@ class TikTok(TikTokBase):
         for bad, want in ((dict(say="They sent 15,000 messages. "), "digits"), (dict(say="About {15 thousand|15,000} messages. "), "words only"),
                           (dict(say="他们 sent it. "), "Chinese"), (dict(say="I think it is odd. "), "opinion"),
                           (dict(caption="Hook."), "AI clone"), (dict(tags="#a #b #c #d #e #f"), "hashtags"),
-                          (dict(head=["x" * 25]), "24"), (dict(layout=""), "layout")):
+                          (dict(head=["x" * 25]), "24"), (dict(layout=""), "layout"), (dict(mood="sad"), "mood")):
             self.assertIn(want, self.gate(**bad), bad)
+
+    def test_gate_wants_pictures_not_pages(self):
+        shot = {"media": "assets/shots/1.png", "src": "Source: OpenAI"}
+        quote = {"media": None, "quote": {"text": self.Q, "mark": "wedding"}, "src": "Source: OpenAI"}
+
+        def drop(sc, pics, *new):                   # put other scenes in, and forget the pictures they replace
+            for i, x in new:
+                sc[i].update(x)
+            pics[:] = [p for p in pics if p["file"] in [s["media"] for s in sc]]
+        for want, change in (
+                ("", lambda sc, pics: drop(sc, pics, (4, quote))),
+                ("both pages of text", lambda sc, pics: drop(sc, pics, (3, quote))),
+                ("on average", lambda sc, pics: [s.update(say="word " * 14) for s in sc[1:]]),
+                ("pages of text", lambda sc, pics: drop(sc, pics, (4, quote), (5, shot))),
+                ("must open on a picture", lambda sc, pics: drop(sc, pics, (0, shot), (2, quote))),
+                ("no scene shows the source", lambda sc, pics: sc[2].update(media=sc[0]["media"], src="AI illustration")),
+                ("same picture", lambda sc, pics: drop(sc, pics, (3, shot))),
+                ("must be exactly", lambda sc, pics: sc[1].update(src="Source: OpenAI")),
+                ("not used in any scene", lambda sc, pics: pics.append(dict(pics[0], file="assets/pics/x.jpg"))),
+                ("must look like", lambda sc, pics: (pics[0].update(file="../x.jpg"), sc[0].update(media="../x.jpg"))),
+                ("at most 6", lambda sc, pics: pics.extend(dict(pics[0], file="assets/pics/y%d.jpg" % i) for i in range(2))),
+                ("unknown sfx", lambda sc, pics: sc[1].update(sfx="boom")),
+                ("at most 22", lambda sc, pics: sc[1].update(say="word " * 23)),
+                ("from one source", lambda sc, pics: [s.update(say="word " * 22) for s in sc])):
+            got = self.gate(change=change)
+            self.assertTrue(want in got if want else got == "", (want, got))
+        json.dump({"shots": {"1": {"url": "x", "picture": True}}}, open(self.tvd + "/shots.json", "w"))   # a product shot is not a page of text
+        self.assertEqual(self.gate(change=lambda sc, pics: drop(sc, pics, (0, shot), (2, quote))), "")
+
+    def test_pictures_are_paid_once_and_capped(self):
+        os.makedirs(self.trd, exist_ok=True)
+        made, keep, old, search, waits = [], a.keep_picture, a.fetch, a.photo_url, a.PHOTO_WAITS
+        pic = lambda n, t="Two small robots under a flower arch": {"file": "assets/pics/%s.jpg" % n, "kind": "illustration", "prompt": t}
+
+        def run(args, input=None, **k):
+            jobs = json.loads(input[input.index("\n[") + 1:])
+            made.extend(j["file"] for j in jobs)
+            self.assertNotIn("Bash", args[args.index("--allowedTools") + 1])
+            json.dump({j["file"]: "https://x/" + j["file"] for j in jobs}, open(self.trd + "/pictures-urls.json", "w"))
+            return type("P", (), {"stdout": "", "stderr": ""})
+        a.subprocess.run, a.fetch = run, lambda u, *x: b"jpg"
+        a.keep_picture = lambda data, path: open(path, "wb").write(data)
+        do = lambda *p: (json.dump(list(p), open(self.tvd + "/pictures.json", "w")), self.saved["st_pictures"](self.trd, self.tvd))[1]
+        try:
+            self.assertEqual(do(pic("a"), pic("b")), [])
+            do(pic("a"), pic("b"))
+            self.assertEqual(made, ["a.jpg", "b.jpg"])                          # unchanged: not paid again
+            do(pic("a", "One robot reading a letter by the window"), pic("b"))
+            self.assertEqual(made, ["a.jpg", "b.jpg", "a.jpg"])
+            self.assertRaises(a.Hold, do, *[pic("n%d" % i) for i in range(8)])  # 3 + 8 is over the cap: nothing bought
+            self.assertEqual(len(made), 3)
+            a.photo_url = lambda q, n: None
+            photo = {"file": "assets/pics/p.jpg", "kind": "photo", "query": "zzz"}
+            self.assertIn("no free photo", do(photo)[0])
+
+            def busy(q, n):
+                raise urllib.error.HTTPError("u", 429, "Too Many Requests", {}, None)
+            a.photo_url, a.PHOTO_WAITS = busy, (0, 0)
+            self.assertIn("closed to us today", do(photo)[0])                   # a busy photo site never stops the video
+        finally:
+            a.subprocess.run, a.fetch, a.keep_picture, a.photo_url, a.PHOTO_WAITS = REAL_RUN, old, keep, search, waits
+
+    def test_photo_searches_are_remembered(self):
+        asked, old = [], a.fetch
+        a.fetch = lambda u, *x: asked.append(u) or json.dumps({"results": [{"url": "https://p/%d.jpg" % i, "license": "cc0" if i else "by"} for i in range(3)]})
+        try:
+            self.assertEqual([a.photo_url("Laptop", 0), a.photo_url("laptop ", 1), a.photo_url("laptop", 5)], ["https://p/1.jpg", "https://p/2.jpg", None])
+        finally:
+            a.fetch = old
+        self.assertEqual(len(asked), 1)
+
+    def test_music_follows_the_mood(self):
+        self.write()
+        self.assertIn("none", a.add_music(D, self.tvd))
+        os.makedirs(a.MUSIC)
+        for n in ("playful-1", "playful-2", "serious-1"):
+            open(a.MUSIC + "/%s.wav" % n, "w").close()
+        os.makedirs(self.tvd + "/assets", exist_ok=True)
+        old, a.sh = a.sh, lambda args, **k: "mixed"
+        try:
+            got = [a.add_music(d, self.tvd) for d in ("2026-01-01", "2026-01-02")]
+        finally:
+            a.sh = old
+        self.assertEqual({g.split()[-1] for g in got}, {"playful-1.wav", "playful-2.wav"})
 
     def test_after_a_post_come_comments_and_numbers(self):
         self.go()
@@ -581,7 +672,8 @@ class TikTok(TikTokBase):
                          [("schedule:tiktok",), ("schedule:tiktok-evening",), ("schedule:tiktok-operator",), ("schedule:tiktok-scout",)])
 
     def test_own_story(self):
-        good = {"hook": "An AI planned a wedding at work.", "scores": [2, 2, 1, 1, 2], "url": "https://openai.com/r", "source_type": "first-party", "source_date": "2026-01-01"}
+        good = {"hook": "An AI planned a wedding at work.", "scores": [2, 2, 1, 1, 2], "url": "https://openai.com/r", "source_type": "first-party", "source_date": "2026-01-01",
+                "one_source_why": "https://a.com/1 and https://b.com/2 only repeat the post."}
         picks, tasks = [dict(good, scores=[0, 2, 2, 2, 2]), good], []
 
         def run(c, ev, role, task, allowed, **k):
@@ -606,8 +698,26 @@ class TikTok(TikTokBase):
             a.st_capture, a.st_shoot = old
         self.assertEqual(self.ran[:4], ["capture", "tiktok-producer", "tiktok-producer", "tiktok-writer"])
         self.assertIn("take another story", tasks[1])
+        self.assertIn("one page", " ".join(a.pick_problems(self.trd, self.tvd, "") if json.dump(dict(good, one_source_why=""), open(self.tvd + "/pick.json", "w")) is None else []))
         self.assertIn("capture", a.done_stages(self.rd))      # the Chinese edition reuses it
         self.assertEqual(self.one("select date from tiktok"), [(D,)])
+
+
+class Pace(Base):
+    def test_english_is_slower(self):
+        for tid, pace in ((D, a.PACE), (D + a.TT, a.TT_PACE)):
+            calls, old = [], a.sh
+            def sh(args, **k):
+                calls.append(args)
+                if "build_vo.py" in args[2]:
+                    raise RuntimeError("stop")
+            a.sh = sh
+            try:
+                self.assertRaises(RuntimeError, a.st_render, self.c, tid, self.rd, self.vd)
+            finally:
+                a.sh = old
+            self.assertEqual(calls[0][-1], pace)
+            self.assertEqual(calls[1][-1], ".voice-heygen-full-" + pace)
 
 
 class Evening(TikTokBase):
@@ -653,7 +763,7 @@ class Evening(TikTokBase):
             return {"story": self.answer, "summary": "s"}
         if role == "tiktok-producer":
             self.ran.append(role)
-            json.dump({"hook": "An AI planned a wedding at work.", "scores": [2, 2, 1, 1, 2], "url": "https://openai.com/r", "source_type": "first-party",
+            json.dump({"hook": "An AI planned a wedding at work.", "scores": [2, 2, 1, 1, 2], "url": "https://openai.com/r", "source_type": "first-party", "one_source_why": "https://a.com/1 and https://b.com/2 only repeat the post.",
                        "source_published": self.iso("2026-01-02 15:00")}, open(self.evd + "/pick.json", "w"))
             json.dump([{"fact": "x", "url": "https://openai.com/r", "quote": self.Q}] * 4, open(self.evd + "/facts.json", "w"))
             return {"ok": True}

@@ -31,7 +31,9 @@ brief.json
 English version ("lang": "en")
   Same fields, English text. Captions are cut into chunks of at most 20 characters. Write a number or a name the
   voice should say differently as {spoken words|SHOWN}, e.g. "about {fifteen thousand|15,000} messages".
-  "layout": "tiktok" moves everything up and the source chip to the left, clear of TikTok's buttons and caption.
+  "layout": "tiktok" moves everything up and the source chip to the left, clear of TikTok's buttons and caption. There
+  captions are whole clauses on up to two lines (38 characters), and photos, illustrations and clips (media outside
+  assets/shots/) zoom in and out in turn and keep a small chip instead of the full-width source strip.
 
 Writes script.json and index.html. Then run sync.py (scene and caption timing):
   python3 -I news_brief.py <folder> [--placeholder]
@@ -95,7 +97,7 @@ if not 1 <= nl <= 3:
 units = lambda s: sum(0.55 if c.isascii() else 1 for c in s)
 hsize = int(min(86, 880 / max(units(l) for l in head + head_a)))
 # TikTok covers about the last 370 px (caption) and the right edge (buttons), so its layout sits higher
-tagtop, headtop, wbot, ctop, sigtop = (130, 215, 1300, 1345, 1500) if TT else (196, 290, 1440, 1490, 1800)
+tagtop, headtop, wbot, ctop, sigtop = (130, 215, 1340, 1362, 1514) if TT else (196, 290, 1440, 1490, 1800)
 wtop = int(headtop + nl * hsize * 1.24 + 44)
 wh = wbot - wtop                      # the window's bottom edge stays put whatever the headline
 VW, VH = 902, wh - 10 - 70            # inner view size (window minus borders and title bar)
@@ -166,9 +168,10 @@ for i, s in enumerate(scenes):
     tall = size and size[1] / size[0] * VW > VH * 1.25
     fit = s.get("fit") or ("top" if size and (tall or size[0] >= 1200) else "cover")
     cls = {"top": "", "cover": "fit", "contain": "contain"}[fit]
-    move = s.get("move") or ("down" if fit == "top" and tall else "in")
+    pic = TT and not os.path.normpath(m).startswith(os.path.join("assets", "shots"))   # a photo or an illustration, not a page
+    move = s.get("move") or ("down" if fit == "top" and tall else "out" if pic and i % 2 else "in")
     scene_html.append('          <div class="scene" id="sc%d"><img id="im%d" class="%s" src="%s" alt="">%s</div>'
-                      % (i, i, cls, m, src.replace('class="src"', 'class="src strip"')))
+                      % (i, i, cls, m, src if pic else src.replace('class="src"', 'class="src strip"')))
     if move == "down" and fit == "top" and size:
         travel = max(0, int(size[1] / size[0] * VW - VH))
         # shoot.mjs writes <shot>.json with the highlights' place: stop the glide with the marked lines in the
@@ -207,11 +210,11 @@ def english_chunks(say, most=20):
             yield " ".join(toks[a:b])
 
 if EN:
-    caps = [c for s in scenes for c in english_chunks(s["say"]) if re.search(r"\w", c)]
+    caps = [c for s in scenes for c in english_chunks(s["say"], 38 if TT else 20) if re.search(r"\w", c)]
 else:
     caps = [c.strip() for s in script for c in re.split(r"[，。？：、！；,?!]", s["say"]) if c.strip()]
 cap_html = "\n".join('        <div class="cap" id="c%d" style="font-size:%dpx"%s>%s</div>'
-                     % (i, int(max(40, min(62, 640 / units(shown(c))))),
+                     % (i, 54 if TT else int(max(40, min(62, 640 / units(shown(c))))),
                         ' data-say="%s"' % esc(spoken(c)) if shown(c) != c else "", esc(shown(c)) if EN else c) for i, c in enumerate(caps))
 
 head_html = "\n".join(['        <div>%s</div>' % l for l in head] + ['        <div class="a">%s</div>' % l for l in head_a])
@@ -233,7 +236,7 @@ if not os.path.exists(os.path.join(D, audio)):
 html = open(os.path.join(here, "news_brief_template.html")).read()
 for k, v in {"{{TOTAL}}": str(total), "{{ACCENT}}": cfg.get("accent", "#2f6bff"), "{{HSIZE}}": str(hsize),
              "{{WTOP}}": str(wtop), "{{LANG}}": "en" if EN else "zh", "{{TAGTOP}}": str(tagtop), "{{HEADTOP}}": str(headtop), "{{SIGTOP}}": str(sigtop),
-             "{{SRCSIDE}}": "left" if TT else "right", "{{WH}}": str(wh), "{{CTOP}}": str(ctop), "{{MARKSVG}}": mark_svg,
+             "{{SRCSIDE}}": "left" if TT else "right", "{{WH}}": str(wh), "{{CTOP}}": str(ctop), "{{LAYOUT}}": "tiktok" if TT else "plain", "{{MARKSVG}}": mark_svg,
              "{{BRAND}}": cfg.get("brand", "Michael · AI News" if EN else "Michael · AI 快讯"), "{{HEAD}}": head_html, "{{WINDOW}}": cfg.get("window", "MICHAEL.AI"),
              "{{SCENES}}": "\n".join(scene_html), "{{CLIPS}}": clips, "{{CAPS}}": cap_html, "{{MOVES}}": "\n".join(moves),
              "{{BEATS}}": beats, "{{AUDIO}}": audio, "{{SIG}}": cfg.get("sig", "AI voice clone · visuals from public web pages" if EN else "AI 克隆声音 · 画面来自公开网页")}.items():

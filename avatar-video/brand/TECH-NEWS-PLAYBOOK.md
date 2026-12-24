@@ -9,7 +9,7 @@ Every video uses the same 9:16 frame from the first frame to the last. **The fra
 - **The headline, 3 lines, fixed for the whole video:** two white lines, `topic: hook` ("真是太讽刺了：/ 全球最大的影子图书馆"), then one **blue line** with the news itself ("安娜档案馆被迫关门"). In the Xiaomi video the blue lines were the product name, in English and then Chinese.
 - **One browser-style window** in the middle (a title bar with the brand in monospace and three coloured buttons) that holds the evidence. **Only the window's content changes**, about every 3–6 s, on each new sentence.
 - **A subtitle band** under the window: one short clause at a time, white and bold, between big blue “ ” quote marks, so every line reads like a quote.
-- No face, no music you notice. The voice is calm and reads the script as a news report.
+- No face. Quiet music in the story's mood, under the voice (Michael, 2026-12-24). The voice is calm and reads the script as a news report.
 
 ## What goes in the window (evidence, in this order of preference)
 1. **The primary source as a real screenshot**: the official blog or product page, the court filing, the paper, the GitHub README, the news article. The key sentence is **painted in yellow marker** and the shot scrolls slowly so the marked line is on screen as the voice says it.

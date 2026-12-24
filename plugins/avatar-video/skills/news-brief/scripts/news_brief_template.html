@@ -72,12 +72,15 @@
       .cap { position:absolute; left:170px; right:170px; top:28px; text-align:center; font-weight:900; line-height:1.25; visibility:hidden;
         color:#fff; white-space:nowrap; }
       .cap .k { opacity:.35; }
+      /* TikTok: whole clauses on up to two lines, and a glow that carries the frame down behind TikTok's own caption */
+      .tiktok .cap { left:190px; right:190px; top:8px; white-space:normal; text-wrap:balance; }
+      .tiktok #bg { background:radial-gradient(1100px 620px at 50% 104%, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 72%), radial-gradient(900px 700px at 80% 20%, #15171d 0%, var(--bg) 70%); }
       #sig { position:absolute; left:0; right:0; top:{{SIGTOP}}px; text-align:center; font-family:"Inter",var(--sans); font-size:28px; font-weight:700; color:var(--dim); white-space:nowrap; }
       .hid { opacity:0; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="{{TOTAL}}" data-width="1080" data-height="1920">
+    <div id="root" class="{{LAYOUT}}" data-composition-id="main" data-start="0" data-duration="{{TOTAL}}" data-width="1080" data-height="1920">
       <div id="bg" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="0"></div>
       <div id="mark" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="1"></div>
       <div id="tag" class="clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="2"><i></i>{{BRAND}}</div>
