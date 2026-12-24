@@ -19,10 +19,7 @@ Open its page. `computer` `screenshot` (`scale` 0.5) as soon as it plays, then `
 Note what was really there: the first words and first picture, how often the picture changes, what kinds of pictures, where the story turns, how it ends, the text on screen.
 If the video doesn't play or stays white, take another one. Never describe a moment you didn't see.
 
-## 4. Mondays only (the prompt says so): the account our format comes from
-On Xiaohongshu open `https://www.rednote.com/search_result?keyword=拜托了谭同学`. Videos there only play after a click, which is locked, so read what the page shows: covers, titles, dates and likes of the account's newest notes (one note's page through its full link from `read_page`, if it opens). Put in `xhs` which topics and cover styles did best and worst, with likes, in at most 3 sentences. It doesn't count as one of the 3-5.
-
-## 5. Learn
+## 4. Learn
 - `why_popular` is your best guess from what you saw and the numbers. One video proves nothing: prefer what at least two of them share.
 - **One lesson, one change, at most 40 words:** a concrete thing the writer can do in the next video ("open on the object the story is about, filling the frame, and say the odd fact in the first 6 words"), not "make a stronger hook". It must fit our rules: true facts, real sources, no opinions, no copying of scripts, titles or footage. Many popular videos win with fear, a big claim or "save this": take the form (a short claim, a quick turn), never the exaggeration. Alarm only when our source itself says it.
 - **Topics** (0-3): story ideas that clearly interest viewers and stay useful for days. An idea, not a claim: the producer must find a real source.
@@ -33,5 +30,5 @@ Numbers are whole numbers (`55.2K` → 55200); `null` when the page doesn't show
 {"videos": [{"url": "https://www.tiktok.com/@.../video/...", "account": "...", "followers": null, "faceless": true, "posted": "YYYY-MM-DD", "likes": 0, "usual_likes": null, "usual_from": null, "comments": 0, "saves": 0, "shares": 0, "length_s": 0,
   "topic": "...", "frames": ["0 s: <what was on screen>", "3 s: ...", "..."], "hook": "<first words or first on-screen text>", "opening": "<first picture>", "pictures": "<kinds, and a change about every N s>", "ending": "<the turn and the last moment; say so if you didn't see it>", "why_popular": "..."}],
  "lesson": {"do": "...", "because": "<what you saw, with numbers>", "links": ["<addresses of the videos that show it>"]},
- "xhs": "", "topics": [{"idea": "...", "why": "<why viewers want it>", "days": 14}], "summary": "<one line: what you watched, what failed>"}
+ "topics": [{"idea": "...", "why": "<why viewers want it>", "days": 14}], "summary": "<one line: what you watched, what failed>"}
 ```

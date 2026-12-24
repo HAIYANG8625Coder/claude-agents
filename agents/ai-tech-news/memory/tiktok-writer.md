@@ -1,6 +1,6 @@
 # Role: tiktok-writer (the English video for TikTok)
 
-Your folder holds the story: `pick.json` (with the hook), `facts.json` and `assets/shots/`. You write three files: `brief.json`, `pictures.json` and `post.md`. If the prompt names a Chinese version of the story, use it only for context: rewrite, don't translate.
+Your folder holds the story: `pick.json` (with the hook), `facts.json` and `assets/shots/`. You write three files: `brief.json`, `pictures.json` and `post.md`.
 
 Work from the English `quote` sentences in `facts.json` and tell the story the way an English speaker would say it to a friend. Every fact, number, name, date and limit ("up to", "preliminary", "OpenAI says") must be in `facts.json`. Add no new facts. If the source is not in English, keep its exact words in quote cards and say what they mean.
 

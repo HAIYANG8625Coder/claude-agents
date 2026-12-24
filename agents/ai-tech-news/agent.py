@@ -1,60 +1,50 @@
 #!/usr/bin/env python3
-"""ai-tech-news: an always-on agent that makes one AI/tech news video a day for Michael's Xiaohongshu,
-and one in English, with its own story, for his TikTok.
+"""ai-tech-news: an always-on agent that runs Michael's TikTok account: one English AI/tech news video a day,
+a second one when there is big news, comment replies, numbers, lessons and the channel plan.
 
 Five parts (Anthropic, "Building always-on agents"; same setup as agents/stats-agent):
   inbox       SQLite. Handlers only write rows (`event <kind>`); one worker (file lock) handles them.
-  timers      SQLite. Replies never start between 22:30 and 08:00 (moved to 08:00). Daily `tiktok` at 08:10 and `edition` at 08:40; `scout` checked daily at 07:50, runs weekly (competitors.md); per note: `comments` at +1/+3/+8/+24/+48 h and `stats` at +24 h / +72 h.
-  memory      memory/: instructions.md + one file per role (copied from the repo), lessons.md (the analyst rewrites it),
-              playbook.md (TECH-NEWS-PLAYBOOK.md). log/: videos.md, stats.md, replies.md.
+  timers      SQLite. Daily: study 07:15, operator 07:40, scout 08:05 (runs weekly), video 08:10, big-news check 20:30.
+              Per post: comments and numbers. Nothing public starts between 22:30 and 08:00 (moved to 08:00).
+  memory      memory/: instructions.md + one file per role (copied from the repo), and what the roles learned:
+              tiktok-lessons.md, -strategy.md, -trends.md, -popular.md, -competitors.md. log/: what was made and how it did.
   permissions Every role is its own `claude -p` with an allow-list. No role gets Bash. The program does every fetch,
               render, ffmpeg and Telegram call. The Telegram token and the voice id sit outside every role's
               readable folders; only the one-call HeyGen relay is told the voice id. Comments are read by a role that
               cannot click; the program checks its drafts; a second role posts them.
   outbox      SQLite; the dispatcher sends to Telegram (Bot API, never the plugin).
 
-One edition (stages resume after a crash; state in runs/<date>/stages.json):
-  capture   ai-podcast's capture.py + ledger.py over its 113 sources -> candidates.md, required-decisions.json
-  produce   producer: pick one story, write pick.json, facts.json, shots.json, brief.json, post.md
-  shoot     news-brief shoot.mjs: real screenshots with the yellow marker (a missing highlight = a gate issue)
-  gate      program checks (lengths, files, highlights, AI line). Up to two producer fix rounds
-  humanize  editor (separate session): humanizer pass on the spoken lines, cover headline and note; facts stay.
-            If its edit breaks the gate, the producer's version is put back
-  preview   news_brief.py --placeholder + sync + hyperframes check + snapshots of every scene
-  review1   reviewer (separate session) BEFORE the paid voice take: pass / fix (one round) / block (held for Michael)
-  voice     one HeyGen take in Michael's cloned voice (nested claude with the HeyGen MCP), slowed to 0.92
-  render    build_vo + news_brief + sync + check + render + qa.py, then a 1080p upload copy < 10 MB
-  review2   reviewer on the final render
-  publish   publisher: schedule the note in the next free slot (12:30 / 20:30), or at once for urgent news
-            (source from today or yesterday, reason given, not 22:30-08:00), AI label on; Telegram after
-
-The TikTok video (event `tiktok`, daily at 08:10, before the edition; its own story, folder and stages in
-runs/<date>-tiktok/, so a problem here never touches the Chinese note):
-  pick      tiktok-producer: the story most likely to get views, from the same capture (scored 0-2 on five points);
-            pick.json, facts.json, shots.json + screenshots. No story of its own -> it borrows the Chinese edition's later
-            The source is at most 24 h old, or pick.json says why an older one is worth it
+The video (event `tiktok`; stages resume after a crash; state in runs/<date>-tiktok/stages.json):
+  capture   ai-podcast's capture.py + ledger.py over its 113 sources -> runs/<date>/ledger/candidates.md
+  pick      tiktok-producer: the story most likely to get views (scored 0-2 on five points), or an idea from the topic
+            bank on a slow day; pick.json, facts.json, shots.json + screenshots. The source is at most 24 h old, or
+            pick.json says why an older one is worth it
   evening   daily at 20:30 (folder <date>-pm): leads under 12 h old -> tiktok-watch judges -> the program checks the rule
             (big_problem). Nothing big enough: no video, no message, one line in log/tiktok-evening.md. At most 2 posts a day
-  write     tiktok-writer: English brief.json + pictures.json + post.md -> tiktok_gate (at most a third pages of text, opens on
+  write     tiktok-writer: brief.json + pictures.json + post.md -> tiktok_gate (at most a third pages of text, opens on
             a picture) -> st_pictures: free CC0 photos and up to 6 AI illustrations (HeyGen, 1 credit each, labelled)
-  review1, voice (one more HeyGen take), render (adds music in the story's mood and sound effects), review2: tiktok-reviewer
-  publish   tiktok-publisher: posted at once through TikTok Studio, AI label on (between 22:30 and 08:00 it waits)
-  after     tiktok-comments at +1/+3/+8/+24/+48/+72 h (tiktok-community drafts, the program checks, tiktok-replier posts);
-            tiktok-stats at +24/+72 h (tiktok-analyst -> tiktok-stats.md, tiktok-lessons.md);
-            tiktok-scout weekly (tiktok-competitors.md); tiktok-study daily at 07:15: watches 3-5 popular videos through
-            screenshots (look_only.py blocks clicks) -> tiktok-popular.md and ideas for the topic bank; tiktok-operator daily at 07:40: reads our numbers, finds the
-            weak point, checks search demand and trends -> tiktok-trends.md (today's brief for producer and writer) and
-            log/tiktok-decisions.md; every 3 days the channel plan (tiktok-strategy.md: one test at a time, posting time).
-            It may propose a bio, name or pinned post: the program checks it, tiktok-profile applies it
+  review1   tiktok-reviewer (separate session) BEFORE the paid voice take: pass / fix / block (held for Michael)
+  voice     one HeyGen take in Michael's cloned voice (nested claude with the HeyGen MCP), slowed to 0.84
+  render    build_vo + music and sound effects + news_brief + sync + check + render + qa.py, then an upload copy < 10 MB
+  review2   tiktok-reviewer on the final render
+  publish   tiktok-publisher: posted at once through TikTok Studio, AI label on
+
+Around it:
+  tiktok-comments at +1/+3/+8/+24/+48/+72 h (tiktok-community drafts, the program checks, tiktok-replier posts);
+  tiktok-stats at +24/+72 h (tiktok-analyst -> tiktok-stats.md, tiktok-lessons.md);
+  tiktok-scout weekly (tiktok-competitors.md);
+  tiktok-study daily: watches 3-5 popular videos through screenshots (look_only.py blocks clicks) -> tiktok-popular.md
+  and ideas for the topic bank;
+  tiktok-operator daily: reads our numbers, finds the weak point, checks search demand and trends -> tiktok-trends.md
+  (today's brief) and log/tiktok-decisions.md; every 3 days the channel plan (tiktok-strategy.md). It may propose a bio,
+  name or pinned post: the program checks it, tiktok-profile applies it.
 
 Usage:
   python3 -I agents/ai-tech-news/agent.py install | uninstall
-  python3 -I agents/ai-tech-news/agent.py event edition [{"date": "2026-12-23", "dry_run": true}]
-  python3 -I agents/ai-tech-news/agent.py event comments | stats | learn | scout | tiktok-comments | tiktok-stats | tiktok-scout | tiktok-study | tiktok-operator
-  python3 -I agents/ai-tech-news/agent.py event tiktok [{"date": "2026-12-23"}]   ("pm": true = the evening check; "from": "xhs" = use the Chinese edition's story; add "dry_run": true to stop before the voice)
+  python3 -I agents/ai-tech-news/agent.py event tiktok [{"date": "2026-12-23"}]   ("pm": true = the evening check; "dry_run": true = stop before the voice)
+  python3 -I agents/ai-tech-news/agent.py event tiktok-comments | tiktok-stats | tiktok-scout | tiktok-study | tiktok-operator
   python3 -I agents/ai-tech-news/agent.py tick | status | pause | resume
   python3 -I agents/ai-tech-news/agent.py approve <date>     continue a held video (skips only the check that held it)
-                                                              (<date>-tiktok for the English version)
 """
 import datetime as dt
 import fcntl
@@ -87,35 +77,27 @@ TG_DIR = os.path.expanduser("~/.claude/channels/telegram")
 CLAUDE = os.path.expanduser("~/.local/bin/claude")
 NODE_BIN = os.path.expanduser("~/.local/node/bin")
 MODEL = os.environ.get("AITN_MODEL", "claude-sonnet-5-5")
-XHS_VIDEOS = False          # Michael, 2026-12-23: no more Xiaohongshu videos from this agent. True brings the daily edition and its scout back
-EDITION_AT = "08:40"
-SCOUT_AT = "07:50"          # checked daily; the scout runs only when competitors.md is 7+ days old (no model otherwise)
-TT_AT = "08:10"             # the TikTok video: its own story, made first and posted at once (freshness counts there)
+TT_AT = "08:10"             # the daily video, posted at once (freshness counts)
 TT_EVENING_AT = "20:30"     # a check, not a fixed video: only a big story under EVENING_HOURS old gets a second video
 EVENING_LAST = "22:00"      # a check that starts later (the Mac was asleep) is skipped
 PM = "-pm"                  # the evening video of <date> lives under <date>-pm
 MORNING_HOURS, EVENING_HOURS = 24, 12   # the source's age; an older morning story needs a written reason
 TT_DAILY_CAP = 2
-TT_SCOUT_AT = "08:05"       # same rule for tiktok-competitors.md
+TT_SCOUT_AT = "08:05"       # checked daily; the scout runs only when tiktok-competitors.md is 7+ days old (no model otherwise)
 SCOUT_EVERY_DAYS = 7
 TT_STUDY_AT = "07:15"       # popular videos, watched through screenshots; before the operator, who uses the lesson
-XHS_STUDY_DAY = 0           # Monday: the study also looks at the Xiaohongshu account our format comes from
 SMALL = 200000              # followers: at most this many = a small account
 TOPICS_MAX = 30             # open ideas in the topic bank
 TT_OPERATOR_AT = "07:40"    # daily, before the producer: numbers, market, today's brief
 OPERATOR_EVERY_DAYS = 3      # and the channel plan (tiktok-strategy.md) when it is this old
 PROFILE_EVERY_DAYS = 7       # each profile field changes at most this often
-SLOTS = ["12:30", "20:30"]
-PACE = "0.92"
 TT_PACE = "0.84"            # English takes come back at 215-230 words a minute; Michael, 2026-12-24: slower, easier to follow
 MAX_ATTEMPTS = 3
-URGENT_DAYS = 1             # urgent news: the source is from today or yesterday
 UPLOAD_MAX = 9.5e6          # Chrome's file_upload takes < 10 MB
-OPINION = re.compile(r"个人看法|个人观点|个人认为|我觉得|我认为|我的看法|我的观点|在我看来|依我看|我个人")
-MAX_VOICE_CALLS = 2         # paid HeyGen calls per edition; after that it is held for Michael
+MAX_VOICE_CALLS = 2         # paid HeyGen calls per video; after that it is held for Michael
 QUIET_FROM, QUIET_TO = "22:30", "08:00"   # no replies start in this window (house rule: nothing public 23:00-07:00)
 MAX_REPLIES = 15
-TT_REVIEWS = 4              # English preview reviews at most (so three fix rounds); after that it is held
+TT_REVIEWS = 4              # preview reviews at most (so three fix rounds); after that it is held
 MUSIC = os.path.join(RUNTIME, "music")   # <mood>-<n>.wav from HeyGen's catalog, all at the same loudness (music.json in the repo)
 MOODS = ("playful", "serious", "warm", "bright")
 MUSIC_VOL = "0.14"
@@ -126,10 +108,11 @@ PHOTO_WAITS = (0, 20)   # seconds before each try
 ART_CALLS = 10              # paid illustrations per video, fix rounds included; after that it is held
 ART_STYLE = ("Handmade paper-cut diorama, miniature set, layered paper with soft shadows, deep navy background, electric blue and warm amber light. "
              "One strong focal point, high contrast, clear at phone size. No text, letters, numbers, logos, brand marks or real people. Scene: ")
-TT = "-tiktok"              # the English version of <date> lives under <date>-tiktok (runs, videos, voice take)
+TT = "-tiktok"              # the video of <date> lives under <date>-tiktok (runs, videos, voice take)
 LABEL = "com.michael.ai-tech-news"
 PLIST = os.path.expanduser("~/Library/LaunchAgents/%s.plist" % LABEL)
 PAUSED = os.path.join(STATE, "paused")
+KINDS = ("tiktok", "tiktok-comments", "tiktok-stats", "tiktok-study", "tiktok-operator", "tiktok-scout")
 CHROME_READ = ["tabs_context_mcp", "tabs_create_mcp", "navigate", "get_page_text", "read_page", "find", "tabs_close_mcp"]
 CHROME_CLICK = CHROME_READ + ["computer"]                 # can click and type, cannot run JavaScript
 CHROME_ACT = CHROME_READ + ["computer", "javascript_tool", "form_input"]
@@ -198,12 +181,7 @@ def db():
     CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY AUTOINCREMENT, field TEXT, value TEXT, old TEXT, status TEXT,
         why TEXT, created TEXT);
     CREATE TABLE IF NOT EXISTS tiktok (date TEXT PRIMARY KEY, caption TEXT, posted TEXT, video TEXT);
-    CREATE TABLE IF NOT EXISTS notes (date TEXT PRIMARY KEY, title TEXT, slot TEXT, video TEXT, status TEXT);
     """)
-    c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
-              ("schedule:edition", "edition", next_daily(EDITION_AT), EDITION_AT, "{}"))
-    c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
-              ("schedule:scout", "scout", next_daily(SCOUT_AT), SCOUT_AT, "{}"))
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
               ("schedule:tiktok-scout", "tiktok-scout", next_daily(TT_SCOUT_AT), TT_SCOUT_AT, "{}"))
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
@@ -214,7 +192,7 @@ def db():
               ("schedule:tiktok-operator", "tiktok-operator", next_daily(TT_OPERATOR_AT), TT_OPERATOR_AT, "{}"))
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
               ("schedule:tiktok-study", "tiktok-study", next_daily(TT_STUDY_AT), TT_STUDY_AT, "{}"))
-    c.execute("UPDATE timers SET status=? WHERE id IN ('schedule:edition','schedule:scout')", ("active" if XHS_VIDEOS else "off",))
+    c.execute("UPDATE timers SET status='off' WHERE status='active' AND kind NOT IN (%s)" % ",".join("?" * len(KINDS)), KINDS)   # left from an older version
     c.commit()
     return c
 
@@ -255,15 +233,9 @@ LOOK_ONLY = {"hooks": {"PreToolUse": [{"matcher": "mcp__claude-in-chrome__comput
 
 def prompt_for(role, task):
     extra = ""
-    if role in ("producer", "reviewer"):
-        extra += "\n### memory/playbook.md (the format)\n" + read(os.path.join(MEM, "playbook.md"))
-    if role in ("producer", "scout"):
-        extra += ("\n### memory/competitors.md (what works for other tech-news accounts; learn patterns, never copy)\n"
-                  + (read(os.path.join(MEM, "competitors.md")) or "(not scouted yet)"))
-    if role in ("editor", "tiktok-writer"):
+    if role == "tiktok-writer":
         extra += ("\n### memory/humanizer-guide.md (the humanizer skill)\n"
                   + (read(os.path.join(MEM, "humanizer-guide.md")) or "(missing: use the patterns in your role file)"))
-    tt = role.startswith("tiktok-")
     if role in ("tiktok-producer", "tiktok-writer", "tiktok-analyst", "tiktok-scout", "tiktok-operator"):
         extra += ("\n### memory/tiktok-strategy.md (the operator's plan for the channel; follow it)\n"
                   + (read(os.path.join(MEM, "tiktok-strategy.md")) or "(no plan yet)"))
@@ -282,7 +254,7 @@ Follow the shared rules and your role file exactly.
 ### memory/{role}.md (your role)
 {rolef}
 
-### memory/{lfile} (what the numbers taught us; apply it)
+### memory/tiktok-lessons.md (what the numbers taught us; apply it)
 {lessons}
 {extra}
 ### Paths
@@ -293,14 +265,14 @@ runtime: {rt} · memory: {mem} · logs: {log}
 
 End your run with ONE fenced ```json block and nothing after it, in the format your role file gives.
 """.format(role=role, now=fmt(now()), ins=read(os.path.join(MEM, "instructions.md")),
-           rolef=read(os.path.join(MEM, role + ".md")), lfile="tiktok-lessons.md" if tt else "lessons.md",
-           lessons=read(os.path.join(MEM, "tiktok-lessons.md" if tt else "lessons.md")) or "(none yet)",
+           rolef=read(os.path.join(MEM, role + ".md")),
+           lessons=read(os.path.join(MEM, "tiktok-lessons.md")) or "(none yet)",
            extra=extra, rt=RUNTIME, mem=MEM, log=LOG, task=task)
 
 
 def run_claude(c, event, role, task, allowed, chrome=False, timeout=1800, turns=80, cwd=None, look=False):
     """look: the role may take screenshots with Chrome's computer tool; look_only.py blocks its clicks and keys."""
-    denied = ["Bash", "Agent", "NotebookEdit", "mcp__claude-in-chrome__file_upload"] if role not in ("publisher", "tiktok-publisher") else ["Bash", "Agent", "NotebookEdit"]
+    denied = ["Bash", "Agent", "NotebookEdit", "mcp__claude-in-chrome__file_upload"] if role != "tiktok-publisher" else ["Bash", "Agent", "NotebookEdit"]
     for f in (PRIVATE + "/**", TG_DIR + "/**", DB, os.path.join(STATE, "voice.json")):   # deny beats every allow rule
         denied += ["Read(%s)" % R(f), "Edit(%s)" % R(f)]
     cwd = cwd or os.path.join(RUNTIME, "work")       # an empty folder: a role may read its working folder without a rule
@@ -348,7 +320,7 @@ def sh(args, cwd=None, timeout=900, ok=True):
     return out
 
 
-# ---------------------------------------------------------------- the edition stages
+# ---------------------------------------------------------------- the video's stages
 def paths(date):
     rd = os.path.join(RUNS, date)
     vd = os.path.join(AV, "videos", date + "-news")
@@ -386,25 +358,6 @@ def st_capture(c, date, rd, vd):
     sh([sys.executable, "-I", os.path.join(PODCAST, "ledger.py"), rd, "--interests", os.path.join(PODCAST, "interests.json"), "--seen", seen])
 
 
-def producer_task(date, rd, vd, report=None):
-    t = """Make today's ({date}) video.
-Candidates: {rd}/ledger/candidates.md and {rd}/ledger/required-decisions.json. Already used: {seen} and {log}/videos.md.
-Sites that show a bot check to our screenshot browser (never use them for shots; if WebFetch opens the page it is still the best source: show its exact words in quote cards): {blocked}
-Write your files into the video folder: {vd}
-shots.json format (from shoot.mjs):
-{shoot}
-brief.json format (from news_brief.py):
-{brief}""".format(date=date, rd=rd, vd=vd, seen=os.path.join(STATE, "seen.json"), log=LOG,
-                  blocked=", ".join(json.loads(read(os.path.join(STATE, "blocked.json")) or "[]")) or "(none known yet)",
-                  shoot=doc_of(os.path.join(NB, "shoot.mjs"), "//"), brief=doc_of(os.path.join(NB, "news_brief.py"), '"""'))
-    if report:
-        t += ("\n\nFIX MODE. Fix exactly these issues, then end. If a fix is impossible (the source blocks our screenshot "
-              "browser), show the exact words in quote cards; if a page is gone, use another public page for the same facts, or pick another story and rewrite "
-              "every file. Remove screenshots you no longer use from shots.json and brief.json.\n"
-              + json.dumps(report, ensure_ascii=False, indent=1))
-    return t
-
-
 def doc_of(path, kind):
     s = read(path)
     if kind == '"""':
@@ -420,13 +373,6 @@ def producer_tools(rd, vd):
     return reads(rd + "/**", vd + "/**", LOG + "/**", MEM + "/**", STATE + "/seen.json", STATE + "/blocked.json") + [ "Edit(%s)" % R(vd + "/**"), "WebFetch", "WebSearch"]
 
 
-def st_produce(c, date, rd, vd, report=None):
-    res = run_claude(c, "edition:" + date, "producer", producer_task(date, rd, vd, report), producer_tools(rd, vd), timeout=2400, cwd=vd)
-    if not res.get("ok"):
-        raise Hold("producer stopped: " + str(res.get("summary")), "produce")
-    return res
-
-
 def st_shoot(c, date, rd, vd):
     shutil.rmtree(os.path.join(vd, "assets", "shots"), ignore_errors=True)
     out = sh(["node", os.path.join(NB, "shoot.mjs"), vd], cwd=vd, timeout=900, ok=False)
@@ -437,14 +383,6 @@ def st_shoot(c, date, rd, vd):
         old = set(json.loads(read(bf) or "[]"))
         json.dump(sorted(old | hosts), open(bf, "w"))
     return out
-
-
-def units(s):
-    return sum(0.55 if ch.isascii() else 1 for ch in s)
-
-
-def xhs_len(s):   # the editor counts an emoji as 2
-    return sum(2 if ord(ch) > 0x1F000 else 1 for ch in s)
 
 
 def squash(s):
@@ -471,103 +409,18 @@ def source_problems(vd, facts):
     return out
 
 
-def st_gate(c, date, rd, vd):
-    issues = []
-    def need(cond, msg):
-        if not cond:
-            issues.append(msg)
-    try:
-        b = json.load(open(os.path.join(vd, "brief.json")))
-        facts = json.load(open(os.path.join(vd, "facts.json")))
-    except Exception as e:
-        return {"ok": False, "issues": ["brief.json or facts.json missing or not JSON: %s" % e]}
-    sc = b.get("scenes", [])
-    need(5 <= len(sc) <= 10, "brief.json: %d scenes (5-10 needed)" % len(sc))
-    heads = b.get("head", []) + b.get("head_accent", [])
-    need(1 <= len(heads) <= 3, "headline: %d lines (1-3)" % len(heads))
-    for h in heads:
-        need(units(h) <= 13, "headline line too long (%s units): %s" % (units(h), h))
-    spoken = "".join(s.get("say", "") for s in sc)
-    n = len(re.findall(r"[\u4e00-\u9fff]|[A-Za-z]+", spoken))
-    need(150 <= n <= 300, "script length %d spoken units (150-300 for 40-70 s)" % n)
-    for i, s in enumerate(sc):
-        for cl in re.split(r"[，。？：、！；,?!]", s.get("say", "")):
-            need(units(cl.strip()) <= 16, "scene %d: clause too long for the subtitle band: %s" % (i, cl.strip()))
-        if s.get("media"):
-            need(os.path.exists(os.path.join(vd, s["media"])), "scene %d: %s missing (shot failed?)" % (i, s["media"]))
-            need(bool(s.get("src")), "scene %d: screenshot without a src chip" % i)
-        else:
-            need(bool(s.get("card") or s.get("bars") or s.get("quote")), "scene %d: needs media, quote, card or bars" % i)
-        if s.get("quote"):
-            q = s["quote"]
-            text = q.get("text", "")
-            need(0 < len(text) <= 320, "scene %d: quote text %d characters (1-320)" % (i, len(text)))
-            need(any(squash(text) in squash(f.get("quote", "")) for f in facts), "scene %d: the quote card's text is not word for word in facts.json" % i)
-            need(bool(q.get("mark")) and q["mark"] in text, "scene %d: quote mark missing or not part of the text" % i)
-            need(bool(s.get("src")), "scene %d: quote card without a src chip" % i)
-    m = OPINION.search(spoken + "".join(heads))
-    need(not m, "brief.json: \"%s\" is an opinion in Michael's voice; he did not say it. End on a fact" % (m and m.group(0)))
-    issues += source_problems(vd, facts)
-    for line in read(os.path.join(rd, "shoot.log")).splitlines():
-        if "not found" in line or "BLOCKED" in line or "Error" in line or "net::" in line:
-            issues.append("shoot: " + line.strip()[:200])
-    need(len(facts) >= 3 and all(f.get("url") and f.get("quote") for f in facts), "facts.json: need ≥3 facts, each with url and quote")
-    post = read(os.path.join(vd, "post.md"))
-    m = re.search(r"#\s*标题\s*\n(.+?)\n\s*#\s*正文\s*\n(.*)", post, re.S)
-    if not m:
-        issues.append("post.md: needs '# 标题' and '# 正文' sections")
-    else:
-        title, body = m.group(1).strip(), m.group(2).strip()
-        need(xhs_len(title) <= 20, "title %d characters (≤20): %s" % (xhs_len(title), title))
-        need(xhs_len(body) <= 1000, "body + topics %d characters (≤1000)" % xhs_len(body))
-        need("AI克隆" in body.replace(" ", ""), "body must say the voice is Michael's AI clone (AI克隆声音)")
-        m = OPINION.search(title + body)
-        need(not m, "post.md: \"%s\" is an opinion in Michael's name; remove it" % (m and m.group(0)))
-        need(len(re.findall(r"#\S+", body)) >= 3, "body: 3-5 topics on the last line")
-    res = {"ok": not issues, "issues": issues}
-    json.dump(res, open(os.path.join(rd, "gate.json"), "w"), ensure_ascii=False, indent=1)
-    return res
-
-
-def st_humanize(c, date, rd, vd):
-    """Editor session: a humanizer pass on the spoken lines, the cover headline and the note. Facts stay; if the
-    edited files break the gate, the program puts the producer's versions back."""
-    keep = {f: read(os.path.join(vd, f)) for f in ("brief.json", "post.md")}
-    task = "Video folder: %s\nDo the humanizer pass on brief.json (say, head, head_accent) and post.md." % vd
-    for last in (False, True):                       # one retry with the gate's report, then the producer's version
-        try:
-            res = run_claude(c, "edition:" + date, "editor", task,
-                             reads(vd + "/**", MEM + "/**") + ["Edit(%s)" % R(vd + "/brief.json"), "Edit(%s)" % R(vd + "/post.md")],
-                             timeout=900, turns=40, cwd=vd)
-        except Exception as e:                       # a failed polish never stops the edition
-            for f, t in keep.items():
-                open(os.path.join(vd, f), "w").write(t)
-            return "skipped: %s" % str(e)[:150]
-        g = st_gate(c, date, rd, vd)
-        if g["ok"]:
-            break
-        if last:
-            for f, t in keep.items():
-                open(os.path.join(vd, f), "w").write(t)
-            st_gate(c, date, rd, vd)
-            return "reverted (gate: %s)" % "; ".join(g["issues"][:3])
-        task += "\nYour edit is in place but broke these program checks. Fix only these: %s" % json.dumps(g["issues"], ensure_ascii=False)
-    json.dump(res, open(os.path.join(rd, "humanize.json"), "w"), ensure_ascii=False, indent=1)
-    return "changed %s lines" % res.get("changed")
-
-
-def scout(c, events, tt=False):
-    comp = os.path.join(MEM, "tiktok-competitors.md" if tt else "competitors.md")
+def scout(c, events):
+    comp = os.path.join(MEM, "tiktok-competitors.md")
     forced = any(e["id"].startswith("manual:") for e in events)
     if not forced and os.path.exists(comp) and \
             (dt.datetime.now().timestamp() - os.path.getmtime(comp)) < SCOUT_EVERY_DAYS * 86400 - 3600:
         return   # fresh enough: no model started
-    task = "Do this week's scouting and rewrite %s. Our own videos so far: %s/%s" % (comp, LOG, "tiktok.md" if tt else "videos.md")
+    task = "Do this week's scouting and rewrite %s. Our own videos so far: %s/tiktok.md" % (comp, LOG)
     allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ] + \
               reads(LOG + "/**", MEM + "/**") + ["Edit(%s)" % R(comp)]
-    res = run_claude(c, "tiktok-scout" if tt else "scout", "tiktok-scout" if tt else "scout", task, allowed, chrome=True, timeout=1800, turns=120)
+    res = run_claude(c, "tiktok-scout", "tiktok-scout", task, allowed, chrome=True, timeout=1800, turns=120)
     if res.get("message"):
-        notify(c, ("🔭 TikTok " if tt else "🔭 ") + res["message"])
+        notify(c, "🔭 TikTok " + res["message"])
 
 
 def scene_times(vd):
@@ -584,7 +437,7 @@ def snapshots(vd, name):
 
 
 def words(vd):
-    """English captions light up word by word, Chinese ones character by character."""
+    """English captions light up word by word."""
     return ["--words"] if '"lang": "en"' in read(os.path.join(vd, "brief.json")) else []
 
 
@@ -598,7 +451,7 @@ def st_preview(c, date, rd, vd):
     return snapshots(vd, "preview%d" % (n + 1))
 
 
-def review(c, date, rd, vd, stage, sheets, qa="", role="reviewer"):
+def review(c, date, rd, vd, stage, sheets, qa=""):
     hist = os.path.join(rd, "review-history.json")   # a later rewrite once brought back an error an earlier review had caught
     past = json.loads(read(hist) or "[]")
     task = """Review stage: {stage}. Video folder: {vd}
@@ -608,7 +461,7 @@ Contact sheet(s) (start of the video, then the end of each scene; Read them as i
 {past}Write nothing; end with your verdict.""".format(stage=stage, vd=vd, gate=read(os.path.join(rd, "gate.json")), qa=qa,
                                                sheets=", ".join(sheets), past=("Problems earlier reviews of this video found. Check that each is really gone from every file and has not come back:\n%s\n"
                                                                               % "\n".join(past)) if past else "")
-    res = run_claude(c, "edition:" + date, role, task, reads(rd + "/**", vd + "/**") + ["WebFetch", "WebSearch"], timeout=1500, cwd=vd)
+    res = run_claude(c, "tiktok:" + date, "tiktok-reviewer", task, reads(rd + "/**", vd + "/**") + ["WebFetch", "WebSearch"], timeout=1500, cwd=vd)
     json.dump(res, open(os.path.join(rd, "review-%s.json" % stage), "w"), ensure_ascii=False, indent=1)
     past += ["- %s: %s" % (i.get("where"), i.get("fix")) for i in res.get("issues") or [] if isinstance(i, dict)]
     json.dump(past, open(hist, "w"), ensure_ascii=False, indent=1)
@@ -633,13 +486,11 @@ def good_words(path):
         return False
 
 
-def st_voice(c, date, rd, vd, lang="zh"):
+def st_voice(c, date, rd, vd):
     """One paid take. The audio link and word times are kept in PRIVATE, so a retry downloads again and does not pay
     again. calls is written before each paid call, so a crash still counts; MAX_VOICE_CALLS is the hard stop."""
     script = json.load(open(os.path.join(vd, "script.json")))
-    text = "".join(re.sub(r"(?<![A-Za-z'])[A-Z](?: [A-Z](?![A-Za-z]))+", lambda m: m.group(0).replace(" ", ""), l["say"]) for l in script)
-    if lang == "en":
-        text = " ".join(l["say"] for l in script)
+    text = " ".join(l["say"] for l in script)
     t = take_dir(date)
     meta, urlf, wordsf = (os.path.join(t, f) for f in ("take.json", "audio_url.txt", "words.json"))
     take = json.loads(read(meta) or "{}")
@@ -654,11 +505,11 @@ def st_voice(c, date, rd, vd, lang="zh"):
         json.dump({"key": key, "calls": take.get("calls", 0) + 1}, open(meta, "w"))
         mcp = json.dumps({"mcpServers": {"heygen": {"type": "http", "url": "https://mcp.heygen.com/mcp/v1/"}}})
         prompt = ("Do this now without asking questions. Call the heygen MCP tool create_speech exactly ONCE with: voice_id %s, NO model "
-                  "parameter (the server picks it for the plan), language %s, withTimestamps true, text:\n%s\n"
+                  "parameter (the server picks it for the plan), language en, withTimestamps true, text:\n%s\n"
                   "Then use the Write tool twice: 1) save the returned audio URL, alone, to %s  2) save the response's "
                   "original_words array, unchanged, as JSON to %s. Do not download anything, create videos, upgrade or "
                   "buy anything. Each call costs money: if it fails, do NOT call it again, report the exact error."
-                  % (voice_id(), lang, text, urlf, wordsf))
+                  % (voice_id(), text, urlf, wordsf))
         try:
             p = subprocess.run([CLAUDE, "-p", "--model", MODEL, "--mcp-config", mcp, "--permission-mode", "dontAsk",
                                 "--allowedTools", "mcp__heygen__create_speech,Edit(%s)" % R(t + "/**"),
@@ -840,12 +691,11 @@ def add_music(date, vd):
 
 
 def st_render(c, date, rd, vd):
-    pace = TT_PACE if date.endswith(TT) else PACE
-    sh([sys.executable, "-I", os.path.join(VV, "slow_take.py"), vd, pace])
-    sh([sys.executable, "-I", os.path.join(VV, "build_vo.py"), vd, "--dir", ".voice-heygen-full-" + pace])
+    sh([sys.executable, "-I", os.path.join(VV, "slow_take.py"), vd, TT_PACE])
+    sh([sys.executable, "-I", os.path.join(VV, "build_vo.py"), vd, "--dir", ".voice-heygen-full-" + TT_PACE])
     for f in glob.glob(os.path.join(vd, "assets", "silence.wav")):
         os.remove(f)
-    music = add_music(date, vd) if date.endswith(TT) else ""
+    music = add_music(date, vd)
     sh([sys.executable, "-I", os.path.join(NB, "news_brief.py"), vd])
     sh([sys.executable, "-I", os.path.join(VV, "sync.py"), vd, "--karaoke", "--cut"] + words(vd))
     out = sh(["npx", "hyperframes", "check"], cwd=vd, timeout=600, ok=False)
@@ -869,80 +719,8 @@ def st_render(c, date, rd, vd):
     return qa
 
 
-def pick_slot(c):
-    t = now() + dt.timedelta(minutes=75)
-    cands = []
-    for day in (0, 1, 2, 3):
-        for s in SLOTS:
-            h, m = map(int, s.split(":"))
-            slot = (now() + dt.timedelta(days=day)).replace(hour=h, minute=m, second=0)
-            if slot >= t:
-                cands.append(fmt(slot))
-    taken = {r["slot"] for r in c.execute("SELECT slot FROM notes WHERE status IN ('scheduled','published')")}
-    return [s for s in cands if s not in taken][:6]
-
-
-def urgent(vd):
-    """The producer asks, the program decides: a fresh source, a reason, and not in the quiet hours."""
-    try:
-        p = json.loads(read(os.path.join(vd, "pick.json")) or "{}")
-        age = (now().date() - dt.datetime.strptime(str(p.get("source_date")), "%Y-%m-%d").date()).days
-    except ValueError:
-        return False
-    return p.get("urgent") is True and bool(str(p.get("urgent_why") or "").strip()) and 0 <= age <= URGENT_DAYS and not quiet(now())
-
-
-def post_parts(vd):
-    post = read(os.path.join(vd, "post.md"))
-    m = re.search(r"#\s*标题\s*\n(.+?)\n\s*#\s*正文\s*\n(.*)", post, re.S)
-    title, body = m.group(1).strip(), m.group(2).strip()
-    lines = body.rstrip().splitlines()
-    topics = re.findall(r"#([^\s#]+)", lines[-1]) if lines and lines[-1].lstrip().startswith("#") else []
-    text = "\n".join(lines[:-1]).rstrip() if topics else body
-    return title, text, topics
-
-
-def st_publish(c, date, rd, vd, force=False):
-    if os.path.exists(PAUSED) and not force:
-        raise Hold("paused: video ready, not published", "publish")
-    title, text, topics = post_parts(vd)
-    slots, rush = pick_slot(c), urgent(vd)
-    task = """Publish this reviewed video note.
-MP4 to upload (absolute path): {up}
-Title: {title}
-Body (paste exactly, between the markers):
-<<<BODY
-{text}
-BODY>>>
-Topics (type each, then Return): {topics}
-Slot: {slot} (alternatives if that one is taken: {alts})""".format(up=os.path.join(vd, "renders", "upload.mp4"), title=title,
-                                                                text=text, topics=" ".join("#" + t for t in topics),
-                                                                slot="NOW" if rush else slots[0], alts="none" if rush else ", ".join(slots[1:]) or "none")
-    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_ACT + ["file_upload"]] + ["Read(%s)" % R(vd + "/**")]
-    res = run_claude(c, "edition:" + date, "publisher", task, allowed, chrome=True, timeout=1800, turns=120, cwd=RUNTIME)   # file_upload was proven with this folder
-    if not res.get("published"):
-        raise RuntimeError("publisher: %s" % (res.get("reason") or res.get("summary")))
-    slot = res.get("scheduled_for") or ("" if rush else slots[0])
-    try:
-        slot = fmt(parse(slot))
-    except (TypeError, ValueError):                  # it is published: a badly written time must not cause a second post
-        slot = fmt(now()) if rush else slots[0]
-    c.execute("INSERT OR REPLACE INTO notes (date, title, slot, video, status) VALUES (?,?,?,?,?)",
-              (date, res.get("title") or title, slot, vd, "published" if parse(slot) <= now() else "scheduled"))
-    t0 = parse(slot)
-    for h in (1, 3, 8, 24, 48):
-        add_timer(c, "comments:%s:%d" % (date, h), "comments", daytime(t0 + dt.timedelta(hours=h)), {"date": date})
-    for h in (24, 72):
-        add_timer(c, "stats:%s:%d" % (date, h), "stats", t0 + dt.timedelta(hours=h, minutes=10), {"date": date, "mark": "%dh" % h})
-    seen = json.load(open(os.path.join(STATE, "seen.json")))
-    pick = json.loads(read(os.path.join(vd, "pick.json")) or "{}")
-    seen.append({"url": pick.get("url"), "date": date})
-    json.dump(seen, open(os.path.join(STATE, "seen.json"), "w"), ensure_ascii=False)
-    return res, slot
-
-
 class Hold(Exception):
-    """Stop the edition and hand it to Michael (not retried). at = where it stopped; approve() depends on it."""
+    """Stop the video and hand it to Michael (not retried). at = where it stopped; approve() depends on it."""
     def __init__(self, why, at):
         super().__init__(why)
         self.at = at
@@ -954,23 +732,23 @@ HOLD_HINT = {
     "review2": "approve %s publishes this finished video as it is.",
     "pictures": "approve %s allows another round of paid illustrations.",
     "voice": "approve %s allows one more paid voice take.",
-    "publish": "approve %s publishes or schedules it now.",
+    "publish": "approve %s publishes it now.",
 }
 
 
 def approve(c, date):
     """Michael's override. It only skips the check he was shown: a review that never ran still runs."""
+    date = date if date.endswith(TT) else date + TT
     rd = os.path.join(RUNS, date)
     s = done_stages(rd)
     held = s.get("held")
     at = held.get("at") if isinstance(held, dict) else None
     if at not in HOLD_HINT:
-        return "nothing to approve for %s (%s). To try again: agent.py event edition '{\"date\": \"%s\"}'" % (
-            date, "no finished draft to look at" if held else "it is not held", date)
+        return "nothing to approve for %s (%s). To try again: agent.py event tiktok '{\"date\": \"%s\"}'" % (
+            date, "no finished draft to look at" if held else "it is not held", date[:-len(TT)])
     s.pop("held")
     if at == "gate":
-        s.update({"write": "approved by Michael"} if date.endswith(TT) else
-                 {"gate": "approved by Michael", "humanize": "skipped: the gate was overridden"})
+        s["write"] = "approved by Michael"
     elif at in ("review1", "review2"):
         s[at] = "approved by Michael"
     elif at == "pictures":
@@ -981,102 +759,11 @@ def approve(c, date):
         take = json.loads(read(meta) or "{}")
         json.dump(dict(take, calls=MAX_VOICE_CALLS - 1), open(meta, "w"))
     json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
-    kind, day = ("tiktok", date[:-len(TT)]) if date.endswith(TT) else ("edition", date)
-    add_event(c, "approve:%s@%s" % (date, fmt(now())), kind, {"date": day, "force": at in ("review1", "review2", "publish")})
+    add_event(c, "approve:%s@%s" % (date, fmt(now())), "tiktok", {"date": date[:-len(TT)], "force": at in ("review1", "review2", "publish")})
     return "queued: %s continues after the %s hold%s" % (date, at, " (review 1 runs next)" if at == "gate" else "")
 
 
-def log_video(date, vd, extra):
-    pick = json.loads(read(os.path.join(vd, "pick.json")) or "{}")
-    b = json.loads(read(os.path.join(vd, "brief.json")) or "{}")
-    title = post_parts(vd)[0] if os.path.exists(os.path.join(vd, "post.md")) else ""
-    tm = json.loads(read(os.path.join(vd, "timing.json")) or "{}")
-    with open(os.path.join(LOG, "videos.md"), "a", encoding="utf-8") as f:
-        f.write("\n## %s · %s\nsource: %s (%s) · cover: %s · scenes %d%s · length %.1f s\n%s\n" % (
-            date, title, pick.get("url"), pick.get("source_type"), " / ".join(b.get("head", []) + b.get("head_accent", [])),
-            len(b.get("scenes", [])), " · bars" if any(s.get("bars") for s in b.get("scenes", [])) else "",
-            tm.get("total", 0), extra))
-
-
-def edition(c, ev):
-    payload = json.loads(ev["payload"] or "{}")
-    date = payload.get("date") or now().strftime("%Y-%m-%d")
-    dry = payload.get("dry_run")
-    rd, vd = paths(date)
-    s = done_stages(rd)
-    if s.pop("held", None):                          # a new try: the old hold no longer counts
-        json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
-    try:
-        if "capture" not in s:
-            st_capture(c, date, rd, vd); mark(rd, "capture")
-        if "produce" not in s:
-            st_produce(c, date, rd, vd); mark(rd, "produce")
-        if "gate" not in s:
-            st_shoot(c, date, rd, vd)
-            g = st_gate(c, date, rd, vd)
-            for _ in range(2):
-                if g["ok"]:
-                    break
-                st_produce(c, date, rd, vd, report={"gate": g["issues"]})
-                st_shoot(c, date, rd, vd)
-                g = st_gate(c, date, rd, vd)
-            if not g["ok"]:
-                raise Hold("gate still failing after two fixes: " + "; ".join(g["issues"][:5]), "gate")
-            mark(rd, "gate")
-        if "humanize" not in s:
-            mark(rd, "humanize", st_humanize(c, date, rd, vd))
-        if "review1" not in s:
-            sheets = st_preview(c, date, rd, vd)
-            r = review(c, date, rd, vd, "preview", sheets)
-            for _ in range(2):
-                if r.get("verdict") != "fix":
-                    break
-                st_produce(c, date, rd, vd, report={"review": r.get("issues"),
-                                                    "frames_the_reviewer_saw (Read them)": sheets})
-                st_shoot(c, date, rd, vd)
-                g = st_gate(c, date, rd, vd)
-                if not g["ok"]:
-                    st_produce(c, date, rd, vd, report={"gate": g["issues"]})
-                    st_shoot(c, date, rd, vd)
-                    g = st_gate(c, date, rd, vd)
-                    if not g["ok"]:
-                        raise Hold("gate failing after the review fix: " + "; ".join(g["issues"][:5]), "gate")
-                sheets = st_preview(c, date, rd, vd)
-                r = review(c, date, rd, vd, "preview", sheets)
-            if r.get("verdict") != "pass":
-                raise Hold("reviewer (%s): %s" % (r.get("verdict"), r.get("summary")), "review1")
-            mark(rd, "review1")
-        if dry:
-            notify(c, "🧪 ai-tech-news test run %s: the preview passed review (no voice made, nothing published).\n%s" % (date, vd))
-            return
-        if "voice" not in s:
-            st_voice(c, date, rd, vd); mark(rd, "voice")
-        if "render" not in s:
-            st_render(c, date, rd, vd); mark(rd, "render")
-        if "review2" not in s:
-            sheets = snapshots(vd, "final") + [os.path.join(vd, "renders", "qa.png")]
-            r = review(c, date, rd, vd, "final", sheets, qa="qa.py report:\n" + read(os.path.join(rd, "qa.txt")))
-            if r.get("verdict") != "pass":
-                raise Hold("final review (%s): %s" % (r.get("verdict"), r.get("summary")), "review2")
-            mark(rd, "review2")
-        if "publish" not in s:
-            res, slot = st_publish(c, date, rd, vd, force=payload.get("force"))
-            mark(rd, "publish", slot)
-            held = done_stages(os.path.join(RUNS, date + TT)).get("held") or {}
-            if held.get("at") == "pick":                 # TikTok found no story of its own today: use this one
-                add_event(c, "tiktok:" + date, "tiktok", {"date": date, "from": "xhs"})
-            log_video(date, vd, "published: %s %s · reviews pass/pass" % (("at once" if parse(slot) <= now() else "scheduled"), slot))
-            notify(c, "✅ ai-tech-news %s: %s\nTime: %s\nReview: preview and final video both passed.\nI will follow up on comments and numbers." % (
-                "published now" if parse(slot) <= now() else "scheduled", res.get("title"), slot),
-                   os.path.join(vd, "renders", "upload.mp4"))
-    except Hold as h:
-        mark(rd, "held", {"at": h.at, "why": str(h)})
-        log_video(date, vd, "HELD: %s" % h)
-        notify(c, "⏸ ai-tech-news %s is on hold and needs your decision: %s\nVideo folder: %s\n%s" % (
-            date, str(h)[:600], vd, HOLD_HINT[h.at] % date if h.at in HOLD_HINT else "There is no finished draft to approve. To try again, run: event edition"))
-
-
-# ---------------------------------------------------------------- the English version for TikTok
+# ---------------------------------------------------------------- the TikTok video
 ALT = re.compile(r"\{([^{}|]*)\|([^{}|]*)\}")          # {spoken|shown} in an English "say" (see news_brief.py)
 OPINION_EN = re.compile(r"\b(?:I think|I believe|I feel|in my (?:opinion|view)|my take|personally|if you ask me)\b", re.I)
 CJK = re.compile(r"[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]")
@@ -1282,7 +969,7 @@ def tiktok_watch(c, date, tid, vd):
 
 
 def tiktok_pick(c, date, tid, rd, vd):
-    """TikTok's own story: picked for views, from the same leads. The capture is shared with the Chinese edition.
+    """The story: picked for views from today's leads, or from the topic bank.
     Returns False when the evening check finds nothing big enough."""
     evening, story = date.endswith(PM), None
     crd, cvd = paths(date)
@@ -1357,15 +1044,15 @@ def pick_problems(rd, vd, shoot_log, evening=False):
     return out
 
 
-def tiktok_write(c, tid, rd, vd, src, report=None):
+def tiktok_write(c, tid, rd, vd, report=None):
     """The writer's turn, then the gate; up to two fix rounds."""
     for _ in range(3):
-        task = "Write the English TikTok video.\n%sYour folder: %s\nbrief.json format (from news_brief.py):\n%s" % (
-            "Chinese version of this story (read only): %s\n" % src if src else "", vd, doc_of(os.path.join(NB, "news_brief.py"), '"""'))
+        task = "Write the TikTok video.\nYour folder: %s\nbrief.json format (from news_brief.py):\n%s" % (
+            vd, doc_of(os.path.join(NB, "news_brief.py"), '"""'))
         if report:
             task += "\n\nFIX MODE. Your files are in place. Fix exactly these issues, then end:\n" + json.dumps(report, ensure_ascii=False, indent=1)
         res = run_claude(c, "tiktok:" + tid, "tiktok-writer", task,
-                         reads(*([src + "/**"] if src else []), vd + "/**", MEM + "/**") + ["Edit(%s)" % R(vd + "/" + f) for f in ("brief.json", "pictures.json", "post.md")],
+                         reads(vd + "/**", MEM + "/**") + ["Edit(%s)" % R(vd + "/" + f) for f in ("brief.json", "pictures.json", "post.md")],
                          timeout=1200, turns=50, cwd=vd)
         if not res.get("ok"):
             raise Hold("the writer stopped: " + str(res.get("summary")), "produce")
@@ -1407,7 +1094,7 @@ def tiktok_timers(c, date, t0):
 
 
 def tiktok_posts(c, dates=None):
-    """The posts in the shape the reply code uses; their date carries -tiktok, so replies never mix with Xiaohongshu's."""
+    """The posts in the shape the reply code uses; their date carries -tiktok, like its run folder."""
     return [{"date": r["date"] + TT, "title": r["caption"].splitlines()[0], "slot": r["posted"], "video": r["video"]}
             for r in c.execute("SELECT * FROM tiktok ORDER BY posted") if not dates or r["date"] in dates]
 
@@ -1447,7 +1134,7 @@ def tiktok_comments(c, events):
     rows = [n for n in tiktok_posts(c) if parse(n["slot"]) >= now() - dt.timedelta(days=7)]
     if not rows:
         return
-    held = draft_replies(c, rows, tt=True) + post_replies(c, tt=True)
+    held = draft_replies(c, rows) + post_replies(c)
     if held:
         notify(c, "💬 TikTok: comments that need you: %d\n%s" % (len(held), "\n".join(
             "· %s: %s (%s)" % (str(h[0])[:30], str(h[1])[:80], str(h[2])[:80]) for h in held[:8])))
@@ -1546,10 +1233,8 @@ def tiktok_study(c, events):
         return
     out, log = os.path.join(MEM, "tiktok-popular.md"), os.path.join(LOG, "tiktok-study.md")
     seen = set(re.findall(r"https://www\.\S+", read(log)))
-    xhs = now().weekday() == XHS_STUDY_DAY or any('"xhs": true' in (e["payload"] or "") for e in events)
-    task = "Study today's popular videos.\nOur newest posts:\n%s\nStudied before (choose others):\n%s\n%s" % (
-        "\n".join("- " + p["title"] for p in tiktok_posts(c)[-3:]) or "(none)", "\n".join(sorted(seen)[-60:]) or "(none)",
-        "Today is also the weekly look at Xiaohongshu (step 4)." if xhs else "No Xiaohongshu today: skip step 4.")
+    task = "Study today's popular videos.\nOur newest posts:\n%s\nStudied before (choose others):\n%s" % (
+        "\n".join("- " + p["title"] for p in tiktok_posts(c)[-3:]) or "(none)", "\n".join(sorted(seen)[-60:]) or "(none)")
     json.dump({"day": today}, open(state, "w"))      # one try a day: the operator must not wait for it
     try:
         res = run_claude(c, "tiktok-study", "tiktok-study", task, ["mcp__claude-in-chrome__" + t for t in CHROME_READ + ["computer"]],
@@ -1580,8 +1265,6 @@ def tiktok_study(c, events):
                         line(v["account"], 40), v["posted"], line(v["topic"], 100), num("likes"), "about %.0fx its usual" % (likes / usual) if usual else "usual unknown",
                         num("comments"), num("saves"), num("shares"), num("followers"), " (small)" if fans is not None and fans <= SMALL else "", num("length_s"),
                         v["url"], line(v["hook"]), line(v["opening"]), line(v.get("pictures")), line(v.get("ending")), line(v["why_popular"], 300)))
-    if xhs and line(res.get("xhs")):
-        rows.append("- Xiaohongshu, 拜托了谭同学 (covers and numbers only): " + line(res["xhs"], 500))
     small = sum(count(v.get("followers")) is not None and v["followers"] <= SMALL or bool(v.get("faceless")) for v in good)
     text = "\n".join(rows) + "\n**Lesson for us:** %s\nbecause: %s\nseen in: %s\n" % (line(lesson["do"], 300), line(lesson.get("because"), 300), " ".join(links))
     head = "%d videos watched, %d small or faceless accounts%s" % (len(good), small, "" if small else ": big accounts only, so be careful")
@@ -1725,8 +1408,6 @@ def tiktok(c, ev):
         if "none" in done_stages(paths(tid)[0]) or os.path.exists(PAUSED) or date[:10] != fmt(now())[:10] or fmt(now())[11:] >= EVENING_LAST \
                 or c.execute("SELECT count(*) FROM tiktok WHERE posted LIKE ?", (date[:10] + "%",)).fetchone()[0] >= TT_DAILY_CAP:
             return
-    _, src = paths(date)
-    borrowed = payload.get("from") == "xhs"          # the Chinese edition's story, when TikTok found none of its own
     rd, vd = paths(tid)
     s = done_stages(rd)
     if "publish" in s:                               # already on TikTok
@@ -1735,26 +1416,22 @@ def tiktok(c, ev):
         json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
     try:
         if "write" not in s:
-            if borrowed:
-                shutil.copytree(os.path.join(src, "assets", "shots"), os.path.join(vd, "assets", "shots"), dirs_exist_ok=True)
-                for f in ("facts.json", "pick.json"):
-                    shutil.copy2(os.path.join(src, f), vd)
-            elif "pick" not in s:
+            if "pick" not in s:
                 if not tiktok_pick(c, date, tid, rd, vd):
                     mark(rd, "none")
                     return
                 mark(rd, "pick")
-            tiktok_write(c, tid, rd, vd, src if borrowed else None); mark(rd, "write")
+            tiktok_write(c, tid, rd, vd); mark(rd, "write")
         if "review1" not in s:
             for n in range(TT_REVIEWS):
                 st_pictures(rd, vd)                  # nothing to do unless a gate hold was approved
                 sheets = st_preview(c, tid, rd, vd)
-                r = review(c, tid, rd, vd, "preview", sheets, role="tiktok-reviewer")
+                r = review(c, tid, rd, vd, "preview", sheets)
                 if r.get("verdict") != "fix" or n == TT_REVIEWS - 1:
                     break
                 if "facts.json" in json.dumps(r.get("issues") or []):
                     tiktok_facts(c, tid, vd, r["issues"])
-                tiktok_write(c, tid, rd, vd, src if borrowed else None, report={"review": r.get("issues"), "frames_the_reviewer_saw (Read them)": sheets})
+                tiktok_write(c, tid, rd, vd, report={"review": r.get("issues"), "frames_the_reviewer_saw (Read them)": sheets})
             if r.get("verdict") != "pass":
                 raise Hold("reviewer (%s): %s" % (r.get("verdict"), r.get("summary")), "review1")
             mark(rd, "review1")
@@ -1762,12 +1439,12 @@ def tiktok(c, ev):
             notify(c, "🧪 TikTok test run %s: the preview passed review (no voice made, nothing published).\n%s" % (date, vd))
             return
         if "voice" not in s:
-            st_voice(c, tid, rd, vd, lang="en"); mark(rd, "voice")
+            st_voice(c, tid, rd, vd); mark(rd, "voice")
         if "render" not in s:
             st_render(c, tid, rd, vd); mark(rd, "render")
         if "review2" not in s:
             sheets = snapshots(vd, "final") + [os.path.join(vd, "renders", "qa.png")]
-            r = review(c, tid, rd, vd, "final", sheets, qa="qa.py report:\n" + read(os.path.join(rd, "qa.txt")), role="tiktok-reviewer")
+            r = review(c, tid, rd, vd, "final", sheets, qa="qa.py report:\n" + read(os.path.join(rd, "qa.txt")))
             if r.get("verdict") != "pass":
                 raise Hold("final review (%s): %s" % (r.get("verdict"), r.get("summary")), "review2")
             mark(rd, "review2")
@@ -1800,36 +1477,8 @@ def tiktok(c, ev):
             date, str(h)[:600], vd, HOLD_HINT[h.at] % tid if h.at in HOLD_HINT else "There is no finished draft to approve. To try again, run: event tiktok"))
 
 
-def notes_for(c, date=None):
-    q = "SELECT * FROM notes WHERE status IN ('scheduled','published')" + (" AND date=?" if date else "")
-    return c.execute(q, (date,) if date else ()).fetchall()
-
-
-NOTE_URL = re.compile(r"^https://www\.(?:rednote|xiaohongshu)\.com/(?:discovery/item|explore|user/profile/[0-9a-f]{24})/[0-9a-f]{24}(?:\?[\w=&%.\-]*)?$")
 SENSITIVE = re.compile(r"台湾|香港|新疆|西藏|习近平|共产党|政治|战争|宗教|股票|炒股|买入|加密货币|比特币|合约|贷款|赌|色情|律师|起诉|投诉|举报|侵权|合作|商务|报价|广告位")
 CONTACT = re.compile(r"https?:|www\.|\.com|[@#]|微信|私信|加我|加群|\bVX\b|\bQQ\b|\d{5,}", re.I)
-
-
-def reply_problem(d, titles, facts):
-    """Why a drafted reply may not be posted, or None. The poster only ever gets text that passed this."""
-    r, comment = d.get("reply"), d.get("comment")
-    if d.get("note") not in titles:
-        return "not one of our notes"
-    if not all(isinstance(d.get(k), str) and d[k].strip() for k in ("name", "comment", "reply", "url")):
-        return "incomplete draft"
-    if not NOTE_URL.match(d["url"]):
-        return "unexpected note address"
-    if any(ord(ch) < 32 for ch in r) or len(r) > 60 or not re.search(r"[\u4e00-\u9fff]", r):
-        return "reply must be one Chinese line of at most 60 characters"
-    if CONTACT.search(r):
-        return "reply holds a link, contact, tag or long number"
-    if SENSITIVE.search(r) or SENSITIVE.search(comment):
-        return "sensitive topic"
-    known = set(re.findall(r"\d+(?:\.\d+)?", facts + " " + d["note"]))
-    extra = [n for n in re.findall(r"\d+(?:\.\d+)?", r) if n not in known]
-    if extra:
-        return "number not in facts.json: " + ", ".join(extra)
-    return None
 
 
 def facts_text(vd):
@@ -1847,45 +1496,25 @@ def log_reply(note, name, comment, result):
         f.write("- %s · %s · @%s: \"%s\" → %s\n" % (fmt(now()), clean(note), clean(name), clean(comment)[:200], clean(result)))
 
 
-def comments(c, events):
-    if os.path.exists(PAUSED):
-        return
-    if quiet(now()):                                  # e.g. the Mac woke up at night: wait for the morning
-        add_timer(c, "comments:morning", "comments", daytime(now()), {})
-        return
-    dates = {json.loads(e["payload"] or "{}").get("date") for e in events}
-    week = (now() - dt.timedelta(days=7)).strftime("%Y-%m-%d")
-    rows = [n for n in notes_for(c) if (n["date"] in dates if None not in dates else n["date"] >= week) and parse(n["slot"]) <= now()]
-    if not rows:
-        return
-    held = draft_replies(c, rows)
-    held += post_replies(c)
-    if held:
-        notify(c, "💬 ai-tech-news: comments that need you: %d\n%s" % (len(held), "\n".join(
-            "· %s: %s (%s)" % (str(h[0])[:30], str(h[1])[:80], str(h[2])[:80]) for h in held[:8])))
-
-
-def draft_replies(c, rows, tt=False):
+def draft_replies(c, rows):
     """The community role reads strangers' comments, so it gets no click, no typing, no JavaScript and no file writes.
     It returns drafts; this function checks and stores them."""
     by_title = {n["title"]: n for n in rows}
     facts = {n["title"]: facts_text(n["video"]) for n in rows}
     done = c.execute("SELECT note, name, comment FROM replies ORDER BY id DESC LIMIT 200").fetchall()
-    problem = tiktok_reply_problem if tt else reply_problem
     task = "Draft replies to new comments on these ai-tech-news posts:\n%s\nAlready handled (skip):\n%s" % (
         "\n".join("- \"%s\" (live since %s). Facts you may use: %s" % (n["title"], n["slot"], facts[n["title"]]) for n in rows),
         json.dumps([[r["note"], r["name"], r["comment"][:80]] for r in done if r["note"] in by_title], ensure_ascii=False))
-    res = run_claude(c, "comments", "tiktok-community" if tt else "community", task, ["mcp__claude-in-chrome__" + t for t in CHROME_READ],
+    res = run_claude(c, "comments", "tiktok-community", task, ["mcp__claude-in-chrome__" + t for t in CHROME_READ],
                      chrome=True, timeout=1500, turns=100)
-    if tt:
-        add_topics(res.get("topics"), "our comments")
+    add_topics(res.get("topics"), "our comments")
     items = [(d, None) for d in (res.get("drafts") or [])] + [(d, d.get("why") or "held") for d in (res.get("held") or []) if isinstance(d, dict)]
     held, ready = [], 0
     for d, why in items:
         if not isinstance(d, dict) or d.get("note") not in by_title or not d.get("comment"):
             continue
         n = by_title[d["note"]]
-        why = why or problem(d, by_title, facts[d["note"]])
+        why = why or tiktok_reply_problem(d, by_title, facts[d["note"]])
         if not why and ready >= MAX_REPLIES:
             continue                                  # not stored, so a later run can answer it
         name, comment = str(d.get("name") or ""), str(d["comment"])
@@ -1903,17 +1532,16 @@ def draft_replies(c, rows, tt=False):
     return held
 
 
-def post_replies(c, tt=False):
+def post_replies(c):
     """A second session posts the checked texts and nothing else. Each row is marked 'posting' first, so a crash can
     never post a reply twice: an unclear one goes to Michael instead of being tried again."""
-    mine = "date %s '%%%s'" % ("LIKE" if tt else "NOT LIKE", TT)      # each platform posts only its own replies
-    kind = "tiktok-comments" if tt else "comments"
+    mine = "date LIKE '%" + TT + "'"                   # rows from before 2026-12-24 can belong to another platform
     lost = c.execute("SELECT * FROM replies WHERE status='posting' AND " + mine).fetchall()
     rows = c.execute("SELECT * FROM replies WHERE status='ready' AND " + mine + " ORDER BY id LIMIT ?", (MAX_REPLIES,)).fetchall()
     if os.path.exists(PAUSED) or quiet(now()):
         rows = []
-        add_timer(c, kind + ":morning", kind, daytime(now()), {})
-    results, why = {}, "the poster's result is unclear: please check the note"
+        add_timer(c, "tiktok-comments:morning", "tiktok-comments", daytime(now()), {})
+    results, why = {}, "the poster's result is unclear: please check the post"
     if rows:
         ids = [r["id"] for r in rows]
         c.execute("UPDATE replies SET status='posting' WHERE id IN (%s)" % ",".join("?" * len(ids)), ids)
@@ -1922,11 +1550,11 @@ def post_replies(c, tt=False):
             [{"id": r["id"], "note": r["note"], "url": r["url"], "name": r["name"], "comment": r["comment"], "reply": r["reply"]} for r in rows],
             ensure_ascii=False, indent=1)
         try:
-            res = run_claude(c, "comments", "tiktok-replier" if tt else "replier", task, ["mcp__claude-in-chrome__" + t for t in CHROME_CLICK],
+            res = run_claude(c, "comments", "tiktok-replier", task, ["mcp__claude-in-chrome__" + t for t in CHROME_CLICK],
                              chrome=True, timeout=1500, turns=120)
             results = {r.get("id"): r for r in res.get("results") or [] if isinstance(r, dict)}
         except Exception as e:                        # not raised: a retry could post twice
-            why = "the poster stopped (%s): please check the note" % scrub(e)[:100]
+            why = "the poster stopped (%s): please check the post" % scrub(e)[:100]
     held = []
     for r in list(lost) + list(rows):
         res = results.get(r["id"], {})
@@ -1942,29 +1570,6 @@ def post_replies(c, tt=False):
     return held
 
 
-def stats(c, events):
-    due = []
-    for e in events:
-        p = json.loads(e["payload"] or "{}")
-        for n in notes_for(c, p.get("date")) if p.get("date") else notes_for(c):
-            due.append("- \"%s\" (scheduled %s): read the %s numbers" % (n["title"], n["slot"], p.get("mark", "current")))
-    learn = any(json.loads(e["payload"] or "{}").get("mark") == "72h" or e["kind"] == "learn" for e in events)
-    task = "Notes due:\n%s\n%s" % ("\n".join(due) or "(none: just learn)",
-                                   "After writing the numbers, update memory/lessons.md (learning step)." if learn else "Do not change lessons.md this time.")
-    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ] + reads(LOG + "/**", MEM + "/**") + [
-               "Edit(%s)" % R(LOG + "/stats.md"), "Edit(%s)" % R(MEM + "/lessons.md")]
-    res = run_claude(c, "stats", "analyst", task, allowed, chrome=True, timeout=1500)
-    for f in res.get("follow_ups") or []:
-        if re.match(r"^\d{4}-\d\d-\d\d \d\d:\d\d$", f.get("due", "")):
-            add_timer(c, "stats-retry:%s" % f["due"], "stats", parse(f["due"]), {})
-    if res.get("message"):
-        notify(c, "📊 " + res["message"])
-    for n in notes_for(c):
-        if parse(n["slot"]) < now():
-            c.execute("UPDATE notes SET status='published' WHERE date=?", (n["date"],))
-    c.commit()
-
-
 def work(c):
     lock = open(os.path.join(STATE, "worker.lock"), "w")
     try:
@@ -1974,16 +1579,13 @@ def work(c):
     events = c.execute("SELECT * FROM inbox WHERE status='pending' ORDER BY created, rowid").fetchall()
     groups = {}
     for e in events:
-        groups.setdefault("stats" if e["kind"] == "learn" else e["kind"], []).append(e)
+        groups.setdefault(e["kind"], []).append(e)
     for kind, evs in groups.items():
         ids = [e["id"] for e in evs]
         c.execute("UPDATE inbox SET attempts=attempts+1 WHERE id IN (%s)" % ",".join("?" * len(ids)), ids)
         c.commit()
         try:
-            if kind == "edition":
-                for e in evs:
-                    edition(c, e)
-            elif kind == "tiktok":
+            if kind == "tiktok":
                 for e in evs:
                     tiktok(c, e)
             elif kind == "tiktok-comments":
@@ -1995,13 +1597,9 @@ def work(c):
             elif kind == "tiktok-operator":
                 tiktok_operator(c, evs)
             elif kind == "tiktok-scout":
-                scout(c, evs, tt=True)
-            elif kind == "comments":
-                comments(c, evs)
-            elif kind == "stats":
-                stats(c, evs)
-            elif kind == "scout":
                 scout(c, evs)
+            else:
+                raise ValueError("unknown event kind: " + kind)
             c.execute("UPDATE inbox SET status='done', done=?, error=NULL WHERE id IN (%s)" % ",".join("?" * len(ids)), [fmt(now())] + ids)
         except Exception as e:
             err = scrub(e)[:500]
@@ -2053,7 +1651,6 @@ def status(c):
     print("paused" if os.path.exists(PAUSED) else "running")
     for name, q in [("inbox", "SELECT id, kind, status, attempts, substr(error,1,80) FROM inbox ORDER BY created DESC LIMIT 8"),
                     ("timers", "SELECT id, kind, due, status FROM timers WHERE status='active' ORDER BY due LIMIT 12"),
-                    ("notes", "SELECT date, title, slot, status FROM notes ORDER BY date DESC LIMIT 7"),
                     ("tiktok", "SELECT date, posted, substr(caption,1,60) FROM tiktok ORDER BY date DESC LIMIT 7"),
                     ("profile", "SELECT created, field, value, status, why FROM profile ORDER BY id DESC LIMIT 4"),
                     ("outbox", "SELECT id, status, created, substr(text,1,50) FROM outbox ORDER BY id DESC LIMIT 5"),
@@ -2077,13 +1674,10 @@ def install():
     shutil.copy2(os.path.join(HERE, "look_only.py"), RUNTIME)
     for f in glob.glob(os.path.join(HERE, "memory", "*.md")):
         shutil.copy2(f, os.path.join(MEM, os.path.basename(f)))
-    shutil.copy2(os.path.join(REPO, "avatar-video", "brand", "TECH-NEWS-PLAYBOOK.md"), os.path.join(MEM, "playbook.md"))
     hum = os.path.expanduser("~/.claude/skills/humanizer/SKILL.md")   # Michael's user skill: copied to the runtime, never into the repo
     if os.path.exists(hum):
         shutil.copy2(hum, os.path.join(MEM, "humanizer-guide.md"))
-    if not os.path.exists(os.path.join(MEM, "lessons.md")):
-        open(os.path.join(MEM, "lessons.md"), "w").write("# Lessons (the analyst rewrites this)\n(none yet: no ai-tech-news note has 72 h numbers)\n")
-    for f in ("videos.md", "stats.md", "replies.md", "tiktok.md", "tiktok-stats.md", "tiktok-account.md", "tiktok-daily.md", "tiktok-decisions.md", "tiktok-evening.md", "tiktok-study.md"):
+    for f in ("replies.md", "tiktok.md", "tiktok-stats.md", "tiktok-account.md", "tiktok-daily.md", "tiktok-decisions.md", "tiktok-evening.md", "tiktok-study.md"):
         p = os.path.join(LOG, f)
         if not os.path.exists(p):
             open(p, "w").write("# ai-tech-news %s\n" % f[:-3])
@@ -2109,10 +1703,7 @@ def install():
     os.chmod(vf, 0o600)
     if os.path.exists(os.path.join(STATE, "voice.json")):      # the old place, which every role could read
         os.remove(os.path.join(STATE, "voice.json"))
-    c = db()
-    for t in c.execute("SELECT id, due FROM timers WHERE kind='comments' AND status='active'").fetchall():
-        c.execute("UPDATE timers SET due=? WHERE id=?", (fmt(daytime(parse(t["due"]))), t["id"]))
-    c.commit()
+    db().close()
     log = os.path.join(STATE, "launchd.log")
     path = "%s:%s:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin" % (os.path.dirname(CLAUDE), NODE_BIN)
     plist = """<?xml version="1.0" encoding="UTF-8"?>
@@ -2133,7 +1724,7 @@ def install():
     open(PLIST, "w").write(plist)
     subprocess.run(["launchctl", "unload", PLIST], capture_output=True)
     subprocess.run(["launchctl", "load", PLIST], check=True)
-    print("installed: %s (tick every 10 min; TikTok daily at %s, big-news check at %s; Xiaohongshu videos %s)" % (PLIST, TT_AT, TT_EVENING_AT, "daily at " + EDITION_AT if XHS_VIDEOS else "off"))
+    print("installed: %s (tick every 10 min; TikTok daily at %s, big-news check at %s)" % (PLIST, TT_AT, TT_EVENING_AT))
 
 
 def uninstall():
@@ -2153,7 +1744,9 @@ def main():
         work(c)
         dispatch(c)
     elif cmd == "event":
-        kind = sys.argv[2] if len(sys.argv) > 2 else "edition"
+        kind = sys.argv[2] if len(sys.argv) > 2 else "tiktok"
+        if kind not in KINDS:
+            sys.exit("unknown event. Use one of: " + ", ".join(KINDS))
         payload = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}
         print("queued" if add_event(c, "manual:%s@%s" % (kind, fmt(now())), kind, payload) else "duplicate, ignored")
     elif cmd == "approve":
