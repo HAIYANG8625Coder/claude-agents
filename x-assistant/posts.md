@@ -927,3 +927,29 @@ Link: https://youtu.be/T3jYBhxnJqk · Public · video, 11:51
 Post file: x-assistant/yt-s2-ep13-post.md
 Video: avatar-video/videos/2026-12-21-agent-s2-ep13/renders/ep13-send.mp4 (8.6 MB, 720p copy of the render)
 Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail auto
+
+## 2026-12-24 (Xiaohongshu) — 15分钟学会Claude Code小白版
+Post file: x-assistant/xhs-s3-topic1-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-24 20:30 (note list shows 定时发布 2026/12/24 20:30, 审核中) · pinned comments still to add once live
+Topics: #ClaudeCode #AI编程 #小白教程 #AI工具 #Agent (all linked; auto-linked campaign 独立开发者·报上Demo来 removed)
+Video: avatar-video/videos/2026-12-24-s3-topic1-full/renders/topic1-full.mp4 (30 MB original, picked by Michael)
+Style: video
+Slot: 20:30 Thu 2026-12-24 · Topic: main
+
+## 2026-12-24 (YouTube) — 15分钟学会 Claude Code｜小白教程，从安装开始，不用写代码
+Link: https://youtu.be/GAjcOyLJvSw · scheduled for 2026-12-24 20:30 SGT · video, 8:34
+Post file: x-assistant/yt-s3-topic1-post.md
+Video: avatar-video/videos/2026-12-24-s3-topic1-full/renders/topic1-full.mp4 (original)
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · custom thumbnail
+
+## 2026-12-24 (Xiaohongshu) — Claude Code装好后，先做什么
+Post file: x-assistant/xhs-s3-topic1-short-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-24 21:30 (note list shows 定时发布 2026/12/24 21:30, 审核中) · pinned comment still to add once live
+Topics: #ClaudeCode #AI编程 #小白教程 #AI工具 #文件整理 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-24-s3-topic1-short/renders/topic1-short.mp4 (5.0 MB, uploaded as claude-code-first-step.mp4)
+Style: video
+Slot: 21:30 Thu 2026-12-24 · Topic: main (one hour after the full lesson)
+
+## 2026-12-24 (YouTube) — Claude Code 装好后，先做什么？第一句：先别动 #Shorts
+Link: https://youtube.com/shorts/mPpviAaiLbg · scheduled for 2026-12-24 21:30 SGT · Short, 1:04
+Post file: x-assistant/yt-s3-topic1-short-post.md
+Video: avatar-video/videos/2026-12-24-s3-topic1-short/renders/topic1-short.mp4
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · thumbnail auto · description links the full lesson

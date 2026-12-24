@@ -49,3 +49,7 @@ playlet/**/*.mp3
 playlet/**/*.wav
 playlet/**/*.png
 playlet/**/*.jpg
+
+# tutorial demos: raw run logs (tool setup, session ids) and practice folders stay local
+avatar-video/series/**/runs/**/*.jsonl
+avatar-video/series/**/app-recording-original/

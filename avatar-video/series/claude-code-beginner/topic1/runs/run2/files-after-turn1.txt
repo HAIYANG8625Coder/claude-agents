@@ -1,0 +1,41 @@
+./.DS_Store
+./IMG_2041.JPG
+./IMG_2042 (1).JPG
+./IMG_2042.JPG
+./Installer-1.2.dmg
+./Installer-1.3.dmg
+./Screenshot 2026-11-28 at 10.02.11.png
+./backup.tar.gz
+./data.json
+./fonts.zip
+./invoice_0093 (1).pdf
+./invoice_0093.pdf
+./logo-final-v2-真的最终版.svg
+./logo-final.svg
+./movie.mp4.crdownload
+./podcast-ep12.mp3
+./screen-recording.mp4
+./test.py
+./todo.txt
+./下载
+./会议纪要 (1).docx
+./会议纪要.docx
+./图片/IMG_2041.JPG
+./年终汇报.pptx
+./截屏2026-12-01 09.12.33.png
+./截屏2026-12-03 18.40.02.png
+./截屏2026-12-11 22.05.47.png
+./旧项目/README.md
+./旧项目/main.py
+./机票行程单.pdf
+./猫咪.heic
+./生日视频.mov
+./电费账单-10月.pdf
+./电费账单-11月.pdf
+./租房合同.pdf
+./简历-2026.docx
+./素材包.zip
+./订单导出.csv
+./论文-attention.pdf
+./读书笔记.md
+./预算表.xlsx

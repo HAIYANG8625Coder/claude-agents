@@ -25,7 +25,7 @@ claude-agents/
 ├─ .claude/skills/, .claude/agents/  links into plugins/ (so this folder loads them with plain names),
 │                                    plus HeyGen's third-party skills pinned in skills-lock.json
 ├─ x-assistant/                      data for x-assistant: playbook, posts log, cards
-├─ avatar-video/                     data for avatar-video: brand, playbooks, video templates (9:16, 16:9, science), tools
+├─ avatar-video/                     data for avatar-video: brand, playbooks, video templates (9:16, 16:9, science, tutorial), tools
 └─ playlet/                          data for playlet: series bibles, storyboards, episode assets (media git-ignored)
 ```
 
@@ -144,7 +144,7 @@ A failed review holds the video. `pause` / `resume` stop and restart posting and
 
 ## Avatar video (plugin `avatar-video`)
 
-Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edited in code with [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4): short vertical clips (`avatar-video`; `voice-video` for my cloned voice over graphics, no face), 9:16 tech news briefs with real source screenshots (`news-brief`), long 16:9 deep-dives of one article or paper (`article-explainer`) and ~2 min 16:9 animated science explainers of everyday things (`science-explainer`).
+Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edited in code with [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4): short vertical clips (`avatar-video`; `voice-video` for my cloned voice over graphics, no face), 9:16 tech news briefs with real source screenshots (`news-brief`), long 16:9 deep-dives of one article or paper (`article-explainer`), ~2 min 16:9 animated science explainers of everyday things (`science-explainer`) and beginner tutorials, a full lesson plus a short from one real demo (`tutorial`).
 
 ```
 /avatar-video <topic> [xhs|x] [NN s]
@@ -165,6 +165,11 @@ Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edit
   + stitched music with hits → placeholder preview (I approve) → my voice in one take, pauses, ducked music
   → render → /xhs-post
 
+/tutorial <what the viewer will be able to do>
+  real demo on a copy, every run saved → first 10 seconds (I approve) → script + cards with estimated
+  timing (I approve) → my voice, one take per chapter → optional app recording by me → render (I approve)
+  → 3:4 and 16:9 covers + post texts (I approve) → full lesson, then the 9:16 short → /xhs-post, /youtube-post
+
 /news-brief <news link or topic>
   primary source + facts → headline and script, one sentence per shot (I approve) → real screenshots
   with the key sentence in yellow marker (shoot.mjs) → fixed news frame, evidence window, quote subtitles
@@ -180,13 +185,15 @@ Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edit
 | `plugins/avatar-video/skills/voice-video/` | Cloned-voice videos over graphics; `scripts/whiteboard.py` builds the whiteboard hand-drawing style (preset I) from a `boards.json`, how-to in `references/whiteboard.md`; `scripts/product_intro.py` builds the product-intro style (preset J, after 小西设计所) from `intro.json` + `scenes.html` + `beats.js`, `scripts/product_intro_mix.py` mixes its music and sound effects, `scripts/record_page.mjs` records a real product page full screen for a scene's `"clip"`; how-to in `references/product-intro.md` |
 | `plugins/avatar-video/skills/science-explainer/` | 16:9 animated science explainers (style preset K, after 许先森Ai's "Vibe知识大赏"): `scripts/science_anim.py` builds the video from `anim.json` + `scenes.html` + `beats.js` (fly-through camera, beat snapping, pauses after scenes), `scripts/new_video.py` starts a folder; uses voice-video's take, sync, mix and QA scripts |
 | `avatar-video/template-science/` | The starter project for science-explainer |
+| `plugins/avatar-video/skills/tutorial/` | Beginner tutorials (style preset M): full lesson 16:9 + short 9:16, with a table of the rules still being tested; uses voice-video's and article-explainer's voice scripts |
+| `avatar-video/template-tutorial/` | The starter project for tutorial: `content.py` (words and pictures) → `build.py` → `shots.sh`, `render.sh`, `covers.sh` |
 | `plugins/avatar-video/skills/news-brief/` | 9:16 tech news videos (style preset L, after 拜托了谭同学): `scripts/shoot.mjs` screenshots public source pages with the key sentence in yellow marker (`shots.json`), `scripts/news_brief.py` builds the fixed news frame from `brief.json`; uses voice-video's take, sync, mix and QA scripts |
 | `avatar-video/brand/TECH-NEWS-PLAYBOOK.md`, `brand/news-brief/example/` | What the tech-news format is and why it works; a worked `brief.json` + `shots.json` |
 | `avatar-video/brand/SCIENCE-ANIMATION-PLAYBOOK.md` | What makes these videos work, measured against our first try (music tempo and shape, beats, storytelling) |
 | `avatar-video/brand/whiteboard/` | Preset I's AI-generated marker hand and an example `boards.json` |
 | `avatar-video/brand/product-intro/muse/` | Preset J's worked example: the Meta Muse intro video's `intro.json`, `scenes.html` and `beats.js` |
 | `avatar-video/brand/product-intro/personal-site/` | Preset J with the real product full screen: the personal-site tutorial's `intro.json` (with `"clip"`), `scenes.html`, `beats.js` and `record.json` |
-| `avatar-video/brand/DESIGN.md` | Video look: colors, safe zones, captions, the 3 effects, style presets A–L |
+| `avatar-video/brand/DESIGN.md` | Video look: colors, safe zones, captions, the 3 effects, style presets A–M |
 | `avatar-video/brand/EXPLAINER-PLAYBOOK.md` | How the deep-dive format works (learned from a Xiaohongshu AI creator, 2026-11-15) |
 | `avatar-video/videos.md` | Every video made (avoids repeats, notes what to improve) |
 | `.claude/skills/hyperframes*`, `media-use`, `heygen-*` | Third-party skills from HeyGen, pinned in `skills-lock.json` |
