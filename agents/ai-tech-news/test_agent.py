@@ -496,7 +496,7 @@ class TikTok(TikTokBase):
     def test_after_a_post_come_comments_and_numbers(self):
         self.go()
         self.assertEqual(self.one("select kind, count(*) from timers where kind in ('tiktok-comments','tiktok-stats') group by 1"),
-                         [("tiktok-comments", 5), ("tiktok-stats", 2)])
+                         [("tiktok-comments", 6), ("tiktok-stats", 2)])
         got = {}
         a.run_claude = lambda c, ev, role, task, allowed, **k: got.update({role: (task, " ".join(allowed))}) or {}
         a.tiktok_stats(self.c, [{"payload": json.dumps({"date": D, "mark": "24h"})}])
@@ -669,7 +669,7 @@ class TikTok(TikTokBase):
 
     def test_no_xiaohongshu_videos(self):
         self.assertEqual(self.one("select id from timers where status='active' and daily_at is not null order by id"),
-                         [("schedule:tiktok",), ("schedule:tiktok-evening",), ("schedule:tiktok-operator",), ("schedule:tiktok-scout",)])
+                         [("schedule:tiktok",), ("schedule:tiktok-evening",), ("schedule:tiktok-operator",), ("schedule:tiktok-scout",), ("schedule:tiktok-study",)])
 
     def test_own_story(self):
         good = {"hook": "An AI planned a wedding at work.", "scores": [2, 2, 1, 1, 2], "url": "https://openai.com/r", "source_type": "first-party", "source_date": "2026-01-01",
@@ -701,6 +701,98 @@ class TikTok(TikTokBase):
         self.assertIn("one page", " ".join(a.pick_problems(self.trd, self.tvd, "") if json.dump(dict(good, one_source_why=""), open(self.tvd + "/pick.json", "w")) is None else []))
         self.assertIn("capture", a.done_stages(self.rd))      # the Chinese edition reuses it
         self.assertEqual(self.one("select date from tiktok"), [(D,)])
+
+
+class Study(TikTokBase):
+    """Popular videos and the topic bank: the program checks what a role that read strangers' pages brings back."""
+    LINK = "https://www.tiktok.com/@small.one/video/%d"
+
+    def video(self, n, **k):
+        return dict({"url": self.LINK % n, "account": "@small.one", "followers": 9000, "posted": "2025-12-30", "likes": 50000, "usual_likes": 1000, "usual_from": 4, "topic": "An AI ran a shop",
+                     "frames": ["%d s: a robot stands behind a shop counter" % i for i in range(5)], "hook": "This AI lost money", "opening": "robot at a till",
+                     "why_popular": "odd and concrete"}, **k)
+
+    def result(self):
+        return {"videos": [self.video(1), self.video(2, followers=None, usual_likes=None), self.video(3, likes=None)],
+                "lesson": {"do": "Open on the shop robot", "because": "both did", "links": [self.LINK % 1, "https://evil.com"]},
+                "topics": [{"idea": "What an AI agent does when nobody watches it", "why": "many ask", "days": 5}, {"idea": "Which stocks to buy with ChatGPT today"}, "x"]}
+
+    def study(self, res, day="2026-01-01 07:15"):
+        self.at(day)
+        got = []
+
+        def run(c, ev, role, task, allowed, **k):
+            got.append((role, task, " ".join(allowed), k))
+            if isinstance(res, Exception):
+                raise res
+            return res
+        a.run_claude = run
+        a.tiktok_study(self.c, [{"id": "schedule:s", "payload": "{}"}])
+        return got
+
+    def test_only_watched_videos_count(self):
+        self.at("2026-01-01 07:15")
+        for bad, why in ((dict(url="https://evil.com/video/1"), "address"), (dict(likes="50K"), "like"), (dict(likes=True), "like"), (dict(posted="soon"), "date"),
+                         (dict(posted="2025-11-01"), "30 days"), (dict(frames=["0 s: a robot behind a counter"] * 6), "moments"), (dict(hook=""), "incomplete")):
+            self.assertIn(why, a.study_problem(self.video(1, **bad), set()), bad)
+        self.assertIsNone(a.study_problem(self.video(1), set()))
+        self.assertEqual(a.study_problem(self.video(1), {self.LINK % 1}), "studied before")
+
+    def test_study_is_checked_and_stored(self):
+        got = self.study(self.result())
+        self.assertTrue(got[0][3]["look"])
+        self.assertNotIn("Edit(", got[0][2])
+        text = a.popular()
+        for want in ("2 videos watched", "about 50x its usual", "usual unknown", "Open on the shop robot"):
+            self.assertIn(want, text)
+        self.assertNotIn("evil", text)
+        self.assertNotIn("video/3", text)
+        self.assertEqual([t["idea"] for t in a.topics()[1]], ["What an AI agent does when nobody watches it"])
+        self.assertEqual(self.study(self.result()), [])                         # once a day
+        self.assertIn(self.LINK % 2, self.study(self.result(), "2026-01-02 07:15")[0][1])     # known videos are named, and don't count again
+        self.assertIn("too little", self.one("select text from outbox")[-1][0])
+        self.assertIn("2026-01-01", a.popular()[:40])
+        self.at("2026-01-08 07:15")
+        self.assertEqual((a.popular(), a.topics()[1]), ("", []))                # an old study and an expired idea are dropped
+
+    def test_a_failed_study_never_stops_the_morning(self):
+        self.study(RuntimeError("no Chrome"))
+        self.assertIn("goes on without it", self.one("select text from outbox")[-1][0])
+        self.assertEqual(self.study(self.result()), [])
+
+    def test_operator_gets_the_study_and_the_bank(self):
+        self.study(self.result())
+        self.c.execute("insert into tiktok values (?,?,?,?)", (D, "Hook", D + " 08:40", self.tvd))
+        got = []
+
+        def run(c, ev, role, task, allowed, **k):
+            got.append((task, " ".join(allowed)))
+            open(a.MEM + "/tiktok-trends.md", "w").write("# TikTok brief 2026-01-01\nB")
+            return {"style_idea": "Try a cold open", "topics": [{"idea": "Why chatbots invent sources so often"}]}
+        a.run_claude = run
+        a.tiktok_operator(self.c, [{"id": "schedule:x", "payload": "{}"}])
+        for want in ("Open on the shop robot", "#1 · What an AI agent", self.tvd + "/brief.json"):
+            self.assertIn(want, got[0][0])
+        self.assertNotIn("Edit(%s" % a.R(self.tvd), got[0][1])
+        self.assertIn("your decision: Try a cold open", self.one("select text from outbox")[-1][0])
+        self.assertIn("Try a cold open", a.read(a.LOG + "/tiktok-decisions.md"))
+        self.assertTrue(os.path.exists(a.LOG + "/tiktok-briefs/2026-01-01.md"))
+        self.assertEqual([t["id"] for t in a.topics()[1]], [1, 2])
+        a.use_topic(1, "v")
+        self.assertEqual([t["id"] for t in a.topics()[1]], [2])
+
+    def test_the_lock_only_lets_it_look(self):
+        lock = os.path.join(a.HERE, "look_only.py")
+        self.assertIn(lock, json.dumps(a.LOOK_ONLY))
+        for act, code in (("screenshot", 0), ("wait", 0), ("scroll", 0), ("left_click", 2), ("type", 2), ("key", 2), ("hover", 2), (None, 2)):
+            p = REAL_RUN(["/usr/bin/python3", "-I", lock], input=json.dumps({"tool_input": {"action": act}}), capture_output=True, text=True)
+            self.assertEqual(p.returncode, code, act)
+        cmds = []
+        a.subprocess.run = lambda cmd, **k: cmds.append(cmd) or type("P", (), {"returncode": 0, "stderr": "", "stdout": json.dumps({"result": "```json\n{\"a\": 1}\n```"})})
+        for look in (True, False):
+            REAL_CLAUDE(self.c, "e", "tiktok-study", "t", ["x"], chrome=True, look=look)
+        self.assertIn("look_only.py", " ".join(cmds[0]))
+        self.assertNotIn("look_only.py", " ".join(cmds[1]))
 
 
 class Pace(Base):

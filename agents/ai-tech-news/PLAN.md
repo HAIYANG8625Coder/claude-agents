@@ -16,7 +16,7 @@ On 2026-12-23 he asked for the content on TikTok too, in English. The same day h
 
 | Part | Here |
 |---|---|
-| Inbox | SQLite `inbox`. Event kinds: `edition`, `tiktok`, `tiktok-comments`, `tiktok-stats`, `tiktok-scout`, `tiktok-operator`, `comments`, `stats`, `learn`. `agent.py event <kind>` and the scheduler only write rows. One worker (file lock) handles them. Ids are unique, so a repeat is ignored. An edition resumes from its last finished stage (`runs/<date>/stages.json`) |
+| Inbox | SQLite `inbox`. Event kinds: `edition`, `tiktok`, `tiktok-comments`, `tiktok-stats`, `tiktok-scout`, `tiktok-study`, `tiktok-operator`, `comments`, `stats`, `learn`. `agent.py event <kind>` and the scheduler only write rows. One worker (file lock) handles them. Ids are unique, so a repeat is ignored. An edition resumes from its last finished stage (`runs/<date>/stages.json`) |
 | Timers | `edition` daily at 08:40 (after sg-podcast at 07:30, so two heavy jobs never overlap). When a note is scheduled, the run adds `comments` at +1, +3, +8, +24 and +48 h, and `stats` at +24 h and +72 h. launchd ticks every 10 min; a tick with nothing due starts no model |
 | Memory | `memory/instructions.md` holds the shared hard limits. There is one file per role: `producer.md`, `editor.md`, `reviewer.md`, `publisher.md`, `community.md`, `replier.md`, `analyst.md`, `scout.md`, ten `tiktok-*.md` role files. `humanizer-guide.md` is copied from Michael's humanizer skill at install. `competitors.md` is written by the scout. `playbook.md` is the repo's TECH-NEWS-PLAYBOOK. **`lessons.md`** is rewritten by the analyst from the numbers and loaded into every producer and reviewer run. Logs: `log/videos.md`, `log/stats.md`, `log/replies.md`, `state/seen.json` |
 | Permissions | Each role is its own `claude -p`, and **no role gets Bash**. The producer writes only its video folder and can use the web. The reviewer only reads and uses WebFetch, and writes nothing. The publisher and replier can click in Chrome but write no files. The community, analyst and scout roles only read Chrome. The program does every capture, screenshot, render, ffmpeg run and Telegram send. The Telegram token and the voice id never enter a role's prompt (the voice id goes only to the one-call HeyGen relay, and sits in a private folder that every role is denied) |
@@ -54,7 +54,7 @@ pictures  program: free photos (StockSnap through Openverse) and up to 6 HeyGen 
 review 1  tiktok-reviewer, before the voice → one more HeyGen take → render with music → review 2
 publish   tiktok-publisher: TikTok Studio, posted at once, AI-generated content on (22:30–08:00 waits for 08:00)
 ```
-It has its own folder (`runs/<date>-tiktok/`) and holds (`approve <date>-tiktok`). It also has: numbers at +24/+72 h and lessons (tiktok-analyst), comment replies in English at +3/+8/+24/+48/+72 h (tiktok-community, program check, tiktok-replier), and a weekly scout (tiktok-scout). Only the first scout has run for real so far. The agent never deletes posts (Michael had his older short-drama posts removed on 2026-12-23, outside the agent).
+It has its own folder (`runs/<date>-tiktok/`) and holds (`approve <date>-tiktok`). It also has: numbers at +24/+72 h and lessons (tiktok-analyst), comment replies in English at +1/+3/+8/+24/+48/+72 h (tiktok-community, program check, tiktok-replier), and a weekly scout (tiktok-scout). Only the first scout has run for real so far. The agent never deletes posts (Michael had his older short-drama posts removed on 2026-12-23, outside the agent).
 
 **Richer videos (2026-12-24).** Michael compared our posts with 拜托了谭同学: ours had no music and were mostly pages of text. What changed:
 - Story: human and strange details first, a turn, the most memorable fact last; facts from 2–3 pages.
@@ -72,6 +72,13 @@ On 2026-12-24 he asked for a professional operator with market data and trends, 
 - it writes today's brief, `memory/tiktok-trends.md` (story directions, search words, one hook idea). The producer and writer load it only on its own date; without one the video is made as before;
 - it logs each decision and later its result in `log/tiktok-decisions.md`, and rewrites the channel plan when it is 3 days old;
 - it may propose a bio, name or pinned post. It reads the open web, so it can't click: the program checks the text (length, no links, no company names, one change per field in 7 days) and `tiktok-profile` applies it. On the first run TikTok showed a human check on the profile page: the role stopped, nothing changed, and it may try again the next day. The old value is kept in the `profile` table, and Telegram gets every change. Username, picture, login, privacy and security stay with Michael.
+
+**Popular videos (2026-12-24, evening).** Michael asked that the operator also studies popular videos. A trial showed a role can watch a TikTok video through screenshots while a hook blocks every click. He approved this plan:
+- `tiktok-study` at 07:15 watches 3–5 videos and brings one lesson; it is separate, so a blocked page never costs us the operator's brief;
+- a topic bank for days without strong news;
+- the operator uses the lesson or says why not, compares the newest video with its brief, and may send Michael a style idea, but doesn't change the video rules;
+- a first comment check 1 hour after posting.
+Commenting on other people's videos stays out: automated comments in his name could look like spam.
 
 Later that day Michael said news must go out in time, and the operator agreed on this plan (`tiktok-operator` was asked twice; its first answer was corrected against our own numbers):
 - **08:10 is fresh-first.** The source is at most 24 hours old. An older one needs `older_why` in `pick.json`: what this primary source holds that the outlets left out. The two stories before this rule were one to two days old;

@@ -18,6 +18,6 @@ You are one role inside Michael's always-on agent **ai-tech-news**. Since 2026-1
 - `memory/playbook.md`: the tech-news format (copied from the repo's TECH-NEWS-PLAYBOOK.md).
 - `log/videos.md`: one entry per video made (topic, source type, title, length, slot, review verdicts, note status).
 - `log/tiktok.md`: one entry per English TikTok version (posted or held).
-- `memory/tiktok-trends.md`: the operator's brief for today (numbers, trends, directions). `log/tiktok-daily.md`, `log/tiktok-decisions.md`: daily numbers, and each decision with its result. `log/tiktok-evening.md`: what each 20:30 big-news check found.
+- `memory/tiktok-trends.md`: the operator's brief for today (numbers, trends, directions). `memory/tiktok-popular.md`: the newest study of popular videos. `log/tiktok-topics.json`: the topic bank (the program keeps it). `log/tiktok-daily.md`, `log/tiktok-decisions.md`: daily numbers, and each decision with its result. `log/tiktok-evening.md`: what each 20:30 big-news check found.
 - `log/stats.md`: 24 h and 72 h numbers per note.
 - `log/replies.md`: every comment reply posted and every comment held (the program writes it).

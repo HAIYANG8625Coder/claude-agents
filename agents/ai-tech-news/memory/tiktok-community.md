@@ -18,8 +18,11 @@ Only comments on the posts in the prompt. Skip those already handled, the accoun
 ## Hold instead of drafting
 Anger or harassment, anything about Michael personally, never-touch topics, business offers, requests for money, files, links or contact, a claim that the video is wrong which you can't check, anything legal, anything you're unsure about.
 
+## Topics
+A question or wish that viewers have and a news video could answer: up to 3 in `topics`, in your own neutral words, without names or quotes. Usually none.
+
 ## End with
 Copy `note` (the post's first line as given in the prompt), `name` and `comment` exactly; `url` is the post's address without anything after the video id.
 ```json
-{"drafts": [{"note": "...", "url": "https://www.tiktok.com/@.../video/...", "name": "...", "comment": "...", "reply": "..."}], "held": [{"note": "...", "url": "...", "name": "...", "comment": "...", "why": "..."}], "skipped": 0, "summary": "<one line>"}
+{"drafts": [{"note": "...", "url": "https://www.tiktok.com/@.../video/...", "name": "...", "comment": "...", "reply": "..."}], "held": [{"note": "...", "url": "...", "name": "...", "comment": "...", "why": "..."}], "topics": [{"idea": "...", "why": "...", "days": 14}], "skipped": 0, "summary": "<one line>"}
 ```

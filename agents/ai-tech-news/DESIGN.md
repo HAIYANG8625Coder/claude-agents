@@ -14,7 +14,9 @@ ai-tech-news is an always-on agent that makes one short English AI or tech news 
 | Review before money and before posting | A separate reviewer session checks the preview before the paid voice take, then the final render before publishing. It can pass, ask for a fix, or block | daily |
 | Publish | Schedules the note in the next free slot (12:30 or 20:30), or publishes urgent news at once, in 1080p, through Claude in Chrome, with the AI-content label on, then sends Michael the video on Telegram | daily |
 | **Run TikTok: make and post** | Tells the story in English (under 45 s, or 45–75 s with 2–3 sources), shows it with clips, charts, photos and labelled AI illustrations over quiet music, voices it in Michael's cloned voice, reviews it twice, and posts it through TikTok Studio with the AI-generated label on | daily, as soon as it passes |
-| **Run TikTok: operate the account** | The tiktok-operator reads our numbers, names the weak point, checks search demand and trends, and writes today's brief (`tiktok-trends.md`) and a decision with its expected result. When the channel plan is 3 days old it rewrites `tiktok-strategy.md`: the promise, content pillars, one test at a time, the posting hour | daily, 07:40 |
+| **Run TikTok: study popular videos** | tiktok-study finds 3–5 AI videos that did far better than usual, watches them through screenshots with clicks locked, and brings back one lesson with links and numbers. The program checks each record before the operator sees it | daily, 07:15 (Mondays also the covers and numbers of 拜托了谭同学 on Xiaohongshu) |
+| **Run TikTok: topic bank** | Ideas from popular videos, search demand and our own comments, each with a source and an expiry date (`log/tiktok-topics.json`). The producer uses one when no fresh story is strong, and still needs a real source | all day |
+| **Run TikTok: operate the account** | The tiktok-operator reads our numbers, names the weak point, checks search demand and trends, uses the popular-video lesson, checks whether the newest video followed its brief, and writes today's brief (`tiktok-trends.md`) and a decision with its expected result. When the channel plan is 3 days old it rewrites `tiktok-strategy.md`: the promise, content pillars, one test at a time, the posting hour | daily, 07:40 |
 | **Run TikTok: the profile** | The operator proposes a bio, name or pinned post, the program checks it, and tiktok-profile applies it. Michael gets the old and new text on Telegram | when needed, at most once in 7 days per field |
 | **Run TikTok: grow** | Reads watch time, watched-full %, shares and new followers at +24 h and +72 h, rewrites `tiktok-lessons.md` with one experiment at a time, studies other AI news accounts, and answers comments in English | per post; scout weekly |
 | Reply to comments | Checks at +1, +3, +8, +24 and +48 h after the slot, never starting between 22:30 and 08:00. One role drafts, the program checks each draft, a second role posts. At most 15 replies a run, 60 characters each, using only facts from the video. Anything sensitive is held for Michael | per note |
@@ -38,7 +40,7 @@ The agent follows the five parts from Anthropic's article [Building always-on ag
 
 **Inbox and worker.** Everything that should happen becomes a row in the SQLite `inbox`: a timer coming due, a command from Michael, or an approval. Event ids are unique, so a repeated event is ignored. launchd runs `agent.py tick` every 10 minutes. A tick fires the timers that are due, lets one worker (guarded by a file lock) handle pending rows, and then dispatches the outbox. A tick with nothing due starts no model and costs nothing. An event that fails three times is marked failed, and Michael gets a warning.
 
-**Timers.** Four timers repeat daily: `tiktok-operator` at 07:40, `tiktok-scout` at 08:05, `tiktok` at 08:10 and `tiktok-evening` at 20:30 (the morning ones run after the podcast agent's 07:30 run; the scout skips without a model while its file is fresh). `edition` (08:40) and `scout` (07:50) are off with the Xiaohongshu videos. The scout check skips without a model unless `competitors.md` is at least 7 days old. Publishing a note adds one-off timers for comments and stats.
+**Timers.** Five timers repeat daily: `tiktok-study` at 07:15, `tiktok-operator` at 07:40, `tiktok-scout` at 08:05, `tiktok` at 08:10 and `tiktok-evening` at 20:30 (the morning ones run after the podcast agent's 07:30 run; the scout skips without a model while its file is fresh). `edition` (08:40) and `scout` (07:50) are off with the Xiaohongshu videos. The scout check skips without a model unless `competitors.md` is at least 7 days old. Publishing a note adds one-off timers for comments and stats.
 
 **Outbox.** Roles never message Michael directly. The program writes rows to the `outbox`, and the dispatcher, the only code that reads the Telegram bot token, sends them through the Bot API: the video after publishing, holds with their reason, comments held for Michael, lessons, and failure warnings.
 
@@ -132,9 +134,11 @@ Both files are loaded into the producer's prompt, so the next morning's pick alr
 Michael handed the whole TikTok account to the agent on 2026-12-23. The same loop runs there with its own roles and files, so the two platforms never mix:
 - **Numbers and lessons.** The tiktok-analyst opens each post's analytics page in TikTok Studio at +24 h and +72 h and writes `log/tiktok-stats.md`. After 72 h it rewrites `memory/tiktok-lessons.md`. Watched-full % and average watch time count most, then shares and saves, then followers per view. The writer must apply the lessons and the one open experiment.
 - **The channel plan.** The tiktok-operator is the channel manager. Every day it reads each post in TikTok Studio, search demand in Creator Search Insights, Google Trends and the day's AI stories, and writes `memory/tiktok-trends.md` for the producer and writer. The program loads that brief only on its own date. When the plan is 3 days old it also searches TikTok's own guides and studies and rewrites `memory/tiktok-strategy.md`, which the producer, writer, analyst and scout load. It names one test that runs for at least 3 posts, and the analyst reports the result. It may choose a posting hour (the program accepts 08:00–22:00 only); otherwise videos go out as soon as they pass.
+- **Popular videos.** tiktok-study needs screenshots, and Chrome's screenshot tool can also click. So its run carries a PreToolUse hook, `look_only.py`, that lets through screenshots, zoom, scrolling and waiting, and blocks everything else. It can't write files: `tiktok_study()` keeps a video only with a real address, a like count, a date within 30 days and at least 5 different moments seen, and writes `memory/tiktok-popular.md` and `log/tiktok-study.md`. If the study fails, the operator goes on without it. It can't hear music, other people's comments need a click, and profile pages often show a human check, so "usual likes" comes from the search cards or stays unknown.
+- **Style.** Length, pictures, music and endings are set in `tiktok-writer.md`. The operator can't change them; it sends Michael a style idea with numbers.
 - **The profile.** The operator reads the open web, so it has no click tools and only proposes a bio, name or pinned post. `profile_problem()` checks the text, and tiktok-profile, which gets no web tools, applies it once. A crash is reported, never retried. The old value stays in the `profile` table.
 - **Other accounts.** The tiktok-scout reads English AI news videos once a week (checked daily at 08:05) and writes `memory/tiktok-competitors.md`.
-- **Comments.** Checked at +3, +8, +24, +48 and +72 h, moved to 08:00 if that falls at night. Three steps as above: a reader drafts, the program checks (one English line ≤ 150 characters, no links, no opinion, no sensitive topic, no number missing from `facts.json`), and another role posts. Asked if it is AI, the reply says yes.
+- **Comments.** Checked at +1, +3, +8, +24, +48 and +72 h, moved to 08:00 if that falls at night. Three steps as above: a reader drafts, the program checks (one English line ≤ 150 characters, no links, no opinion, no sensitive topic, no number missing from `facts.json`), and another role posts. Asked if it is AI, the reply says yes.
 - **What it never does:** buy views or followers, follow for follow, like, follow or message anyone, delete a post or comment, or drop the AI label.
 
 ## 5. Permissions and safety
@@ -156,6 +160,7 @@ Every role runs with `--permission-mode dontAsk`: anything not on its allow-list
 | tiktok-analyst | `memory/`, `log/` | `log/tiktok-stats.md`, and after 72 h `memory/tiktok-lessons.md` | Chrome: read only |
 | tiktok-operator | `memory/`, `log/` | `memory/tiktok-trends.md`, `log/tiktok-daily.md`, `log/tiktok-account.md`, `log/tiktok-decisions.md`, and `memory/tiktok-strategy.md` when the plan is due | Chrome: read only; WebSearch, WebFetch |
 | tiktok-profile | nothing | nothing | Chrome: read, click, type |
+| tiktok-study | the prompt only | nothing (the program stores its answer) | Chrome: read, plus screenshots and scrolling behind the `look_only.py` lock |
 | tiktok-scout | `memory/`, `log/` | `memory/tiktok-competitors.md` | Chrome: read only |
 | tiktok-community | nothing | nothing (returns drafts) | Chrome: read only |
 | tiktok-replier | nothing | nothing | Chrome: read, click, type |
@@ -178,7 +183,7 @@ Other safeguards:
 | Where | What |
 |---|---|
 | `agents/ai-tech-news/agent.py` | The whole program: scheduler, worker, edition stages, comments, stats and scout handlers, dispatcher, and commands |
-| `agents/ai-tech-news/memory/*.md` | Shared rules (`instructions.md`) and one file per role: producer, editor, reviewer, publisher, community, replier, analyst, scout, and ten for TikTok (tiktok-operator, -profile, -producer, -writer, -reviewer, -publisher, -analyst, -scout, -community, -replier) |
+| `agents/ai-tech-news/memory/*.md` | Shared rules (`instructions.md`) and one file per role: producer, editor, reviewer, publisher, community, replier, analyst, scout, and eleven for TikTok (tiktok-operator, -study, -profile, -producer, -writer, -reviewer, -publisher, -analyst, -scout, -community, -replier) |
 | `state/agent.db` | SQLite tables: `inbox`, `timers`, `outbox`, `runs` (role, cost, summary), `notes` (date, title, slot, video, status), `replies` (comment, reply, status), `tiktok` (date, caption, posted, video), `profile` (field, new and old value, status) |
 | `state/seen.json`, `state/blocked.json` | Stories already used; sites that show a bot check |
 | `memory/lessons.md`, `memory/competitors.md` | Written by the analyst and the scout; read by the producer |
@@ -187,7 +192,7 @@ Other safeguards:
 | `log/videos.md`, `log/tiktok.md`, `log/tiktok-evening.md`, `log/stats.md`, `log/tiktok-stats.md`, `log/replies.md` | What was made, how it did, what was said |
 | `runs/<date>/` | Stage progress, reviewer verdicts, QA report and humanizer changes for each edition |
 | `kit/avatar-video/videos/<date>-news/` (English: `<date>-tiktok-news/`) | The video folder: brief, facts, screenshots, renders and the upload copy |
-| `test_agent.py` (repo) | 53 tests with fake models: the picture and music rules, quiet hours, voice retries, approvals, reply checks, denied files, source rules, quote cards, opinions, urgent publishing, the TikTok version, the evening check |
+| `test_agent.py` (repo) | 58 tests with fake models: the study and topic bank, the look-only lock, the picture and music rules, quiet hours, voice retries, approvals, reply checks, denied files, source rules, quote cards, opinions, urgent publishing, the TikTok version, the evening check |
 
 All paths except the first two and the tests are under `~/Library/Application Support/ai-tech-news/` and are not in git.
 
@@ -195,6 +200,7 @@ All paths except the first two and the tests are under `~/Library/Application Su
 
 - An edition takes about 25–40 minutes and roughly US$3–6 of model time (Sonnet 5.5 for every role; set `AITN_MODEL` to change it), plus one HeyGen voice take. The TikTok version adds one more take and its own model time (the first test: 1 HeyGen credit and about US$2.85, with more fix rounds than usual).
 - The evening check costs about US$0.30 (first trial: $0.30); a second video costs as much as the morning one.
+- A study run takes 3–7 minutes and costs about US$0.50–0.80 (two trials: $0.47 and $0.81).
 - An operator run costs about US$0.50 a day (first full run: $0.48), and a profile change about US$0.25.
 - A scout run costs about US$0.50 a week. Comment and stats runs are small. Ticks with nothing due are free.
 - The Mac must be awake from 07:40, and at 20:30 for the evening check, with Chrome open and Claude in Chrome connected.
