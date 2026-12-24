@@ -65,6 +65,13 @@ On 2026-12-24 he asked for a professional operator with market data and trends, 
 - it logs each decision and later its result in `log/tiktok-decisions.md`, and rewrites the channel plan when it is 3 days old;
 - it may propose a bio, name or pinned post. It reads the open web, so it can't click: the program checks the text (length, no links, no company names, one change per field in 7 days) and `tiktok-profile` applies it. On the first run TikTok showed a human check on the profile page: the role stopped, nothing changed, and it may try again the next day. The old value is kept in the `profile` table, and Telegram gets every change. Username, picture, login, privacy and security stay with Michael.
 
+Later that day Michael said news must go out in time, and the operator agreed on this plan (`tiktok-operator` was asked twice; its first answer was corrected against our own numbers):
+- **08:10 is fresh-first.** The source is at most 24 hours old. An older one needs `older_why` in `pick.json`: what this primary source holds that the outlets left out. The two stories before this rule were one to two days old;
+- **20:30 is a check, not a fixed second video.** The program keeps only leads under 12 hours old; `tiktok-watch` looks for one big story; the program checks its answer (`big_problem`): a known publish time, a major vendor's own post with a finding or at least 3 outlets, not covered in the last 48 hours. If nothing passes: no video and no message, one line in `log/tiktok-evening.md`. It is skipped when it would start at 22:00 or later, when paused, or after 2 posts that day;
+- TikTok doesn't name video age as a ranking factor, so this is a test. Judged on 2027-01-07 with at least 8 fresh posts: median 24 h views at least 1.5x the posts before 2026-12-24 (only two, so a rough guide). `log/tiktok.md` keeps the source's age at posting.
+
+All Telegram messages to Michael are in English since the same day.
+
 The same day a posted video had a wrong line (an agent scoring "its own" action; the source says another agent's). An early review had caught it and a later rewrite brought it back. Michael had it deleted and reposted. Since then each review gets the list of earlier findings, the reviewer checks every spoken claim against the source, and a script has at most 3 numbers.
 
 ## Learning from competitors (the scout)

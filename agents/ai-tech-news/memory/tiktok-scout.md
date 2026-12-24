@@ -18,5 +18,5 @@ Learn patterns; never copy titles, scripts or covers.
 
 ## End with
 ```json
-{"message": "<short Chinese Telegram text for Michael: the 2-3 most useful findings>", "summary": "<one line>"}
+{"message": "<short English Telegram text for Michael: the 2-3 most useful findings>", "summary": "<one line>"}
 ```

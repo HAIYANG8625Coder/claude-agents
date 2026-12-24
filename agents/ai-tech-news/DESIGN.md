@@ -7,6 +7,7 @@ ai-tech-news is an always-on agent that makes one short English AI or tech news 
 | Capability | How | Runs |
 |---|---|---|
 | **Run TikTok: pick a story** | The tiktok-producer scores today's leads on five points (stops the scroll, matters to many, early, useful, proof on screen) and traces the winner to its original | daily, 08:10 |
+| **Run TikTok: catch big news** | An evening check looks only at leads under 12 hours old. The tiktok-watch role judges, the program checks its answer, and only a big story gets a second video. Otherwise it stays silent | daily, 20:30; at most 2 posts a day |
 | Find a story (Xiaohongshu, off) | Captures 113 news sources (official blogs, Hacker News, GitHub, Hugging Face, wire feeds) over the last 72 h. The producer picks one story and traces it to the original (company post, report, paper, repo). A news report is used only with a written reason | daily, 08:40 |
 | Make the video | A 40–60 s vertical 科技快讯 video in the `news-brief` style: real screenshots of the source with a yellow marker on the quoted sentence (or a word-for-word quote card when the site blocks screenshots), a 3-line cover headline, captions, and Michael's cloned HeyGen voice | daily |
 | Remove the AI tone | An editor pass rewrites the spoken lines, the cover headline and the note text using the humanizer rules. Facts and numbers stay exactly as they are, and it never adds an opinion in Michael's voice | daily |
@@ -37,7 +38,7 @@ The agent follows the five parts from Anthropic's article [Building always-on ag
 
 **Inbox and worker.** Everything that should happen becomes a row in the SQLite `inbox`: a timer coming due, a command from Michael, or an approval. Event ids are unique, so a repeated event is ignored. launchd runs `agent.py tick` every 10 minutes. A tick fires the timers that are due, lets one worker (guarded by a file lock) handle pending rows, and then dispatches the outbox. A tick with nothing due starts no model and costs nothing. An event that fails three times is marked failed, and Michael gets a warning.
 
-**Timers.** Three timers repeat daily: `tiktok-operator` at 07:40, `tiktok-scout` at 08:05 and `tiktok` at 08:10 (after the podcast agent's 07:30 run; the scout skips without a model while its file is fresh). `edition` (08:40) and `scout` (07:50) are off with the Xiaohongshu videos. The scout check skips without a model unless `competitors.md` is at least 7 days old. Publishing a note adds one-off timers for comments and stats.
+**Timers.** Four timers repeat daily: `tiktok-operator` at 07:40, `tiktok-scout` at 08:05, `tiktok` at 08:10 and `tiktok-evening` at 20:30 (the morning ones run after the podcast agent's 07:30 run; the scout skips without a model while its file is fresh). `edition` (08:40) and `scout` (07:50) are off with the Xiaohongshu videos. The scout check skips without a model unless `competitors.md` is at least 7 days old. Publishing a note adds one-off timers for comments and stats.
 
 **Outbox.** Roles never message Michael directly. The program writes rows to the `outbox`, and the dispatcher, the only code that reads the Telegram bot token, sends them through the Bot API: the video after publishing, holds with their reason, comments held for Michael, lessons, and failure warnings.
 
@@ -99,6 +100,8 @@ The program stays in charge from start to finish. A role gets one task, writes i
 
 The operator writes today's brief at 07:40, and the `tiktok` timer fires at 08:10. The run has its own folder and stages (`runs/<date>-tiktok/`).
 - **Its own story, picked for views.** The tiktok-producer scores the leads 0–2 on five points and must state the hook as one sentence of at most 14 words. The program rejects a story that scores 0 on "stops the scroll" or "matters to many people". If nothing qualifies, it skips the day and tells Michael.
+- **Fresh first.** The source must be at most 24 hours old (or dated today or yesterday when the page shows only a date). An older one passes only with a written reason: what it holds that the outlets left out.
+- **The 20:30 check.** It captures the news again and drops every lead older than 12 hours; with none left, no model starts. The tiktok-watch role looks for one big story, and the program checks its answer: a known publish time, a major vendor's own post with a concrete finding or at least 3 independent outlets, and nothing we covered in the last 48 hours. A story that passes goes through the same steps in `runs/<date>-pm-tiktok/`. If nothing passes, Michael gets no message; `log/tiktok-evening.md` has the reason. The check is skipped from 22:00, when paused, and after 2 posts that day.
 - **Short, hook first.** 75–120 spoken words (30–45 s), the surprise in the first scene, something useful at the end. The tiktok-writer works only from the quotes in `facts.json`. The surprise must come from the facts: no clickbait the video doesn't answer.
 - **Layout.** TikTok covers the bottom and the right edge of the screen, so the same design sits higher and the source chip is on the left (`"layout": "tiktok"` in `brief.json`). Captions are short groups of whole words. `{fifteen thousand|15,000}` lets the voice say words while the caption shows digits.
 - **Gate.** 5–10 scenes, 60–150 spoken words, a first scene of at most 16, headline lines ≤ 24 characters, only the reviewed screenshots, word-for-word quotes, no Chinese left over, no opinion in Michael's voice, a caption ≤ 600 characters that says the voice is an AI clone, and 3–5 hashtags. Up to two fix rounds, and up to three after review 1. When the reviewer finds a mistake in `facts.json`, the tiktok-producer, who owns that file, corrects it before the writer's turn.
@@ -146,6 +149,7 @@ Every role runs with `--permission-mode dontAsk`: anything not on its allow-list
 | HeyGen relay | — | its own folder for that date in the private folder | HeyGen `create_speech` only |
 | publisher | the runtime folder, except the denied files | nothing | Chrome: read, click, type, run JavaScript, upload |
 | tiktok-producer | the run and TikTok video folders, `log/`, `memory/`, `state/seen.json`, `state/blocked.json` | files in the TikTok video folder | WebFetch, WebSearch |
+| tiktok-watch | the evening's fresh leads, `log/`, `memory/` | nothing | WebFetch, WebSearch |
 | tiktok-writer | the TikTok video folder, `memory/` | `brief.json`, `post.md` in the English folder | none |
 | tiktok-reviewer | the English video and run folders | nothing | WebFetch, WebSearch |
 | tiktok-publisher | the English video folder | nothing | Chrome: read, click, type, run JavaScript, upload |
@@ -180,19 +184,20 @@ Other safeguards:
 | `memory/lessons.md`, `memory/competitors.md` | Written by the analyst and the scout; read by the producer |
 | `memory/playbook.md`, `memory/humanizer-guide.md` | Copied at install from `TECH-NEWS-PLAYBOOK.md` and Michael's humanizer skill (the humanizer stays out of the repo) |
 | `memory/tiktok-strategy.md`, `memory/tiktok-trends.md`, `memory/tiktok-lessons.md`, `memory/tiktok-competitors.md` | The same for TikTok; read by the tiktok-producer and tiktok-writer |
-| `log/videos.md`, `log/tiktok.md`, `log/stats.md`, `log/tiktok-stats.md`, `log/replies.md` | What was made, how it did, what was said |
+| `log/videos.md`, `log/tiktok.md`, `log/tiktok-evening.md`, `log/stats.md`, `log/tiktok-stats.md`, `log/replies.md` | What was made, how it did, what was said |
 | `runs/<date>/` | Stage progress, reviewer verdicts, QA report and humanizer changes for each edition |
 | `kit/avatar-video/videos/<date>-news/` (English: `<date>-tiktok-news/`) | The video folder: brief, facts, screenshots, renders and the upload copy |
-| `test_agent.py` (repo) | 42 tests with fake models: quiet hours, voice retries, approvals, reply checks, denied files, source rules, quote cards, opinions, urgent publishing, the TikTok version |
+| `test_agent.py` (repo) | 48 tests with fake models: quiet hours, voice retries, approvals, reply checks, denied files, source rules, quote cards, opinions, urgent publishing, the TikTok version, the evening check |
 
 All paths except the first two and the tests are under `~/Library/Application Support/ai-tech-news/` and are not in git.
 
 ## 7. Cost and running time
 
 - An edition takes about 25–40 minutes and roughly US$3–6 of model time (Sonnet 5.5 for every role; set `AITN_MODEL` to change it), plus one HeyGen voice take. The TikTok version adds one more take and its own model time (the first test: 1 HeyGen credit and about US$2.85, with more fix rounds than usual).
+- The evening check costs about US$0.30 (first trial: $0.30); a second video costs as much as the morning one.
 - An operator run costs about US$0.50 a day (first full run: $0.48), and a profile change about US$0.25.
 - A scout run costs about US$0.50 a week. Comment and stats runs are small. Ticks with nothing due are free.
-- The Mac must be awake from 07:40, with Chrome open and Claude in Chrome connected.
+- The Mac must be awake from 07:40, and at 20:30 for the evening check, with Chrome open and Claude in Chrome connected.
 
 ## 8. Commands
 

@@ -17,5 +17,5 @@ Never suggest buying views, follow-for-follow, clickbait, invented facts, or dro
 
 ## End with
 ```json
-{"stats_written": 0, "lessons_changed": false, "message": "<short Chinese Telegram text for Michael: how the posts did, what we try next; or null>", "follow_ups": [{"due": "YYYY-MM-DD HH:MM"}], "summary": "<one line>"}
+{"stats_written": 0, "lessons_changed": false, "message": "<short English Telegram text for Michael: how the posts did, what we try next; or null>", "follow_ups": [{"due": "YYYY-MM-DD HH:MM"}], "summary": "<one line>"}
 ```

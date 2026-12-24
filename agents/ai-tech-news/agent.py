@@ -32,6 +32,9 @@ The TikTok video (event `tiktok`, daily at 08:10, before the edition; its own st
 runs/<date>-tiktok/, so a problem here never touches the Chinese note):
   pick      tiktok-producer: the story most likely to get views, from the same capture (scored 0-2 on five points);
             pick.json, facts.json, shots.json + screenshots. No story of its own -> it borrows the Chinese edition's later
+            The source is at most 24 h old, or pick.json says why an older one is worth it
+  evening   daily at 20:30 (folder <date>-pm): leads under 12 h old -> tiktok-watch judges -> the program checks the rule
+            (big_problem). Nothing big enough: no video, no message, one line in log/tiktok-evening.md. At most 2 posts a day
   write     tiktok-writer: English brief.json + post.md from those facts and screenshots -> tiktok_gate
   review1, voice (one more HeyGen take), render, review2: same steps, English, tiktok-reviewer
   publish   tiktok-publisher: posted at once through TikTok Studio, AI label on (between 22:30 and 08:00 it waits)
@@ -46,7 +49,7 @@ Usage:
   python3 -I agents/ai-tech-news/agent.py install | uninstall
   python3 -I agents/ai-tech-news/agent.py event edition [{"date": "2026-12-23", "dry_run": true}]
   python3 -I agents/ai-tech-news/agent.py event comments | stats | learn | scout | tiktok-comments | tiktok-stats | tiktok-scout | tiktok-operator
-  python3 -I agents/ai-tech-news/agent.py event tiktok [{"date": "2026-12-23"}]   ("from": "xhs" = use the Chinese edition's story; add "dry_run": true to stop before the voice)
+  python3 -I agents/ai-tech-news/agent.py event tiktok [{"date": "2026-12-23"}]   ("pm": true = the evening check; "from": "xhs" = use the Chinese edition's story; add "dry_run": true to stop before the voice)
   python3 -I agents/ai-tech-news/agent.py tick | status | pause | resume
   python3 -I agents/ai-tech-news/agent.py approve <date>     continue a held video (skips only the check that held it)
                                                               (<date>-tiktok for the English version)
@@ -85,6 +88,11 @@ XHS_VIDEOS = False          # Michael, 2026-12-23: no more Xiaohongshu videos fr
 EDITION_AT = "08:40"
 SCOUT_AT = "07:50"          # checked daily; the scout runs only when competitors.md is 7+ days old (no model otherwise)
 TT_AT = "08:10"             # the TikTok video: its own story, made first and posted at once (freshness counts there)
+TT_EVENING_AT = "20:30"     # a check, not a fixed video: only a big story under EVENING_HOURS old gets a second video
+EVENING_LAST = "22:00"      # a check that starts later (the Mac was asleep) is skipped
+PM = "-pm"                  # the evening video of <date> lives under <date>-pm
+MORNING_HOURS, EVENING_HOURS = 24, 12   # the source's age; an older morning story needs a written reason
+TT_DAILY_CAP = 2
 TT_SCOUT_AT = "08:05"       # same rule for tiktok-competitors.md
 SCOUT_EVERY_DAYS = 7
 TT_OPERATOR_AT = "07:40"    # daily, before the producer: numbers, market, today's brief
@@ -182,6 +190,8 @@ def db():
               ("schedule:tiktok-scout", "tiktok-scout", next_daily(TT_SCOUT_AT), TT_SCOUT_AT, "{}"))
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
               ("schedule:tiktok", "tiktok", next_daily(TT_AT), TT_AT, "{}"))
+    c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
+              ("schedule:tiktok-evening", "tiktok", next_daily(TT_EVENING_AT), TT_EVENING_AT, '{"pm": true}'))
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
               ("schedule:tiktok-operator", "tiktok-operator", next_daily(TT_OPERATOR_AT), TT_OPERATOR_AT, "{}"))
     c.execute("UPDATE timers SET status=? WHERE id IN ('schedule:edition','schedule:scout')", ("active" if XHS_VIDEOS else "off",))
@@ -764,11 +774,11 @@ class Hold(Exception):
 
 
 HOLD_HINT = {
-    "gate": "approve %s 会忽略程序检查的问题，但还会先过预览审核，再配音和发布。",
-    "review1": "approve %s 会接受这个预览，继续配音，成片审核通过后发布。",
-    "review2": "approve %s 会直接发布这个成片。",
-    "voice": "approve %s 允许再付费配音一次。",
-    "publish": "approve %s 会现在排期发布。",
+    "gate": "approve %s skips the program check that failed. The preview review still runs, then the voice and publishing.",
+    "review1": "approve %s accepts this preview, makes the voice, and publishes once the final review passes.",
+    "review2": "approve %s publishes this finished video as it is.",
+    "voice": "approve %s allows one more paid voice take.",
+    "publish": "approve %s publishes or schedules it now.",
 }
 
 
@@ -858,7 +868,7 @@ def edition(c, ev):
                 raise Hold("reviewer (%s): %s" % (r.get("verdict"), r.get("summary")), "review1")
             mark(rd, "review1")
         if dry:
-            notify(c, "🧪 ai-tech-news 试运行 %s：预览已通过审核（未配音、未发布）。\n%s" % (date, vd))
+            notify(c, "🧪 ai-tech-news test run %s: the preview passed review (no voice made, nothing published).\n%s" % (date, vd))
             return
         if "voice" not in s:
             st_voice(c, date, rd, vd); mark(rd, "voice")
@@ -877,14 +887,14 @@ def edition(c, ev):
             if held.get("at") == "pick":                 # TikTok found no story of its own today: use this one
                 add_event(c, "tiktok:" + date, "tiktok", {"date": date, "from": "xhs"})
             log_video(date, vd, "published: %s %s · reviews pass/pass" % (("at once" if parse(slot) <= now() else "scheduled"), slot))
-            notify(c, "✅ ai-tech-news %s：%s\n时间：%s\n审核：预览、成片都通过。\n回复评论和数据我会跟进。" % (
-                "快讯已立即发布" if parse(slot) <= now() else "已定时发布", res.get("title"), slot),
+            notify(c, "✅ ai-tech-news %s: %s\nTime: %s\nReview: preview and final video both passed.\nI will follow up on comments and numbers." % (
+                "published now" if parse(slot) <= now() else "scheduled", res.get("title"), slot),
                    os.path.join(vd, "renders", "upload.mp4"))
     except Hold as h:
         mark(rd, "held", {"at": h.at, "why": str(h)})
         log_video(date, vd, "HELD: %s" % h)
-        notify(c, "⏸ ai-tech-news %s 暂停，等你决定：%s\n视频文件夹：%s\n%s" % (
-            date, str(h)[:600], vd, HOLD_HINT[h.at] % date if h.at in HOLD_HINT else "没有可以批准的成稿；重试请运行 event edition。"))
+        notify(c, "⏸ ai-tech-news %s is on hold and needs your decision: %s\nVideo folder: %s\n%s" % (
+            date, str(h)[:600], vd, HOLD_HINT[h.at] % date if h.at in HOLD_HINT else "There is no finished draft to approve. To try again, run: event edition"))
 
 
 # ---------------------------------------------------------------- the English version for TikTok
@@ -962,12 +972,104 @@ def tiktok_gate(rd, vd):
     return res
 
 
+def source_time(p, key="source_published"):
+    """When the source went online, in this Mac's time; None if the time or its UTC offset is missing."""
+    try:
+        t = dt.datetime.fromisoformat(str(p.get(key) or "").strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t.astimezone().replace(tzinfo=None) if t.tzinfo else None
+
+
+def source_age(p, key="source_published"):
+    t = source_time(p, key)
+    return None if t is None else (now() - t).total_seconds() / 3600
+
+
+def freshness_problem(p, evening=False):
+    age = source_age(p)
+    if age is not None and age < -1:
+        return "pick.json: source_published is in the future: check the time and its UTC offset"
+    if evening:
+        return "" if age is not None and age <= EVENING_HOURS else \
+            "pick.json: an evening story needs source_published (with its UTC offset) at most %d hours ago" % EVENING_HOURS
+    if age is None:                                  # many pages show only a date
+        try:
+            day = dt.datetime.strptime(str(p.get("source_date")), "%Y-%m-%d").date()
+        except ValueError:
+            return "pick.json: source_date (YYYY-MM-DD) is missing"
+        fresh = (now().date() - day).days <= 1
+    else:
+        fresh = age <= MORNING_HOURS
+    if fresh or len(str(p.get("older_why") or "").strip()) >= 20:
+        return ""
+    return ("pick.json: the source is more than %d hours old. Take a fresher story, or, only if this primary source holds something the "
+            "outlets left out, say what in older_why" % MORNING_HOURS)
+
+
+def fresh_leads(date):
+    """Leads young enough for the evening check. An undated one counts only if this morning's capture didn't have it."""
+    load = lambda d: json.loads(read(os.path.join(RUNS, d, "ledger", "leads.json")) or "[]")
+    morning = {l.get("url") for l in load(date[:-len(PM)])}
+    out = []
+    for l in load(date):
+        age = source_age(l, "published")
+        if age is not None and age <= EVENING_HOURS or not l.get("published") and morning and l.get("url") not in morning:
+            out.append(l)
+    return out
+
+
+def big_problem(c, s):
+    """The evening rule, checked by the program on what the watcher found. '' = make the video."""
+    if not isinstance(s, dict) or not str(s.get("url") or "").startswith("https://"):
+        return "nothing big enough"
+    age = source_age(s)
+    if age is None or not -1 <= age <= EVENING_HOURS:
+        return "the source has no publish time, or is older than %d hours" % EVENING_HOURS
+    outlets = {host(u) for u in s.get("outlets") or [] if str(u).startswith("https://")} - {host(s["url"])}
+    vendor = s.get("major_vendor") is True and s.get("source_type") in ("first-party", "document") and str(s.get("finding") or "").strip()
+    if not vendor and len(outlets) < 3:
+        return "not a major vendor's own announcement, and only %d outlets carry it" % len(outlets)
+    if s.get("covered") is not False:
+        return "we covered this topic in the last 48 hours"
+    for n in tiktok_posts(c):
+        if json.loads(read(os.path.join(n["video"], "pick.json")) or "{}").get("url") == s["url"]:
+            return "we already posted this source"
+    return ""
+
+
+def tiktok_watch(c, date, tid, vd):
+    """The evening check: the program drops old leads, one short session judges the rest, the program checks its answer.
+    Returns the story or None. Every evening leaves a line in log/tiktok-evening.md, so the rule can be tuned."""
+    leads, story = fresh_leads(date), None
+    if leads:
+        lf = os.path.join(vd, "leads.json")
+        json.dump(leads, open(lf, "w"), ensure_ascii=False, indent=1)
+        res = run_claude(c, "tiktok:" + tid, "tiktok-watch",
+                         "It is %s (this Mac's time, UTC%s). Fresh leads: %s. Our posts: %s/tiktok.md." % (
+                             fmt(now()), dt.datetime.now().astimezone().strftime("%z"), lf, LOG),
+                         reads(lf, LOG + "/**", MEM + "/**") + ["WebFetch", "WebSearch"], timeout=900, turns=40, cwd=vd)
+        story, why = res.get("story"), str(res.get("summary") or "")
+        bad = big_problem(c, story)
+    else:
+        bad, why = "no lead under %d hours old" % EVENING_HOURS, ""
+    with open(os.path.join(LOG, "tiktok-evening.md"), "a", encoding="utf-8") as f:
+        f.write("- %s · %d fresh leads · %s · %s\n" % (fmt(now()), len(leads), "no video: " + bad if bad else "VIDEO: %s" % story.get("title"), why))
+    return None if bad else story
+
+
 def tiktok_pick(c, date, tid, rd, vd):
-    """TikTok's own story: picked for views, from the same leads. The capture is shared with the Chinese edition."""
+    """TikTok's own story: picked for views, from the same leads. The capture is shared with the Chinese edition.
+    Returns False when the evening check finds nothing big enough."""
+    evening, story = date.endswith(PM), None
     crd, cvd = paths(date)
     if "capture" not in done_stages(crd):
         st_capture(c, date, crd, cvd)
         mark(crd, "capture")
+    if evening:
+        story = tiktok_watch(c, date, tid, vd)
+        if not story:
+            return False
     task = """Pick today's TikTok story and collect its proof.
 Candidates: {rd}/ledger/candidates.md. Already on TikTok: {log}/tiktok.md.
 Sites that show a bot check to our screenshot browser (no shots there; WebFetch may still read them): {blocked}
@@ -975,6 +1077,10 @@ Write your files into: {vd}
 shots.json format (from shoot.mjs):
 {shoot}""".format(rd=crd, log=LOG, vd=vd, blocked=", ".join(json.loads(read(os.path.join(STATE, "blocked.json")) or "[]")) or "(none known yet)",
                   shoot=doc_of(os.path.join(NB, "shoot.mjs"), "//"))
+    task += "\nIt is %s, UTC%s. The leads' times are UTC." % (fmt(now()), dt.datetime.now().astimezone().strftime("%z"))
+    if evening:
+        task += ("\n\nEVENING VIDEO. The story is already chosen: make this one and no other. The source must be at most %d hours old, so "
+                 "source_published is required. If its page doesn't hold up, end with ok false.\n%s" % (EVENING_HOURS, json.dumps(story, ensure_ascii=False, indent=1)))
     issues = []
     for _ in range(3):
         res = run_claude(c, "tiktok:" + tid, "tiktok-producer",
@@ -982,9 +1088,9 @@ shots.json format (from shoot.mjs):
                          producer_tools(crd, vd), timeout=2400, cwd=vd)
         if not res.get("ok"):
             raise Hold("no TikTok story: " + str(res.get("summary")), "pick")
-        issues = pick_problems(rd, vd, st_shoot(c, tid, rd, vd))
+        issues = pick_problems(rd, vd, st_shoot(c, tid, rd, vd), evening)
         if not issues:
-            return
+            return True
     raise Hold("TikTok story still failing after two fixes: " + "; ".join(issues[:5]), "pick")
 
 
@@ -1005,14 +1111,14 @@ def tiktok_facts(c, tid, vd, issues):
         open(os.path.join(vd, "facts.json"), "w").write(old)
 
 
-def pick_problems(rd, vd, shoot_log):
+def pick_problems(rd, vd, shoot_log, evening=False):
     try:
         facts = json.loads(read(os.path.join(vd, "facts.json")))
         pick = json.loads(read(os.path.join(vd, "pick.json")))
         hook, scores = str(pick.get("hook") or ""), pick.get("scores")
     except (ValueError, AttributeError):
         return ["facts.json or pick.json missing or not valid JSON"]
-    out = source_problems(vd, facts)
+    out = source_problems(vd, facts) + [p for p in [freshness_problem(pick, evening)] if p]
     if not 3 <= len(hook.split()) <= 14:
         out.append("pick.json: hook must be one sentence of at most 14 words")
     if not (isinstance(scores, list) and len(scores) == 5 and scores[0] and scores[1]):
@@ -1112,8 +1218,8 @@ def tiktok_comments(c, events):
         return
     held = draft_replies(c, rows, tt=True) + post_replies(c, tt=True)
     if held:
-        notify(c, "💬 TikTok 有 %d 条评论需要你来看：\n%s" % (len(held), "\n".join(
-            "· %s：%s（%s）" % (str(h[0])[:30], str(h[1])[:80], str(h[2])[:80]) for h in held[:8])))
+        notify(c, "💬 TikTok: comments that need you: %d\n%s" % (len(held), "\n".join(
+            "· %s: %s (%s)" % (str(h[0])[:30], str(h[1])[:80], str(h[2])[:80]) for h in held[:8])))
 
 
 def tiktok_stats(c, events):
@@ -1163,7 +1269,7 @@ def tiktok_operator(c, events):
     done = tiktok_profile(c, res.get("profile"))
     tips = [str(t) for t in res.get("for_michael") or []][:1]
     if res.get("message") or tips or done:
-        notify(c, "🧭 TikTok 运营 " + str(res.get("message") or "") + "".join("\n" + d for d in done) + "".join("\n👉 需要你来做：" + t for t in tips))
+        notify(c, "🧭 TikTok operator: " + str(res.get("message") or "") + "".join("\n" + d for d in done) + "".join("\n👉 For you to do: " + t for t in tips))
 
 
 def tiktok_brief():
@@ -1223,8 +1329,8 @@ def tiktok_profile(c, want):
         ok = r.get("applied") is True
         c.execute("UPDATE profile SET status=?, old=?, why=? WHERE id=?",
                   ("applied" if ok else "untouched" if r.get("untouched") is True else "unclear", str(r.get("old") or ""), str(r.get("why") or ("" if ok else why)), rid))
-        lines.append("%s 主页 %s：%s%s" % ("✏️ 已改" if ok else "⚠️ 没确认改好", field, value,
-                                       "（原来：%s）" % (r.get("old") or "空") if ok else "（%s）" % (r.get("why") or why)))
+        lines.append("%s profile %s: %s%s" % ("✏️ Changed" if ok else "⚠️ Not confirmed,", field, value,
+                                       " (before: %s)" % (r.get("old") or "empty") if ok else " (%s)" % (r.get("why") or why)))
     c.commit()
     return lines
 
@@ -1243,8 +1349,13 @@ def tiktok_log(tid, vd, result):
 
 def tiktok(c, ev):
     payload = json.loads(ev["payload"] or "{}")
-    date = payload.get("date") or str(payload.get("due") or fmt(now()))[:10]
+    date = payload.get("date") or str(payload.get("due") or fmt(now()))[:10] + (PM if payload.get("pm") else "")
     tid = date + TT
+    evening = date.endswith(PM)
+    if evening and "pick" not in done_stages(paths(tid)[0]):   # an extra: skipped without a word when it can't be fresh or fit the day
+        if "none" in done_stages(paths(tid)[0]) or os.path.exists(PAUSED) or date[:10] != fmt(now())[:10] or fmt(now())[11:] >= EVENING_LAST \
+                or c.execute("SELECT count(*) FROM tiktok WHERE posted LIKE ?", (date[:10] + "%",)).fetchone()[0] >= TT_DAILY_CAP:
+            return
     _, src = paths(date)
     borrowed = payload.get("from") == "xhs"          # the Chinese edition's story, when TikTok found none of its own
     rd, vd = paths(tid)
@@ -1260,7 +1371,10 @@ def tiktok(c, ev):
                 for f in ("facts.json", "pick.json"):
                     shutil.copy2(os.path.join(src, f), vd)
             elif "pick" not in s:
-                tiktok_pick(c, date, tid, rd, vd); mark(rd, "pick")
+                if not tiktok_pick(c, date, tid, rd, vd):
+                    mark(rd, "none")
+                    return
+                mark(rd, "pick")
             tiktok_write(c, tid, rd, vd, src if borrowed else None); mark(rd, "write")
         if "review1" not in s:
             for n in range(TT_REVIEWS):
@@ -1275,7 +1389,7 @@ def tiktok(c, ev):
                 raise Hold("reviewer (%s): %s" % (r.get("verdict"), r.get("summary")), "review1")
             mark(rd, "review1")
         if payload.get("dry_run"):
-            notify(c, "🧪 TikTok 试运行 %s：预览已通过审核（未配音、未发布）。\n%s" % (date, vd))
+            notify(c, "🧪 TikTok test run %s: the preview passed review (no voice made, nothing published).\n%s" % (date, vd))
             return
         if "voice" not in s:
             st_voice(c, tid, rd, vd, lang="en"); mark(rd, "voice")
@@ -1291,19 +1405,27 @@ def tiktok(c, ev):
             add_timer(c, "tiktok-post:" + date, "tiktok", daytime(now()), {"date": date})
             return
         at = json.loads(read(os.path.join(STATE, "tiktok-plan.json")) or "{}").get("post_at", "now")
-        if post_time(at) and fmt(now())[11:] < at and not payload.get("force"):   # the operator chose an hour
+        if not evening and post_time(at) and fmt(now())[11:] < at and not payload.get("force"):   # the operator chose an hour
             add_timer(c, "tiktok-slot:" + date, "tiktok", parse(fmt(now())[:11] + at), {"date": date})
             return
         res = tiktok_publish(c, date, vd, force=payload.get("force"))
         mark(rd, "publish", fmt(now()))
-        tiktok_log(tid, vd, "posted: %s · %s" % (fmt(now()), res.get("summary")))
-        notify(c, "✅ TikTok 已发布：%s\n%s" % (caption_parts(vd)[0].splitlines()[0], res.get("summary") or ""),
+        pick = json.loads(read(os.path.join(vd, "pick.json")) or "{}")
+        age = source_age(pick)
+        tiktok_log(tid, vd, "posted: %s · %s · source age at posting: %s · %s" % (
+            fmt(now()), "evening" if evening else "morning", "%.0f h" % age if age is not None else "dated %s" % pick.get("source_date"), res.get("summary")))
+        notify(c, "✅ Posted on TikTok: %s\n%s" % (caption_parts(vd)[0].splitlines()[0], res.get("summary") or ""),
                os.path.join(vd, "renders", "upload.mp4"))
     except Hold as h:
+        if evening and h.at == "pick":                # no video was promised: nothing for Michael to decide
+            mark(rd, "none", str(h))
+            with open(os.path.join(LOG, "tiktok-evening.md"), "a", encoding="utf-8") as f:
+                f.write("- %s · dropped: %s\n" % (fmt(now()), h))
+            return
         mark(rd, "held", {"at": h.at, "why": str(h)})
         tiktok_log(tid, vd, "HELD: %s" % h)
-        notify(c, "⏸ TikTok %s 暂停，等你决定：%s\n视频文件夹：%s\n%s" % (
-            date, str(h)[:600], vd, HOLD_HINT[h.at] % tid if h.at in HOLD_HINT else "没有可以批准的成稿；重试请运行 event tiktok。"))
+        notify(c, "⏸ TikTok %s is on hold and needs your decision: %s\nVideo folder: %s\n%s" % (
+            date, str(h)[:600], vd, HOLD_HINT[h.at] % tid if h.at in HOLD_HINT else "There is no finished draft to approve. To try again, run: event tiktok"))
 
 
 def notes_for(c, date=None):
@@ -1367,8 +1489,8 @@ def comments(c, events):
     held = draft_replies(c, rows)
     held += post_replies(c)
     if held:
-        notify(c, "💬 ai-tech-news 有 %d 条评论需要你来看：\n%s" % (len(held), "\n".join(
-            "· %s：%s（%s）" % (str(h[0])[:30], str(h[1])[:80], str(h[2])[:80]) for h in held[:8])))
+        notify(c, "💬 ai-tech-news: comments that need you: %d\n%s" % (len(held), "\n".join(
+            "· %s: %s (%s)" % (str(h[0])[:30], str(h[1])[:80], str(h[2])[:80]) for h in held[:8])))
 
 
 def draft_replies(c, rows, tt=False):
@@ -1511,7 +1633,7 @@ def work(c):
             dead = [r[0] for r in c.execute("SELECT id FROM inbox WHERE attempts>=? AND id IN (%s)" % ",".join("?" * len(ids)), [MAX_ATTEMPTS] + ids)]
             if dead:
                 c.execute("UPDATE inbox SET status='failed' WHERE id IN (%s)" % ",".join("?" * len(dead)), dead)
-                notify(c, "⚠️ ai-tech-news 的 %s 连续 %d 次失败：%s" % (kind, MAX_ATTEMPTS, err[:300]))
+                notify(c, "⚠️ ai-tech-news: %s failed %d times in a row: %s" % (kind, MAX_ATTEMPTS, err[:300]))
         c.commit()
 
 
@@ -1584,7 +1706,7 @@ def install():
         shutil.copy2(hum, os.path.join(MEM, "humanizer-guide.md"))
     if not os.path.exists(os.path.join(MEM, "lessons.md")):
         open(os.path.join(MEM, "lessons.md"), "w").write("# Lessons (the analyst rewrites this)\n(none yet: no ai-tech-news note has 72 h numbers)\n")
-    for f in ("videos.md", "stats.md", "replies.md", "tiktok.md", "tiktok-stats.md", "tiktok-account.md", "tiktok-daily.md", "tiktok-decisions.md"):
+    for f in ("videos.md", "stats.md", "replies.md", "tiktok.md", "tiktok-stats.md", "tiktok-account.md", "tiktok-daily.md", "tiktok-decisions.md", "tiktok-evening.md"):
         p = os.path.join(LOG, f)
         if not os.path.exists(p):
             open(p, "w").write("# ai-tech-news %s\n" % f[:-3])
@@ -1634,7 +1756,7 @@ def install():
     open(PLIST, "w").write(plist)
     subprocess.run(["launchctl", "unload", PLIST], capture_output=True)
     subprocess.run(["launchctl", "load", PLIST], check=True)
-    print("installed: %s (tick every 10 min; TikTok daily at %s; Xiaohongshu videos %s)" % (PLIST, TT_AT, "daily at " + EDITION_AT if XHS_VIDEOS else "off"))
+    print("installed: %s (tick every 10 min; TikTok daily at %s, big-news check at %s; Xiaohongshu videos %s)" % (PLIST, TT_AT, TT_EVENING_AT, "daily at " + EDITION_AT if XHS_VIDEOS else "off"))
 
 
 def uninstall():

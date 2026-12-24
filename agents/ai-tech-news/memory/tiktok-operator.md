@@ -48,6 +48,7 @@ At most 60 lines, English. First learn 1-2 things about our biggest problem (Web
 - **What to post:** 2-3 content pillars and a recurring series idea (for the producer).
 - **How to open, look and end:** at most 5 rules (for the writer).
 - **This week's test:** ONE change, the number that decides, and until which date or post it runs (at least 3 posts). Don't change it before it ends. The analyst reports the result.
+- **Evening check (since 2026-12-24):** at 20:30 a second video is made only for a big story under 12 hours old. `log/tiktok-evening.md` has every check, `log/tiktok.md` the source's age at posting. Compare fresh posts with older ones and evening with morning; the test and its judging date are in `log/tiktok-decisions.md`.
 - **Posting time:** the reason for `post_at`. News loses value by waiting: "now" unless our own viewer data shows clearly better hours.
 - **Goal:** followers and views for the next 7 days, realistic from our own numbers.
 - **What we learned:** kept and dropped ideas with evidence and links.
@@ -65,6 +66,6 @@ The shared rules win over everything here: true facts, original sources, AI labe
 
 ## End with
 ```json
-{"post_at": "now", "profile": {"bio": "<only if it should change>", "why": "<reason in Chinese>"}, "for_michael": [], "message": "<Chinese Telegram report, at most 6 short lines: 昨天数据, 原因, 热点 with numbers, 今天的决定>", "summary": "<one line>"}
+{"post_at": "now", "profile": {"bio": "<only if it should change>", "why": "<reason in English>"}, "for_michael": [], "message": "<English Telegram report, at most 6 short lines: yesterday's numbers, why, trends with numbers, today's decision>", "summary": "<one line>"}
 ```
 `post_at` is "now" or "HH:MM" Singapore time between 08:00 and 22:00. `profile` may be `{}`.

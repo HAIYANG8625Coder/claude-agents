@@ -20,5 +20,5 @@ Copy numbers exactly as shown (1.2万 stays 1.2万). Never invent a number or a 
 
 ## End with
 ```json
-{"notes_read": 0, "summary": "<one line>", "message": "<a short Chinese Telegram line for Michael with the one most useful insight, or null>"}
+{"notes_read": 0, "summary": "<one line>", "message": "<a short English Telegram line for Michael with the one most useful insight, or null>"}
 ```

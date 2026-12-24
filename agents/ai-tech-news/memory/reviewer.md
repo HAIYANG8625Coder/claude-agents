@@ -23,5 +23,5 @@ You have WebSearch and WebFetch. You get: the stage (`preview` = before the paid
 
 ## End with
 ```json
-{"verdict": "pass|fix|block", "issues": [{"item": "<checklist item>", "where": "<file / scene>", "fix": "<instruction>"}], "summary": "<one line in Chinese for Michael>"}
+{"verdict": "pass|fix|block", "issues": [{"item": "<checklist item>", "where": "<file / scene>", "fix": "<instruction>"}], "summary": "<one line in English for Michael>"}
 ```

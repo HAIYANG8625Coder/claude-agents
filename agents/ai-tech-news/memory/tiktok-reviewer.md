@@ -19,5 +19,5 @@ In `say`, `{spoken|shown}` means the voice says the left part and the caption sh
 
 ## End with
 ```json
-{"verdict": "pass|fix|block", "issues": [{"item": "<checklist item>", "where": "<file / scene>", "fix": "<instruction>"}], "summary": "<one line in Chinese for Michael>"}
+{"verdict": "pass|fix|block", "issues": [{"item": "<checklist item>", "where": "<file / scene>", "fix": "<instruction>"}], "summary": "<one line in English for Michael>"}
 ```

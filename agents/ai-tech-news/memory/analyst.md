@@ -16,5 +16,5 @@ Replace outdated lines; never invent a pattern the numbers don't show.
 
 ## End with
 ```json
-{"stats_written": 0, "lessons_changed": true, "message": "<short Chinese Telegram text for Michael, or null>", "follow_ups": [{"title": "...", "kind": "stats", "due": "YYYY-MM-DD HH:MM"}], "summary": "<one line>"}
+{"stats_written": 0, "lessons_changed": true, "message": "<short English Telegram text for Michael, or null>", "follow_ups": [{"title": "...", "kind": "stats", "due": "YYYY-MM-DD HH:MM"}], "summary": "<one line>"}
 ```

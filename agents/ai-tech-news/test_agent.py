@@ -309,7 +309,7 @@ class Publish(Base):
         self.assertFalse(self.go(reply="2026-01-03 12:30", source_date="2026-01-02")[0])
 
 
-class TikTok(Base):
+class TikTokBase(Base):
     Q = "The lead agent deferred work until after the wedding."
 
     def setUp(self):
@@ -357,6 +357,8 @@ class TikTok(Base):
         self.write(**k)
         return " | ".join(a.tiktok_gate(self.trd, self.tvd)["issues"])
 
+
+class TikTok(TikTokBase):
     def test_whole_run_posts_once(self):
         self.go()
         self.go()
@@ -557,7 +559,7 @@ class TikTok(Base):
         os.remove(a.PAUSED)
         self.assertEqual(got, [])
         out = a.tiktok_profile(self.c, {"bio": good, "username": "x", "why": "w"})
-        self.assertIn("已改", out[0])
+        self.assertIn("Changed", out[0])
         self.assertIn(good, got[0][1])
         self.assertNotIn("username", got[0][1])
         self.assertNotIn("Web", got[0][2])
@@ -571,15 +573,15 @@ class TikTok(Base):
         def crash(*x, **k):
             raise RuntimeError("boom")
         a.run_claude = crash
-        self.assertIn("没确认", a.tiktok_profile(self.c, {"bio": good + "!"})[0])
+        self.assertIn("Not confirmed", a.tiktok_profile(self.c, {"bio": good + "!"})[0])
         self.assertEqual(self.one("select status from profile where status!='refused' order by id"), [("applied",), ("untouched",), ("unclear",)])
 
     def test_no_xiaohongshu_videos(self):
         self.assertEqual(self.one("select id from timers where status='active' and daily_at is not null order by id"),
-                         [("schedule:tiktok",), ("schedule:tiktok-operator",), ("schedule:tiktok-scout",)])
+                         [("schedule:tiktok",), ("schedule:tiktok-evening",), ("schedule:tiktok-operator",), ("schedule:tiktok-scout",)])
 
     def test_own_story(self):
-        good = {"hook": "An AI planned a wedding at work.", "scores": [2, 2, 1, 1, 2], "url": "https://openai.com/r", "source_type": "first-party"}
+        good = {"hook": "An AI planned a wedding at work.", "scores": [2, 2, 1, 1, 2], "url": "https://openai.com/r", "source_type": "first-party", "source_date": "2026-01-01"}
         picks, tasks = [dict(good, scores=[0, 2, 2, 2, 2]), good], []
 
         def run(c, ev, role, task, allowed, **k):
@@ -606,6 +608,116 @@ class TikTok(Base):
         self.assertIn("take another story", tasks[1])
         self.assertIn("capture", a.done_stages(self.rd))      # the Chinese edition reuses it
         self.assertEqual(self.one("select date from tiktok"), [(D,)])
+
+
+class Evening(TikTokBase):
+    """The 20:30 check: silent unless a big story under 12 hours old passes the program's rule."""
+    DAY = "2026-01-02"
+
+    def setUp(self):
+        super().setUp()
+        self.at("2026-01-02 20:30")
+        self.pm = self.DAY + a.PM
+        self.crd = a.paths(self.pm)[0]
+        self.erd, self.evd = a.paths(self.pm + a.TT)
+        self.answer, self.old = self.story(), (a.st_capture, a.st_shoot)
+        self.leads = [{"url": "https://openai.com/r", "published": self.iso("2026-01-02 15:00")}]
+        a.run_claude = self.models
+
+        def capture(c, date, rd, vd):
+            self.ran.append("capture")
+            os.makedirs(rd + "/ledger", exist_ok=True)
+            json.dump(self.leads, open(rd + "/ledger/leads.json", "w"))
+
+        def shoot(*x):
+            os.makedirs(self.evd + "/assets/shots", exist_ok=True)
+            open(self.evd + "/assets/shots/1.png", "w").close()
+            return "ok"
+        a.st_capture, a.st_shoot = capture, shoot
+
+    def tearDown(self):
+        a.st_capture, a.st_shoot = self.old
+        super().tearDown()
+
+    def iso(self, s):
+        return dt.datetime.strptime(s, "%Y-%m-%d %H:%M").astimezone().isoformat()
+
+    def story(self, **k):
+        return dict({"title": "t", "url": "https://openai.com/r", "source_type": "first-party", "major_vendor": True, "finding": "15,000 messages",
+                     "source_published": self.iso("2026-01-02 15:00"), "outlets": [], "covered": False}, **k)
+
+    def models(self, c, ev, role, task, allowed, **k):
+        if role == "tiktok-watch":
+            self.ran.append(role)
+            self.tools[role] = " ".join(allowed)
+            return {"story": self.answer, "summary": "s"}
+        if role == "tiktok-producer":
+            self.ran.append(role)
+            json.dump({"hook": "An AI planned a wedding at work.", "scores": [2, 2, 1, 1, 2], "url": "https://openai.com/r", "source_type": "first-party",
+                       "source_published": self.iso("2026-01-02 15:00")}, open(self.evd + "/pick.json", "w"))
+            json.dump([{"fact": "x", "url": "https://openai.com/r", "quote": self.Q}] * 4, open(self.evd + "/facts.json", "w"))
+            return {"ok": True}
+        self.tvd = self.evd
+        return self.model(c, ev, role, task, allowed, **k)
+
+    def check(self, due="2026-01-02 20:30"):
+        a.tiktok(self.c, {"payload": json.dumps({"pm": True, "due": due})})
+
+    def test_big_story_makes_a_second_video(self):
+        self.c.execute("insert into tiktok values (?,?,?,?)", (self.DAY, "Morning", self.DAY + " 08:40", self.vd))
+        self.check()
+        self.assertEqual(self.ran, ["capture", "tiktok-watch", "tiktok-producer", "tiktok-writer", "tiktok-reviewer", "voice en", "render",
+                                    "tiktok-reviewer", "tiktok-publisher"])
+        self.assertEqual(self.one("select date from tiktok order by posted"), [(self.DAY,), (self.pm,)])
+        self.assertIn("evening · source age at posting: 6 h", a.read(a.LOG + "/tiktok.md"))
+        self.assertNotIn("Edit(", self.tools["tiktok-watch"])
+        self.check()
+        self.assertEqual(len(self.ran), 9)
+
+    def test_nothing_big_is_silent_and_not_repeated(self):
+        self.answer = None
+        self.check()
+        self.check()
+        self.assertEqual(self.ran, ["capture", "tiktok-watch"])
+        self.assertEqual(self.one("select text from outbox"), [])
+        self.assertIn("no video", a.read(a.LOG + "/tiktok-evening.md"))
+
+    def test_old_leads_start_no_model(self):
+        self.leads = [{"url": "https://openai.com/r", "published": self.iso("2026-01-02 08:00")}, {"url": "https://x.com/1", "published": None}]
+        self.check()
+        self.assertEqual(self.ran, ["capture"])
+
+    def test_skipped_when_late_paused_or_full(self):
+        self.at("2026-01-02 22:05")
+        self.check()
+        self.at("2026-01-03 09:00")
+        self.check()
+        self.at("2026-01-02 20:30")
+        open(a.PAUSED, "w").close()
+        self.check()
+        os.remove(a.PAUSED)
+        for d in ("a", "b"):
+            self.c.execute("insert into tiktok values (?,?,?,?)", (d, "x", self.DAY + " 09:00", self.vd))
+        self.check()
+        self.assertEqual(self.ran, [])
+
+    def test_the_rule(self):
+        three = ["https://a.com/1", "https://b.com/1", "https://c.com/1"]
+        self.assertEqual(a.big_problem(self.c, self.story()), "")
+        self.assertEqual(a.big_problem(self.c, self.story(major_vendor=False, outlets=three)), "")
+        for bad in (dict(source_published="2026-01-02T15:00"), dict(source_published=self.iso("2026-01-02 08:00")), dict(finding=""),
+                    dict(major_vendor=False, outlets=three[:2] + ["https://a.com/2"]), dict(covered=True), dict(url="http://x.com")):
+            self.assertNotEqual(a.big_problem(self.c, self.story(**bad)), "", bad)
+
+    def test_morning_freshness(self):
+        self.at("2026-01-02 08:10")
+        ok = lambda **p: a.freshness_problem(p) == ""
+        self.assertTrue(ok(source_date="2026-01-01"))
+        self.assertTrue(ok(source_published=self.iso("2026-01-01 09:00")))
+        self.assertFalse(ok(source_published=self.iso("2026-01-01 07:00"), source_date="2026-01-01"))
+        self.assertFalse(ok(source_date="2025-12-31"))
+        self.assertFalse(ok())
+        self.assertTrue(ok(source_date="2025-12-31", older_why="The report's table of failures is in no outlet."))
 
 
 if __name__ == "__main__":
