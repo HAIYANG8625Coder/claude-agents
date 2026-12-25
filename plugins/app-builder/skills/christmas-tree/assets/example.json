@@ -1,0 +1,22 @@
+{
+  "url": "https://<login>.github.io/christmas-tree/",
+  "theme": "polar",
+  "langs": [
+    "en"
+  ],
+  "gifts": [
+    ".tar",
+    "pip i",
+    ".git"
+  ],
+  "code": "",
+  "words": {
+    "en": {
+      "hi": "Merry Christmas, team",
+      "santa": [
+        "santa",
+        "chore: check the list twice"
+      ]
+    }
+  }
+}

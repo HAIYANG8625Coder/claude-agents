@@ -16,7 +16,8 @@ claude-agents/
 │  ├─ diagrams/                    chart-draw: clean SVG diagrams for docs
 │  ├─ playlet/                       short-drama: AI vertical short dramas, series plan → posted episodes
 │  └─ app-builder/                   mobile-app: idea → H5 prototype review → iOS + Android app;
-│                                    personal-site: profiles → self-intro site → GitHub Pages
+│                                    personal-site: profiles → self-intro site → GitHub Pages;
+│                                    christmas-tree: settings → code Christmas tree page → shared link
 ├─ agents/                           always-on agents: programs that run on their own schedule
 │  ├─ stats-agent/                   PLAN.md, agent.py, memory/instructions.md
 │  ├─ ai-podcast/                    PLAN.md, podcast.py, capture.py, ledger.py, tts.py, sources.json, memory/
@@ -275,6 +276,22 @@ collect facts → pick the look (from the avatar) → build → check (phone, da
 | `…/scripts/build.py` | One source page → an Artifact file with inlined images, or a GitHub Pages folder with `img/` and meta tags |
 | `…/scripts/shoot.sh` | Screenshot a live site with headless Chrome as a small JPEG |
 | `…/assets/example-src.html`, `example-site.json` | Michael's real page as the worked example |
+
+### Christmas tree
+
+`/christmas-tree` builds a Christmas tree whose branches are the page's own source code, like [this one](https://haiyang8625coder.github.io/christmas-tree/), and publishes it at a link friends can open. Friends `git commit -m` a wish, it hangs on the tree, and it travels inside the link they share next. One HTML file, no server.
+
+```
+settings.json → build.py → check (phone, both languages, wishes) → GitHub Pages → share the link
+```
+
+| Path | What it is |
+|---|---|
+| `plugins/app-builder/skills/christmas-tree/SKILL.md` | The 5 steps, every setting, how to explain the wishes, and the traps already fixed |
+| `…/assets/template.html` | The page: canvas tree, wishes, music box, language switch |
+| `…/assets/defaults.json`, `example.json` | All words (English and 中文), 3 colour themes and labels; and a short example that changes a few |
+| `…/scripts/build.py` | Settings + template → `index.html`, with checks (Python standard library only) |
+| `…/scripts/shoot.sh` | The link-preview picture, with headless Chrome |
 
 ## Outlook email (plugin `outlook-email`)
 

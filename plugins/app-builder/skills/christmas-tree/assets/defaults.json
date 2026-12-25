@@ -1,0 +1,131 @@
+{
+  "url": "",
+  "theme": "cranberry",
+  "langs": [
+    "en",
+    "zh"
+  ],
+  "code": "",
+  "baubles": [
+    "{}",
+    "[]",
+    "()",
+    ";",
+    "&&",
+    "!=",
+    "</>",
+    "=>",
+    "??",
+    "#!",
+    "||",
+    "0x",
+    "++",
+    "::",
+    "//",
+    "/*"
+  ],
+  "gifts": [
+    ".zip",
+    "npm i",
+    ".env"
+  ],
+  "themes": {
+    "cranberry": {
+      "skyTop": "#4a0d1f",
+      "skyLow": "#a3263a",
+      "hillFar": "#8d2036",
+      "hillNear": "#701629",
+      "treeLight": "#14694a",
+      "treeMid": "#0f5a3f",
+      "treeDark": "#062a20",
+      "panel": "#1f0610",
+      "field": "#35101e",
+      "line": "#84485a",
+      "soft": "#ffd3c9"
+    },
+    "polar": {
+      "skyTop": "#0b2a4a",
+      "skyLow": "#3f86a8",
+      "hillFar": "#35779a",
+      "hillNear": "#255f82",
+      "treeLight": "#14694a",
+      "treeMid": "#0f5a3f",
+      "treeDark": "#062a20",
+      "panel": "#071c33",
+      "field": "#12304f",
+      "line": "#4f7ba1",
+      "soft": "#cfe8f7"
+    },
+    "plum": {
+      "skyTop": "#2c1244",
+      "skyLow": "#8a3f86",
+      "hillFar": "#75346f",
+      "hillNear": "#582655",
+      "treeLight": "#1a7352",
+      "treeMid": "#115c42",
+      "treeDark": "#06291f",
+      "panel": "#180926",
+      "field": "#2c1642",
+      "line": "#765193",
+      "soft": "#ecd3f2"
+    }
+  },
+  "words": {
+    "en": {
+      "name": "English",
+      "title": "Christmas tree in code",
+      "description": "A Christmas tree drawn with its own source code. Commit a wish and pass it on.",
+      "hi": "Merry Christmas",
+      "intro": "This tree is drawn with its own source code. Drag it to spin.",
+      "whoL": "git config user.name",
+      "msgL": "git commit -m",
+      "who": "your name",
+      "msg": "feat: more sleep next year",
+      "go": "Commit wish",
+      "share": "Share tree",
+      "lightsOff": "Lights off",
+      "lightsOn": "Lights on",
+      "play": "Play music",
+      "stop": "Stop music",
+      "start": "Wishes are saved inside the link. Add yours, then share the new link so the next friend sees it.",
+      "done": "Committed. Now share the tree so your friends get your wish too.",
+      "full": "This tree is full: 12 wishes. Share it, or open the page without the link code to start a new one.",
+      "copied": "Link copied. Paste it to a friend.",
+      "manual": "Copy the address from your browser bar to share this tree.",
+      "santa": [
+        "santa",
+        "fix: deliver all gifts before sunrise"
+      ],
+      "log": "Wish log",
+      "alt": "A rotating Christmas tree whose branches are lines of source code, with a star, lights, baubles and presents"
+    },
+    "zh": {
+      "name": "中文",
+      "title": "代码圣诞树",
+      "description": "一棵用源代码画成的圣诞树。提交你的心愿，传给下一位朋友。",
+      "hi": "圣诞快乐",
+      "intro": "这棵树是用它自己的源代码画成的，拖动可以旋转。",
+      "whoL": "你的名字 git config user.name",
+      "msgL": "你的心愿 git commit -m",
+      "who": "你的名字",
+      "msg": "feat: 明年多睡一点",
+      "go": "提交心愿",
+      "share": "分享圣诞树",
+      "lightsOff": "关灯",
+      "lightsOn": "开灯",
+      "play": "播放音乐",
+      "stop": "停止音乐",
+      "start": "心愿保存在链接里。写下你的心愿，再把新链接发给下一位朋友，他们就能看到。",
+      "done": "提交成功！把圣诞树分享出去，朋友们就能看到你的心愿。",
+      "full": "这棵树已经挂满 12 个心愿。可以分享它，或者打开不带心愿的原始链接，重新种一棵。",
+      "copied": "链接已复制，发给朋友吧。",
+      "manual": "请复制浏览器地址栏里的链接来分享。",
+      "santa": [
+        "圣诞老人",
+        "fix: 天亮前送完所有礼物"
+      ],
+      "log": "心愿记录",
+      "alt": "一棵旋转的圣诞树，枝叶是一行行源代码，挂着星星、彩灯、彩球，树下有礼物"
+    }
+  }
+}

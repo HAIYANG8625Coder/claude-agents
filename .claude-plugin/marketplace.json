@@ -33,7 +33,7 @@
     {
       "name": "app-builder",
       "source": "./plugins/app-builder",
-      "description": "Turn an idea into a real app or site: iOS + Android apps (plan, H5 prototype the user approves, Expo build, simulator and emulator tests, store prep) and personal self-intro websites deployed to GitHub Pages."
+      "description": "Turn an idea into a real app or site: iOS + Android apps (plan, H5 prototype the user approves, Expo build, simulator and emulator tests, store prep) personal self-intro websites, and code-style Christmas tree greeting pages, deployed to GitHub Pages."
     }
   ]
 }
