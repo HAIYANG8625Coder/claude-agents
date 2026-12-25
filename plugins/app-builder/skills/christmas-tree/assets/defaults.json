@@ -88,7 +88,7 @@
       "play": "Play music",
       "stop": "Stop music",
       "start": "Wishes are saved inside the link. Add yours, then share the new link so the next friend sees it.",
-      "done": "Committed. Now share the tree so your friends get your wish too.",
+      "done": "Committed. Save it as a picture or video to post, or share the tree so the next friend can add a wish.",
       "full": "This tree is full: 12 wishes. Share it, or open the page without the link code to start a new one.",
       "copied": "Link copied. Paste it to a friend.",
       "manual": "Copy the address from your browser bar to share this tree.",
@@ -97,7 +97,17 @@
         "fix: deliver all gifts before sunrise"
       ],
       "log": "Wish log",
-      "alt": "A rotating Christmas tree whose branches are lines of source code, with a star, lights, baubles and presents"
+      "alt": "A rotating Christmas tree whose branches are lines of source code, with a star, lights, baubles and presents",
+      "pic": "Save picture",
+      "vid": "Save video",
+      "save": "Download",
+      "send": "Share",
+      "shut": "Close",
+      "picTip": "Ready to post. On a phone you can also press and hold the picture to save it.",
+      "vidWait": "Recording, keep this page open.",
+      "vidTip": "10 seconds with music, ready to post.",
+      "vidWebm": "Your browser made a WebM video. Some apps only take MP4: try Safari or a newer Chrome.",
+      "vidStop": "Recording stopped. Close this and try again, and keep the page open."
     },
     "zh": {
       "name": "中文",
@@ -116,7 +126,7 @@
       "play": "播放音乐",
       "stop": "停止音乐",
       "start": "心愿保存在链接里。写下你的心愿，再把新链接发给下一位朋友，他们就能看到。",
-      "done": "提交成功！把圣诞树分享出去，朋友们就能看到你的心愿。",
+      "done": "提交成功！可以保存成图片或视频发出去，也可以分享圣诞树，让下一位朋友接着许愿。",
       "full": "这棵树已经挂满 12 个心愿。可以分享它，或者打开不带心愿的原始链接，重新种一棵。",
       "copied": "链接已复制，发给朋友吧。",
       "manual": "请复制浏览器地址栏里的链接来分享。",
@@ -125,7 +135,17 @@
         "fix: 天亮前送完所有礼物"
       ],
       "log": "心愿记录",
-      "alt": "一棵旋转的圣诞树，枝叶是一行行源代码，挂着星星、彩灯、彩球，树下有礼物"
+      "alt": "一棵旋转的圣诞树，枝叶是一行行源代码，挂着星星、彩灯、彩球，树下有礼物",
+      "pic": "保存图片",
+      "vid": "保存视频",
+      "save": "下载",
+      "send": "分享",
+      "shut": "关闭",
+      "picTip": "可以发出去啦。手机上也可以长按图片保存。",
+      "vidWait": "正在录制，请不要离开页面。",
+      "vidTip": "10 秒带音乐的视频，可以发出去啦。",
+      "vidWebm": "你的浏览器生成的是 WebM 视频，有些 App 只支持 MP4，可以换 Safari 或新版 Chrome 再试。",
+      "vidStop": "录制中断了。请关闭后重试，录制时不要离开页面。"
     }
   }
 }

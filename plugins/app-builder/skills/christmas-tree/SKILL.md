@@ -1,6 +1,6 @@
 ---
 name: christmas-tree
-description: Build a programmer-style Christmas tree web page (代码圣诞树) and publish it at a link friends can open - a rotating tree whose branches are its own source code, with a star, blinking lights, baubles like {} and </>, labelled presents, snow, a Jingle Bells music box, "git commit" wishes that hang on the tree and travel inside the shared link, and an English / 中文 switch. One HTML file, no server, no libraries. Use when someone asks for a Christmas tree page, code / coder / programmer / developer Christmas tree, 圣诞树, 程序员圣诞树, a Christmas card or greeting page for friends or a team, "a tree like Michael's", or wants to change the words, colours, language or presents on a tree made with this skill, even if they don't name it.
+description: Build a programmer-style Christmas tree web page (代码圣诞树) and publish it at a link friends can open - a rotating tree whose branches are its own source code, with a star, blinking lights, baubles like {} and </>, labelled presents, snow, a Jingle Bells music box, "git commit" wishes that hang on the tree and travel inside the shared link, "Save picture" and "Save video" buttons that turn a wish into a 3:4 PNG or a 10-second 9:16 MP4 for social media, and an English / 中文 switch. One HTML file, no server, no libraries. Use when someone asks for a Christmas tree page, code / coder / programmer / developer Christmas tree, 圣诞树, 程序员圣诞树, a Christmas card or greeting page for friends or a team, "a tree like Michael's", or wants to change the words, colours, language or presents on a tree made with this skill, even if they don't name it.
 ---
 
 # christmas-tree
@@ -44,6 +44,7 @@ Serve the scratch copy (`python3 -m http.server`) and open it in a browser. Look
 - Commit a wish: the tag turns to the front and opens, and the address gains `#w=…`. Reload: the wish is still there.
 - Commit one with `<b>` in it: it must show as plain text.
 - Press the language, lights and music buttons twice each.
+- After a commit, **Save picture** and **Save video** appear. Save both and open the files: name and wish readable, video about 10 s with sound. Keep the tab visible while it records: a hidden tab is slowed down or stops the recording, so a hidden test browser gives a video with almost no frames.
 - No console errors, and `document.documentElement.scrollWidth` equals the window width.
 
 If you set `url`, make the preview picture from the served page:
@@ -76,11 +77,13 @@ If they want one shared live tree, that needs a database: say so, and treat it a
 
 | Trap | What the template does |
 |---|---|
-| Words cut in half where a ring of code meets itself | Two blank cells at the end of each ring, and the join starts at the back |
+| Words cut in half where a ring of code meets itself | Two blank cells at the end of each ring, and every ring joins at a different angle, so the gaps never line up |
 | Chinese characters overlap in the rings, which use one fixed letter width | Words live in a separate script from the one drawn on the tree. Keep `code` in Latin characters too |
 | 12 open messages bury the tree | A tag opens only when it faces you and folds to the name at the sides |
 | Low tags hide behind the presents | Tags are drawn after the presents |
 | `bug` split in two inside a Chinese message | `wrap()` breaks between Chinese characters but keeps Latin words whole |
 | Wishes come from strangers' links | Decoded, checked, cut to length, and only ever drawn as text |
+| Social apps refuse WebM video | Records MP4 when the browser can (Safari, recent Chrome), says so when it can only make WebM, and hides the button when it can't record |
+| iPhone can't "download" to Photos | A Share button with the real file, and a picture that can be pressed and held |
 | Web fonts blocked in some countries | System monospace fonts only |
 | Motion sickness | `prefers-reduced-motion` stops the turning, snow and blinking |

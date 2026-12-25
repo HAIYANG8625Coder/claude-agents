@@ -279,7 +279,7 @@ collect facts → pick the look (from the avatar) → build → check (phone, da
 
 ### Christmas tree
 
-`/christmas-tree` builds a Christmas tree whose branches are the page's own source code, like [this one](https://haiyang8625coder.github.io/christmas-tree/), and publishes it at a link friends can open. Friends `git commit -m` a wish, it hangs on the tree, and it travels inside the link they share next. One HTML file, no server.
+`/christmas-tree` builds a Christmas tree whose branches are the page's own source code, like [this one](https://haiyang8625coder.github.io/christmas-tree/), and publishes it at a link friends can open. Friends `git commit -m` a wish, it hangs on the tree, and it travels inside the link they share next. They can also save it as a 3:4 picture or a 10-second 9:16 video with music. One HTML file, no server.
 
 ```
 settings.json → build.py → check (phone, both languages, wishes) → GitHub Pages → share the link
@@ -288,7 +288,7 @@ settings.json → build.py → check (phone, both languages, wishes) → GitHub 
 | Path | What it is |
 |---|---|
 | `plugins/app-builder/skills/christmas-tree/SKILL.md` | The 5 steps, every setting, how to explain the wishes, and the traps already fixed |
-| `…/assets/template.html` | The page: canvas tree, wishes, music box, language switch |
+| `…/assets/template.html` | The page: canvas tree, wishes, picture and video export, music box, language switch |
 | `…/assets/defaults.json`, `example.json` | All words (English and 中文), 3 colour themes and labels; and a short example that changes a few |
 | `…/scripts/build.py` | Settings + template → `index.html`, with checks (Python standard library only) |
 | `…/scripts/shoot.sh` | The link-preview picture, with headless Chrome |
