@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>门店周销售报告</title><style>
+:root{color-scheme:light}
+body{margin:0;background:#eadfce;color:#3b2418;font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:780px;margin:0 auto;background:#f8f1e6;padding-bottom:12px}
+header{background:#3b2418;color:#f8f1e6;padding:18px 24px}
+.kicker{font-size:12px;letter-spacing:2px;color:#e3c29b}
+h1{font-size:22px;line-height:1.45;margin:6px 0 0}
+h2{font-size:14px;margin:0 0 8px}
+.body{padding:0 24px}
+.tiles{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-top:14px}
+.tile,.card{background:#fffaf3;border:1px solid #e6d5bf;border-radius:10px;padding:10px 14px}
+.tile.accent{background:#a63d1b;border-color:#a63d1b;color:#fff}
+.num{font-size:34px;font-weight:700;line-height:1.2;white-space:nowrap}
+.tile:first-child .num{font-size:44px}
+.label,.note{font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card,.ask{margin-top:12px}
+svg{width:100%;height:auto;display:block}
+svg text{font-size:12px;fill:#3b2418}svg .axis{fill:#6f5646}
+.bar{fill:#c59a6d}.top .bar{fill:#a63d1b}.top text{font-weight:700}.grid{stroke:#d9c5aa}
+.hit{fill:transparent}g:hover .hit{fill:rgba(59,36,24,.06)}
+.ask{background:#fdf0d5;border-left:5px solid #c98a1b;border-radius:8px;padding:8px 14px}
+.ask p{margin:0}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td,th{border-bottom:1px solid #e6d5bf;padding:3px 6px;text-align:left;vertical-align:top}
+.foot{color:#6f5646;font-size:11px;margin:10px 0 0}
+@media (max-width:600px){.two,.tiles{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:10mm}body{background:#fff;zoom:.9}main{max-width:none}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><main>
+<header><div class="kicker">咖啡周报　·　2026年12月14日 – 12月20日　·　示例数据</div>
+<h1>周六是本周最忙的一天，卖了 2,693 元（占全周 25%）；高新区店以 2,625 元领跑五店。</h1></header>
+<div class="body">
+<div class="tiles">
+<div class="tile"><div class="label">本周总销售额</div><div class="num">10,617 元</div>
+<div class="note">已扣退款 42 元</div></div>
+<div class="tile accent"><div class="label">卖得最好的店</div><div class="num">2,625 元</div><div class="note">高新区店</div></div>
+<div class="tile accent"><div class="label">最忙的一天</div><div class="num">2,693 元</div><div class="note">12/19 周六</div></div>
+</div>
+<div class="two">
+<section class="card"><h2>各店销售额</h2><svg viewBox="0 0 360 150" role="img" aria-label="五家店销售额对比"><g class="item top"><title>高新区店：2,625 元</title><rect class="hit" x="0" y="0" width="360" height="30"/><text x="70" y="19" text-anchor="end">高新区店</text><path class="bar" d="M78,6h141.0q4,0 4,4v10q0,4 -4,4h-141.0z"/><text class="val" x="229.0" y="19">2,625 元</text></g><g class="item"><title>大学城店：2,453 元</title><rect class="hit" x="0" y="30" width="360" height="30"/><text x="70" y="49" text-anchor="end">大学城店</text><path class="bar" d="M78,36h131.49904761904762q4,0 4,4v10q0,4 -4,4h-131.49904761904762z"/><text class="val" x="219.49904761904762" y="49">2,453 元</text></g><g class="item"><title>人民路店：2,373 元</title><rect class="hit" x="0" y="60" width="360" height="30"/><text x="70" y="79" text-anchor="end">人民路店</text><path class="bar" d="M78,66h127.08000000000001q4,0 4,4v10q0,4 -4,4h-127.08000000000001z"/><text class="val" x="215.08" y="79">2,373 元</text></g><g class="item"><title>火车站店：1,748 元</title><rect class="hit" x="0" y="90" width="360" height="30"/><text x="70" y="109" text-anchor="end">火车站店</text><path class="bar" d="M78,96h92.55619047619048q4,0 4,4v10q0,4 -4,4h-92.55619047619048z"/><text class="val" x="180.55619047619047" y="109">1,748 元</text></g><g class="item"><title>老街店：1,418 元</title><rect class="hit" x="0" y="120" width="360" height="30"/><text x="70" y="139" text-anchor="end">老街店</text><path class="bar" d="M78,126h74.32761904761905q4,0 4,4v10q0,4 -4,4h-74.32761904761905z"/><text class="val" x="162.32761904761907" y="139">1,418 元</text></g></svg></section>
+<section class="card"><h2>卖得最好的五样（按件数）</h2><svg viewBox="0 0 360 150" role="img" aria-label="卖得最好的五样"><g class="item top"><title>拿铁：145 件 · 3,190 元</title><rect class="hit" x="0" y="0" width="360" height="30"/><text x="70" y="19" text-anchor="end">拿铁</text><path class="bar" d="M78,6h141.0q4,0 4,4v10q0,4 -4,4h-141.0z"/><text class="val" x="229.0" y="19">145 件 · 3,190 元</text></g><g class="item"><title>美式：101 件 · 1,616 元</title><rect class="hit" x="0" y="30" width="360" height="30"/><text x="70" y="49" text-anchor="end">美式</text><path class="bar" d="M78,36h96.99999999999999q4,0 4,4v10q0,4 -4,4h-96.99999999999999z"/><text class="val" x="185.0" y="49">101 件 · 1,616 元</text></g><g class="item"><title>燕麦拿铁：71 件 · 1,846 元</title><rect class="hit" x="0" y="60" width="360" height="30"/><text x="70" y="79" text-anchor="end">燕麦拿铁</text><path class="bar" d="M78,66h67.0q4,0 4,4v10q0,4 -4,4h-67.0z"/><text class="val" x="155.0" y="79">71 件 · 1,846 元</text></g><g class="item"><title>抹茶拿铁：55 件 · 1,375 元</title><rect class="hit" x="0" y="90" width="360" height="30"/><text x="70" y="109" text-anchor="end">抹茶拿铁</text><path class="bar" d="M78,96h51.0q4,0 4,4v10q0,4 -4,4h-51.0z"/><text class="val" x="139.0" y="109">55 件 · 1,375 元</text></g><g class="item"><title>牛角包：49 件 · 686 元</title><rect class="hit" x="0" y="120" width="360" height="30"/><text x="70" y="139" text-anchor="end">牛角包</text><path class="bar" d="M78,126h45.0q4,0 4,4v10q0,4 -4,4h-45.0z"/><text class="val" x="133.0" y="139">49 件 · 686 元</text></g></svg></section>
+</div>
+<section class="card"><h2>每天销售额（元）</h2><svg viewBox="0 0 720 180" role="img" aria-label="每天销售额趋势"><line class="grid" x1="10" x2="710" y1="155" y2="155"/><g class="item"><title>12/14 周一：1,229 元</title><rect class="hit" x="10" y="0" width="100" height="180"/><path class="bar" d="M32,155.0v-53.046045302636465q0,-4 4,-4h48q4,0 4,4v53.046045302636465z"/><text class="val" x="60" y="91.0" text-anchor="middle">1,229</text><text class="axis" x="60" y="173" text-anchor="middle">12/14 周一</text></g><g class="item"><title>12/15 周二：1,045 元</title><rect class="hit" x="110" y="0" width="100" height="180"/><path class="bar" d="M132,155.0v-44.50538432974378q0,-4 4,-4h48q4,0 4,4v44.50538432974378z"/><text class="val" x="160" y="99.5" text-anchor="middle">1,045</text><text class="axis" x="160" y="173" text-anchor="middle">12/15 周二</text></g><g class="item"><title>12/16 周三：1,198 元</title><rect class="hit" x="210" y="0" width="100" height="180"/><path class="bar" d="M232,155.0v-51.60712959524693q0,-4 4,-4h48q4,0 4,4v51.60712959524693z"/><text class="val" x="260" y="92.4" text-anchor="middle">1,198</text><text class="axis" x="260" y="173" text-anchor="middle">12/16 周三</text></g><g class="item"><title>12/17 周四：1,374 元</title><rect class="hit" x="310" y="0" width="100" height="180"/><path class="bar" d="M332,155.0v-59.77645748236167q0,-4 4,-4h48q4,0 4,4v59.77645748236167z"/><text class="val" x="360" y="84.2" text-anchor="middle">1,374</text><text class="axis" x="360" y="173" text-anchor="middle">12/17 周四</text></g><g class="item"><title>12/18 周五：1,408 元</title><rect class="hit" x="410" y="0" width="100" height="180"/><path class="bar" d="M432,155.0v-61.35462309691793q0,-4 4,-4h48q4,0 4,4v61.35462309691793z"/><text class="val" x="460" y="82.6" text-anchor="middle">1,408</text><text class="axis" x="460" y="173" text-anchor="middle">12/18 周五</text></g><g class="item top"><title>12/19 周六：2,693 元</title><rect class="hit" x="510" y="0" width="100" height="180"/><path class="bar" d="M532,155.0v-121.0q0,-4 4,-4h48q4,0 4,4v121.0z"/><text class="val" x="560" y="23.0" text-anchor="middle">2,693</text><text class="axis" x="560" y="173" text-anchor="middle">12/19 周六 · 最忙</text></g><g class="item"><title>12/20 周日：1,670 元</title><rect class="hit" x="610" y="0" width="100" height="180"/><path class="bar" d="M632,155.0v-73.51578165614556q0,-4 4,-4h48q4,0 4,4v73.51578165614556z"/><text class="val" x="660" y="70.5" text-anchor="middle">1,670</text><text class="axis" x="660" y="173" text-anchor="middle">12/20 周日</text></g></svg></section>
+<div class="ask"><h2>已改正</h2><p><b>高新区店 GX-0011</b>（第 34 行，拿铁）：原表 500 杯、11,000 元，改为 5 杯、110 元。已向店长确认是打错了。总销售额按改正后计算；原表未改。</p></div>
+<div class="ask"><h2>需要您确认</h2><table><tr><th>哪一笔</th><th>问题</th><th>现在怎么算</th></tr><tr><td>高新区店金额空白</td><td>按数量×单价补算：GX-0015 美式 1×16=16；GX-0033 牛角包 3×14=42；GX-0056 拿铁 2×22=44。如有打折或免单请告知。</td><td>已计入 102 元</td></tr></table></div>
+<p class="foot">算法：完全相同的重复行只算一次（去掉 6 行，188 元）；表里的合计行不计；
+退款按退款当天扣减；超过 20 件的单笔先不计。“美式咖啡”并入“美式”，“可颂（牛角包）”并入“牛角包”。
+没写年份的日期按 2026 年。原始表格未改动。</p>
+</div></main></body></html>

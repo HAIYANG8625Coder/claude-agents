@@ -928,8 +928,15 @@ Post file: x-assistant/yt-s2-ep13-post.md
 Video: avatar-video/videos/2026-12-21-agent-s2-ep13/renders/ep13-send.mp4 (8.6 MB, 720p copy of the render)
 Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail auto
 
+## 2026-12-23 (Xiaohongshu) — 新加坡行业占比：钱往哪流，人往哪走
+Post file: x-assistant/xhs-sg-economy-a-post.md · video note, AI declaration 笔记含AI合成内容 · cover = first frame (hook) · scheduled Wed 2026-12-23 20:30 (note list shows 定时发布 2026/12/23 20:30, 审核中)
+Topics: #新加坡 #新加坡工作 #新加坡经济 #薪资 #数据分析 (all linked)
+Video: avatar-video/videos/2026-12-23-sg-economy-v2/renders/sg-economy-a-send.mp4 (6.2 MB, 720p copy of 2026-12-23-sg-economy-v2_2026-12-23_11-24-41.mp4)
+Style: video
+Slot: 20:30 Wed 2026-12-23 · Topic: other (Singapore economy/jobs)
+
 ## 2026-12-24 (Xiaohongshu) — 15分钟学会Claude Code小白版
-Post file: x-assistant/xhs-s3-topic1-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-24 20:30 (note list shows 定时发布 2026/12/24 20:30, 审核中) · pinned comments still to add once live
+Post file: x-assistant/xhs-s3-topic1-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-24 20:30 (note list shows 定时发布 2026/12/24 20:30, 审核中) · live 24 Dec, comments ①② + reply ③④ added 24 Dec; pin from the phone app
 Topics: #ClaudeCode #AI编程 #小白教程 #AI工具 #Agent (all linked; auto-linked campaign 独立开发者·报上Demo来 removed)
 Video: avatar-video/videos/2026-12-24-s3-topic1-full/renders/topic1-full.mp4 (30 MB original, picked by Michael)
 Style: video
@@ -942,7 +949,7 @@ Video: avatar-video/videos/2026-12-24-s3-topic1-full/renders/topic1-full.mp4 (or
 Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · custom thumbnail
 
 ## 2026-12-24 (Xiaohongshu) — Claude Code装好后，先做什么
-Post file: x-assistant/xhs-s3-topic1-short-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-24 21:30 (note list shows 定时发布 2026/12/24 21:30, 审核中) · pinned comment still to add once live
+Post file: x-assistant/xhs-s3-topic1-short-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-24 21:30 (note list shows 定时发布 2026/12/24 21:30, 审核中) · live 24 Dec, comment added 24 Dec; pin from the phone app
 Topics: #ClaudeCode #AI编程 #小白教程 #AI工具 #文件整理 (all linked; auto-linked campaign removed)
 Video: avatar-video/videos/2026-12-24-s3-topic1-short/renders/topic1-short.mp4 (5.0 MB, uploaded as claude-code-first-step.mp4)
 Style: video
@@ -953,3 +960,42 @@ Link: https://youtube.com/shorts/mPpviAaiLbg · scheduled for 2026-12-24 21:30 S
 Post file: x-assistant/yt-s3-topic1-short-post.md
 Video: avatar-video/videos/2026-12-24-s3-topic1-short/renders/topic1-short.mp4
 Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · thumbnail auto · description links the full lesson
+
+## 2026-12-25 (Xiaohongshu) — Excel直接求和，为什么多了一倍
+Post file: x-assistant/xhs-s3-topic2-short-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Fri 2026-12-25 21:30 (note list shows 定时发布 2026/12/25 21:30, 审核中) · pinned comment still to add once live
+Topics: #ClaudeCode #Excel #AI办公 #小白教程 #AI工具 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-24-s3-topic2-short/renders/excel-sum-short.mp4 (7.3 MB)
+Style: video
+Slot: 21:30 Fri 2026-12-25 · Topic: main (one hour after the full lesson)
+
+## 2026-12-25 (Xiaohongshu) — 5张乱Excel，变成一页老板报告
+Post file: x-assistant/xhs-s3-topic2-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Fri 2026-12-25 20:30 (note list shows 定时发布 2026/12/25 20:30, 审核中) · 4 comments still to add once live
+Topics: #ClaudeCode #Excel #AI办公 #小白教程 #AI工具 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-24-s3-topic2-full/renders/2026-12-24-s3-topic2-full.mp4 (31 MB original, uploaded as excel-report-lesson2.mp4)
+Style: video
+Slot: 20:30 Fri 2026-12-25 · Topic: main
+
+## 2026-12-25 (YouTube) — 5张乱 Excel，变成一页老板报告｜Claude Code 小白教程，不用写代码
+Link: https://youtu.be/kuJ6tLfVIzA · scheduled for 2026-12-25 20:30 SGT · video, 8:21
+Post file: x-assistant/yt-s3-topic2-post.md
+Video: avatar-video/videos/2026-12-24-s3-topic2-full/renders/2026-12-24-s3-topic2-full.mp4 (31 MB original)
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · custom thumbnail
+
+## 2026-12-25 (YouTube) — Excel 直接求和，为什么多了一倍？ #Shorts
+Link: https://youtube.com/shorts/236BCuLSQc0 · scheduled for 2026-12-25 21:30 SGT · Short, 1:07
+Post file: x-assistant/yt-s3-topic2-short-post.md
+Video: avatar-video/videos/2026-12-24-s3-topic2-short/renders/excel-sum-short.mp4 (7.3 MB)
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · thumbnail auto · description links the full lesson
+
+## 2026-12-25 (Xiaohongshu) — 用Claude做一棵专属圣诞树吧
+Post file: x-assistant/xhs-christmas-tree-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · posted Fri 2026-12-25 09:07, live after about 2 minutes of review · comments ①② + replies (skill, ③, ④) added 25 Dec; pin from the phone app
+Topics: #圣诞节 #圣诞树 #ClaudeCode #小白教程 #AI工具 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-25-christmas-tree/renders/2026-12-25-christmas-tree.mp4 (47 MB original, uploaded as christmas-tree.mp4)
+Style: video
+Slot: off-plan 09:07 Fri 2026-12-25 · Topic: main (Christmas special, "post it now")
+
+## 2026-12-25 (YouTube) — 用Claude做一棵专属圣诞树，发到网上 #Shorts
+Link: https://youtube.com/shorts/5rAIgy0MQfU · public since 2026-12-25 morning · Short, 2:54
+Post file: x-assistant/yt-christmas-tree-post.md
+Video: avatar-video/videos/2026-12-25-christmas-tree/renders/2026-12-25-christmas-tree.mp4 (47 MB original)
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · thumbnail auto · links in the description not clickable until the channel's one-time verification

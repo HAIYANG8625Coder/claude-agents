@@ -169,6 +169,20 @@ for k, v in {"{{TOTAL}}": str(total), "{{SERIES}}": cfg.get("series", ""), "{{SC
              "{{BEATS}}": beats + ("\n      // ---- fly-through camera (science_anim.py, \"fly\": true)\n" + fly if fly else ""),
              "{{BEATLIST}}": json.dumps([round(b, 3) for b in beat_list]), "{{AUDIO}}": audio_tag, "{{STARS}}": stars}.items():
     html = html.replace(k, v)
+# "size": [1080, 1920] = a vertical (or any other) frame; the subtitle band sits 180 px above the bottom
+W, H = cfg.get("size", [1920, 1080])
+if [W, H] != [1920, 1080]:
+    html = (html.replace("width=1920, height=1080", "width=%d, height=%d" % (W, H))
+                .replace("width:1920px; height:1080px", "width:%dpx; height:%dpx" % (W, H))
+                .replace('data-width="1920" data-height="1080"', 'data-width="%d" data-height="%d"' % (W, H))
+                .replace("#caps { position:absolute; left:0; right:0; top:900px;", "#caps { position:absolute; left:0; right:0; top:%dpx;" % (H - 180))
+                .replace(".cap { position:absolute; left:120px; right:120px;", ".cap { position:absolute; left:60px; right:60px;"))
+# "chapter": "<b>01</b> 大模型" = replace the "— series —" tag with this HTML (a chapter bar, styled by the theme)
+if cfg.get("chapter"):
+    html = html.replace("— %s —" % cfg.get("series", ""), cfg["chapter"], 1)
+# "theme": "theme.css" = a CSS file in the video folder, added after the kit styles (another look: colours, background, fonts)
+if cfg.get("theme"):
+    html = html.replace("    </style>", open(os.path.join(D, cfg["theme"])).read() + "\n    </style>", 1)
 open(os.path.join(D, "index.html"), "w").write(html)
 print("scenes %d · subtitles %d · length %.1f s · %s · audio %s" % (len(scenes), len(caps), total,
       "reading pace (no voice)" if not voice else ("placeholder voice" if fake else "voice"), audio or "none yet"))
