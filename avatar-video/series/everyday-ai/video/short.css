@@ -1,0 +1,11 @@
+/* the same pictures, stacked for 9:16 (appended to style-short.css) */
+.paper{left:50px;right:50px;top:440px;height:auto;padding:36px 44px 44px}.paper p{font-size:52px;line-height:84px}
+.plain{left:50px;right:50px;top:1130px;flex-direction:column;gap:24px}.plain.n1 div{font-size:80px}
+.msg{left:50px;right:50px;top:490px;min-height:520px;padding:90px 48px 44px}.msg p{font-size:57px;line-height:80px;margin-top:16px}
+.pits{left:30px;right:30px;top:440px;gap:20px}.pits b{width:180px;height:180px;line-height:168px;font-size:72px}
+.says{left:60px;right:60px;top:690px;flex-direction:column;align-items:center;gap:24px}.says b{width:640px;line-height:136px}
+.calc{left:30px;right:30px;top:480px;gap:20px}.calc div{min-width:400px;padding:22px 20px}.calc b{font-size:78px}.tot{left:50px;width:980px;top:770px}.tot em{font-size:52px;line-height:76px}
+.nt{left:50px;right:50px;top:1090px;font-size:50px;line-height:76px}
+.tb{left:40px;right:40px;top:490px}.tb .h b,.tb span{padding:0 24px}.tb .r{padding:14px 0}
+.ba{left:50px;right:50px;top:400px;grid-template-columns:1fr;gap:34px}.ba>div{height:auto;padding:22px 44px 30px}.ba p{font-size:60px;line-height:88px;margin-top:10px}
+.rule{left:30px;right:30px;top:440px}.rule p{font-size:82px;line-height:136px}.copy{left:80px;width:920px;top:830px;line-height:130px;font-size:58px}.rule~.endq{left:80px;width:920px;top:1040px;line-height:170px;font-size:76px}

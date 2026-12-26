@@ -32,8 +32,10 @@ def cal(months, amount, k, ask_, ak, foot, fk):
     return ('<div class="cal">' + "".join(f'<div><h2>{E(m)}</h2>' + (f'<b data-c="{k}">{E(amount)}</b>' if on else "<i>没有</i>") + "</div>" for m, on in months)
             + f'</div><div class="nt" style="top:640px" data-c="{ak}">{E(ask_)}</div><div class="pill" data-c="{fk}">{E(foot)}</div>' + src())
 def rule(a, b, q, k=1, qk=3):                # the one sentence to remember, then the question
-    return f'<div class="rule"><p data-c="0">{E(a)}</p><p class="o" data-c="{k}">{E(b)}</p></div><div class="copy" data-c="2">📋 三句话的原文，在评论区</div><div class="endq" style="top:750px" data-c="{qk}">💬 {E(q)}</div>'
+    return f'<div class="rule"><p data-c="0">{E(a)}</p><p class="o" data-c="{k}">{E(b)}</p></div><div class="copy" data-c="2">📋 三句话的原文，在评论区</div><div class="endq" data-c="{qk}">💬 {E(q)}</div>'
 def talk(items, s=SRC):                      # like chat, with the example label
     tag = {"me": "小满", "bad": "✗ 太笼统", "ai": "AI", "ask": "它在问你"}
     return '<div class="chat">' + "".join(f'<div class="bub {w}" data-c="{c}">' + (f"<i>{tag[w]}</i>" if w in tag else "") + f"{E(t)}</div>" for w, t, c in items) + "</div>" + src(s)
-PICS = {f.__name__: f for f in (doc, ask, three, redact, calc, table, ba, cal, rule, talk)}
+def last(a, b, k=1):                         # end of a short: the sentence to remember, the prompts, the full lesson
+    return f'<div class="rule"><p data-c="0">{E(a)}</p><p class="o" data-c="{k}">{E(b)}</p></div><div class="copy" data-c="2">📋 三句话的原文，在评论区</div><div class="endq" data-c="3">▶ 完整教程在主页</div>'
+PICS = {f.__name__: f for f in (doc, ask, three, redact, calc, table, ba, cal, rule, talk, last)}

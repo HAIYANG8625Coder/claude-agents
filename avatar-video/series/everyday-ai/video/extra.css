@@ -16,3 +16,4 @@
 .pill{top:752px}.rows{gap:30px}.rows div{height:160px}.rows b{width:560px;font-size:62px}.rows span{font-size:52px}
 @font-face{font-family:"Noto Sans CJK SC";src:local("Noto Sans CJK SC Bold"),local("NotoSansCJKsc-Bold")}
 #root{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif}
+.rule~.endq{top:750px}
