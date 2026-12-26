@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b1f">
+<title>圣诞快乐</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: radial-gradient(ellipse at 50% 62%, #1b3261 0%, #0c1838 42%, #040817 100%) fixed;
+    font-family: "Songti SC", "Noto Serif SC", "STSong", serif;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  header, footer { position: fixed; left: 0; right: 0; text-align: center; pointer-events: none; }
+  header { top: calc(env(safe-area-inset-top) + 2.5vh); }
+  h1 {
+    margin: 0; font-size: clamp(30px, 6.5vmin, 60px); letter-spacing: .3em; text-indent: .3em;
+    color: #ffe9b0; text-shadow: 0 0 12px rgba(255,196,80,.65), 0 0 34px rgba(255,150,50,.35);
+  }
+  footer {
+    bottom: calc(env(safe-area-inset-bottom) + 12px);
+    color: rgba(205,220,255,.55); font-size: 13px; letter-spacing: .12em;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="一棵旋转的圣诞树，挂着彩灯和星星，树下有礼物，天上在下雪"></canvas>
+<header><h1>圣诞快乐</h1></header>
+<footer>左右拖动转动圣诞树 · 轻点切换灯光</footer>
+<script>
+"use strict";
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const TAU = Math.PI * 2;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const small = Math.min(innerWidth, innerHeight) < 600;
+
+// 固定种子的随机数：每次打开都是同一棵树
+let seed = 20261225;
+function rnd(a = 0, b = 1) {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return a + (seed / 4294967296) * (b - a);
+}
+
+/* ---------- 枝叶 ---------- */
+const needles = [];   // {a:[x,y,z], b:[x,y,z], shade}
+const wood = [];      // {a, b, w}
+const tips = [];      // 枝头，用来挂灯和彩球
+const SHADES = ["#0b3b25", "#125432", "#1c7040", "#2f8c4e", "#5aa872", "#d9efe6"];
+const TREE_BOTTOM = 0.48, TREE_TOP = 3.25;
+
+const lerp3 = (p, q, t) => [p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t, p[2]+(q[2]-p[2])*t];
+
+// 沿着一段小枝长满松针
+function leafy(p, q, count, len, outer) {
+  const d = [q[0]-p[0], q[1]-p[1], q[2]-p[2]];
+  const L = Math.hypot(...d) || 1;
+  const u = d.map(v => v / L);
+  let s = [-u[2], 0, u[0]];
+  const sl = Math.hypot(...s) || 1;
+  s = s.map(v => v / sl);
+  const n = [u[1]*s[2]-u[2]*s[1], u[2]*s[0]-u[0]*s[2], u[0]*s[1]-u[1]*s[0]];
+  for (let i = 0; i < count; i++) {
+    const t = (i + rnd()) / count;
+    const base = lerp3(p, q, t);
+    const roll = rnd(0, TAU), l = len * rnd(0.7, 1.25);
+    const c = Math.cos(roll) * 0.8, k = Math.sin(roll) * 0.55;
+    const end = [0,1,2].map(j => base[j] + (u[j]*0.6 + s[j]*c + n[j]*k) * l);
+    let shade = Math.floor(rnd(0, 2.2) + outer * 1.8 + (k * n[1] > 0 ? 0.8 : 0));
+    shade = Math.min(4, shade);
+    if (outer > 0.7 && rnd() < 0.07) shade = 5;   // 枝头的积雪
+    needles.push({ a: base, b: end, shade });
+  }
+}
+
+(function buildTree() {
+  const density = small ? 0.65 : 1;
+  const layers = 19;
+  for (let i = 0; i < layers; i++) {
+    const h = i / (layers - 1);                       // 0 底部 → 1 顶部
+    const y = TREE_BOTTOM + h * (TREE_TOP - TREE_BOTTOM - 0.22);
+    const R = 1.25 * Math.pow(1 - h, 0.85) + 0.17;
+    const count = Math.round(12 - h * 6);
+    const off = i * 2.39996;
+    for (let j = 0; j < count; j++) {
+      const az = off + j / count * TAU + rnd(-0.2, 0.2);
+      const r = R * rnd(0.82, 1.08);
+      const dir = [Math.cos(az), 0, Math.sin(az)];
+      const side = [-dir[2], 0, dir[0]];
+      const root = [0, y + rnd(0.02, 0.12), 0];
+      // 枝条先向外下垂，末梢再微微翘起
+      const mid = [dir[0]*r*0.6, y - r*0.12, dir[2]*r*0.6];
+      const tip = [dir[0]*r, y - r*0.08 + rnd(-0.02, 0.05), dir[2]*r];
+      wood.push({ a: root, b: mid, w: 0.022 * (1 - h*0.6) }, { a: mid, b: tip, w: 0.012 });
+      leafy(root, mid, Math.round(34 * density * (0.4 + r)), 0.11, 0.15);
+      leafy(mid, tip, Math.round(38 * density * (0.5 + r*0.6)), 0.11, 0.75);
+      for (let k = 0; k < 3; k++) {                   // 左右分叉的小枝
+        const t = 0.25 + k * 0.27;
+        const from = t < 0.6 ? lerp3(root, mid, t / 0.6) : lerp3(mid, tip, (t - 0.6) / 0.4);
+        for (const sgn of [-1, 1]) {
+          const l = r * 0.34 * (1 - t * 0.55) * rnd(0.8, 1.2);
+          const to = [0,1,2].map(m => from[m] + (dir[m]*0.7 + side[m]*sgn*0.75) * l);
+          to[1] += rnd(-0.07, 0.03);
+          leafy(from, to, Math.round((10 + l * 75) * density), 0.095, t);
+        }
+      }
+      tips.push({ p: tip, h });
+    }
+  }
+  // 树顶
+  for (let i = 0; i < 46; i++) {
+    const y = TREE_TOP - 0.42 + i / 46 * 0.42, az = i * 2.39996;
+    const r = (TREE_TOP - y) * 0.4 + 0.02;
+    leafy([0, y, 0], [Math.cos(az)*r, y - 0.05, Math.sin(az)*r], Math.round(14 * density), 0.075, 0.6);
+  }
+  wood.push({ a: [0, 0, 0], b: [0, 0.9, 0], w: 0.17 }, { a: [0, 0.9, 0], b: [0, TREE_TOP - 0.1, 0], w: 0.05 });
+})();
+
+/* ---------- 彩灯、金珠、彩球 ---------- */
+const LIGHT_COLORS = ["#ff4d5a", "#ffc53d", "#4dff9a", "#4db8ff", "#ff7ce5"];
+const lights = [], beads = [], baubles = [];
+(function decorate() {
+  function spiral(turns, n, phase, pad, fn) {
+    for (let i = 0; i < n; i++) {
+      const h = i / n;
+      // 按圆锥周长收紧间距，让顶部不至于太挤
+      const t = 1 - Math.sqrt(1 - h * 0.97);
+      const k = t / (1 - Math.sqrt(0.03));
+      const az = phase + k * turns * TAU;
+      const r = 1.25 * Math.pow(1 - k, 0.85) + 0.17 + pad;
+      const y = TREE_BOTTOM + k * (TREE_TOP - TREE_BOTTOM - 0.25) - 0.04 - Math.abs(Math.sin(i * 0.52)) * 0.05;
+      fn([Math.cos(az)*r, y, Math.sin(az)*r], i);
+    }
+  }
+  spiral(7, small ? 150 : 190, 0, 0.0, (p, i) => lights.push({ p, c: i % 5, i, ph: rnd(0, TAU) }));
+  spiral(4.5, 300, 2.6, -0.02, p => beads.push({ p }));
+  tips.forEach((t, i) => {
+    if (i % 3 === 0 && t.h < 0.92)
+      baubles.push({ p: [t.p[0]*0.98, t.p[1] - 0.08, t.p[2]*0.98], c: Math.floor(rnd(0, 4)), r: rnd(0.052, 0.072) * (1 - t.h*0.3) });
+  });
+})();
+
+function sprite(size, draw) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  draw(c.getContext("2d"), size / 2);
+  return c;
+}
+const glow = color => sprite(64, (g, m) => {
+  const gr = g.createRadialGradient(m, m, 0, m, m, m);
+  gr.addColorStop(0, "#fff");
+  gr.addColorStop(0.14, color);
+  gr.addColorStop(0.35, color + "55");
+  gr.addColorStop(1, color + "00");
+  g.fillStyle = gr; g.fillRect(0, 0, m*2, m*2);
+});
+const glows = LIGHT_COLORS.map(glow);
+const warm = glow("#ffd27a");
+const balls = [["#ff8a8a","#c3142b","#4d0410"], ["#fff0b0","#e0a020","#5c3a00"],
+               ["#cfe9ff","#2f78d0","#08224d"], ["#ffffff","#b9c4d6","#4c566b"]]
+  .map(([a, b, c]) => sprite(64, (g, m) => {
+    const gr = g.createRadialGradient(m*0.68, m*0.62, 1, m, m, m);
+    gr.addColorStop(0, a); gr.addColorStop(0.45, b); gr.addColorStop(1, c);
+    g.fillStyle = gr; g.beginPath(); g.arc(m, m, m - 1, 0, TAU); g.fill();
+    g.fillStyle = "rgba(255,255,255,.85)";
+    g.beginPath(); g.ellipse(m*0.66, m*0.6, m*0.13, m*0.08, -0.7, 0, TAU); g.fill();
+  }));
+
+/* ---------- 礼物 ---------- */
+const gifts = [
+  // 方位角, 离中心距离, 宽, 高, 深, 自转, 盒子色相, 丝带色
+  [0.2, 0.98, .40, .30, .40,  0.3, 355, "#ffd766"],
+  [1.15, 1.20, .28, .22, .28, -0.4, 140, "#f4f4ff"],
+  [2.0, 0.92, .34, .42, .34,  0.6, 215, "#ff6b7a"],
+  [3.05, 1.12, .46, .24, .32,  0.1,  42, "#c8283c"],
+  [4.1, 0.95, .32, .32, .32, -0.2, 285, "#ffd766"],
+  [4.75, 1.28, .22, .18, .22,  0.5, 175, "#ff9fb2"],
+  [5.4, 1.02, .38, .36, .30, -0.5,   5, "#eaf6ff"],
+].map(([az, r, w, h, d, spin, hue, ribbon]) =>
+  ({ x: Math.cos(az)*r, z: Math.sin(az)*r, w, h, d, spin, hue, ribbon }));
+
+/* ---------- 视角与投影 ---------- */
+let W = 0, H = 0, S = 1, CX = 0, BY = 0, DPR = 1;
+let angle = 0, cosA = 1, sinA = 0;
+const TILT = 0.23, CT = Math.cos(TILT), ST = Math.sin(TILT), DIST = 7.5;
+
+function project(x, y, z) {
+  const rx = x * cosA - z * sinA;
+  const rz = x * sinA + z * cosA;
+  const depth = rz * CT + (y - 1.6) * ST;          // 越大越靠近观众
+  const k = DIST / (DIST - depth) * S;
+  return [CX + rx * k, BY - (y * CT - rz * ST) * k, depth, k];
+}
+
+let flakes = [];
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  const top = Math.max(70, H * 0.145), bottom = 40;
+  // 整个场景约高 4.3、宽 3.3 个单位
+  S = Math.max(20, Math.min((H - top - bottom) / 4.25, W / 3.15));
+  CX = W / 2;
+  const spare = H - top - bottom - S * 4.25;
+  BY = top + spare / 2 + S * 3.7;
+  const n = Math.min(420, Math.round(W * H / 3800));
+  flakes = Array.from({ length: n }, (_, i) => {
+    const z = Math.random();
+    return { x: Math.random() * W, y: Math.random() * H, z, r: 0.6 + z*z*2.8,
+             ph: Math.random() * TAU, front: i % 4 === 0 };
+  });
+}
+addEventListener("resize", resize);
+resize();
+
+/* ---------- 交互 ---------- */
+let velocity = 0, dragging = false, lastX = 0, moved = 0, mode = 0;
+const AUTO = reduceMotion ? 0.08 : 0.35;
+canvas.addEventListener("pointerdown", e => {
+  dragging = true; lastX = e.clientX; moved = 0; velocity = 0;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
+  angle -= dx * 0.008;
+  velocity = -dx * 0.008 * 60;
+});
+canvas.addEventListener("pointerup", () => {
+  dragging = false;
+  if (moved < 6) { mode = (mode + 1) % 3; velocity = 0; }
+});
+canvas.addEventListener("pointercancel", () => dragging = false);
+
+/* ---------- 绘制 ---------- */
+const BUCKETS = 28, DMIN = -1.6, DSPAN = 3.2;
+const bucketOf = d => Math.max(0, Math.min(BUCKETS - 1, Math.floor((d - DMIN) / DSPAN * BUCKETS)));
+const buckets = Array.from({ length: BUCKETS }, () => ({ n: SHADES.map(() => []), wood: [], items: [] }));
+
+function drawGround() {
+  const [x, y, , k] = project(0, 0, 0);
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(1, ST * 1.15);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, k * 1.9);
+  g.addColorStop(0, "rgba(255,214,150,.75)");
+  g.addColorStop(0.35, "rgba(190,208,245,.62)");
+  g.addColorStop(0.75, "rgba(120,150,215,.22)");
+  g.addColorStop(1, "rgba(120,150,215,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, k * 1.9, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function poly(pts, fill) {
+  ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+}
+
+function drawGift(g) {
+  const c = Math.cos(g.spin), s = Math.sin(g.spin);
+  const at = (u, y, v) => {                          // u,v ∈ [-1,1]
+    const lx = u * g.w / 2, lz = v * g.d / 2;
+    return project(g.x + lx*c - lz*s, y, g.z + lx*s + lz*c);
+  };
+  // 四个侧面，只画朝向观众的
+  for (const [nu, nv] of [[1,0], [-1,0], [0,1], [0,-1]]) {
+    const nx = nu*c - nv*s, nz = nu*s + nv*c;
+    const rx = nx*cosA - nz*sinA, facing = nx*sinA + nz*cosA;
+    const cx = g.x + nx * (nu ? g.w : g.d) / 2, cz = g.z + nz * (nu ? g.w : g.d) / 2;
+    // 视线与面法线同向才可见（考虑透视）
+    if (facing * (DIST - (cx*sinA + cz*cosA)) - rx * (cx*cosA - cz*sinA) <= 0) continue;
+    const q = (t, y) => nu ? at(nu, y, t) : at(t, y, nv);
+    const light = 24 + 18 * Math.max(0, facing) - 8 * rx;
+    poly([q(-1,0), q(1,0), q(1,g.h), q(-1,g.h)], `hsl(${g.hue} 68% ${light}%)`);
+    poly([q(-.16,0), q(.16,0), q(.16,g.h), q(-.16,g.h)], g.ribbon);
+  }
+  const h = g.h;
+  poly([at(-1,h,-1), at(1,h,-1), at(1,h,1), at(-1,h,1)], `hsl(${g.hue} 70% 54%)`);
+  poly([at(-.16,h,-1), at(.16,h,-1), at(.16,h,1), at(-.16,h,1)], g.ribbon);
+  poly([at(-1,h,-.16), at(1,h,-.16), at(1,h,.16), at(-1,h,.16)], g.ribbon);
+  // 蝴蝶结
+  const m = at(0, h, 0);
+  ctx.strokeStyle = g.ribbon; ctx.lineWidth = Math.max(1.5, m[3] * 0.028); ctx.lineCap = "round";
+  for (const sgn of [-1, 1]) {
+    const a = at(sgn*.75, h + .13, -.2), b = at(sgn*.7, h + .02, .45);
+    ctx.beginPath(); ctx.moveTo(m[0], m[1]);
+    ctx.bezierCurveTo(a[0], a[1], b[0], b[1], m[0], m[1]);
+    ctx.stroke();
+  }
+}
+
+function lightLevel(l, t) {
+  if (mode === 1) return 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(t * 4 - l.i * 0.28), 3); // 流水
+  if (mode === 2) return 0.8 + 0.2 * Math.sin(t * 1.3 + l.ph);                              // 暖白
+  return 0.55 + 0.45 * Math.sin(t * 2.6 + l.ph);                                             // 闪烁
+}
+
+function drawTree(t) {
+  for (const b of buckets) { b.n.forEach(a => a.length = 0); b.wood.length = 0; b.items.length = 0; }
+
+  for (const n of needles) {
+    const p = project(n.a[0], n.a[1], n.a[2]), q = project(n.b[0], n.b[1], n.b[2]);
+    buckets[bucketOf(p[2])].n[n.shade].push(p[0], p[1], q[0], q[1]);
+  }
+  for (const w of wood) {
+    const p = project(...w.a), q = project(...w.b);
+    buckets[bucketOf((p[2] + q[2]) / 2)].wood.push([p, q, w.w]);
+  }
+  const add = (p, fn) => buckets[bucketOf(p[2] + 0.07)].items.push([p, fn]);
+  for (const g of gifts) add(project(g.x, g.h / 2, g.z), () => drawGift(g));
+  for (const d of beads) add(project(...d.p), p => {
+    ctx.fillStyle = "#f3c655";
+    ctx.beginPath(); ctx.arc(p[0], p[1], p[3] * 0.012, 0, TAU); ctx.fill();
+  });
+  for (const o of baubles) add(project(...o.p), p => {
+    const r = o.r * p[3];
+    ctx.drawImage(balls[o.c], p[0] - r, p[1] - r, r*2, r*2);
+  });
+  for (const l of lights) add(project(...l.p), p => {
+    const v = lightLevel(l, t), r = p[3] * (0.05 + 0.055 * v);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.35 + 0.65 * v;
+    ctx.drawImage(mode === 2 ? warm : glows[l.c], p[0] - r, p[1] - r, r*2, r*2);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  });
+
+  const needleWidth = Math.max(0.7, S * 0.0075);
+  buckets.forEach((b, i) => {
+    // 后面的枝叶稍暗，增加立体感
+    const near = i / (BUCKETS - 1);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#4a2c18";
+    for (const [p, q, w] of b.wood) {
+      ctx.lineWidth = Math.max(1, w * p[3]);
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+    }
+    ctx.lineWidth = needleWidth;
+    ctx.globalAlpha = 0.62 + 0.38 * near;
+    b.n.forEach((a, shade) => {
+      if (!a.length) return;
+      ctx.strokeStyle = SHADES[shade];
+      ctx.beginPath();
+      for (let j = 0; j < a.length; j += 4) { ctx.moveTo(a[j], a[j+1]); ctx.lineTo(a[j+2], a[j+3]); }
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    b.items.sort((u, v) => u[0][2] - v[0][2]);
+    for (const [p, fn] of b.items) fn(p);
+  });
+}
+
+function drawStar(t) {
+  const p = project(0, TREE_TOP + 0.14, 0);
+  const R = 0.21 * p[3], pulse = 1 + 0.08 * Math.sin(t * 2.2);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.75;
+  const gr = R * 3.4 * pulse;
+  ctx.drawImage(warm, p[0] - gr, p[1] - gr, gr*2, gr*2);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+  // 立体五角星：每个角分成明暗两面，并随树一起转
+  const squash = Math.cos(angle), w = Math.sign(squash || 1) * Math.max(0.22, Math.abs(squash));
+  const pt = i => {
+    const a = -Math.PI/2 + i * Math.PI/5, r = i % 2 ? R * 0.45 : R;
+    return [p[0] + Math.cos(a) * r * w, p[1] + Math.sin(a) * r];
+  };
+  const side = Math.sin(angle) * R * 0.16;
+  ctx.save(); ctx.translate(side, 0);
+  poly(Array.from({ length: 10 }, (_, i) => pt(i)), "#b9781a");
+  ctx.restore();
+  for (let i = 0; i < 10; i++) poly([p, pt(i), pt(i + 1)], i % 2 ? "#ffc93c" : "#fff1a8");
+}
+
+function drawSnow(front, dt, t) {
+  ctx.fillStyle = "#fff";
+  for (const f of flakes) {
+    if (f.front !== front) continue;
+    f.y += (18 + f.z * 55) * dt * (reduceMotion ? 0.4 : 1);
+    f.x += Math.sin(t * 0.8 + f.ph) * (6 + f.z * 14) * dt;
+    if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+    ctx.globalAlpha = 0.3 + f.z * 0.6;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+let last = 0;
+function frame(ms) {
+  const t = ms / 1000, dt = Math.min(0.05, t - last || 0.016);
+  last = t;
+  if (!dragging) {
+    velocity += (AUTO - velocity) * Math.min(1, dt * 1.5);  // 甩动后慢慢回到自转
+    angle += velocity * dt;
+  }
+  cosA = Math.cos(angle); sinA = Math.sin(angle);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  drawSnow(false, dt, t);
+  drawGround();
+  drawTree(t);
+  drawStar(t);
+  drawSnow(true, dt, t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

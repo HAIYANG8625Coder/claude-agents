@@ -48,14 +48,52 @@ Each topic gets a full lesson (16:9, about 15 min) and a short (9:16, 60-90 s) c
 | | Full lesson | Short | What works at the end |
 |---|---|---|---|
 | 1 | `15分钟学会Claude Code小白版` | `Claude Code装好后，先做什么` | A messy Downloads folder goes in, sorted folders and a list of what moved come out. Shown on a copy |
-| 2 | `15分钟手搓迷你Claude Code` | `205行手搓迷你Claude Code` | Our agent reads a broken file, fixes it and runs the test. Code and recorded run exist: series 1 `ep02` |
-| 3 | `Agent Skill教程：做一个能用的` | `有skill和没skill，差多少` | The same release-notes job, 5 runs each: correct 0/5 without a skill, 4/5 with it (the miss was a blocked file write). Recorded in series 1 `ep11` on DeepSeek; name the model, don't claim faster or cheaper |
+| 2 | Excel: five messy sales tables (title not final) | The same result, 60-90 s | Five tables go in; one page with charts and a summary table come out, with the doubtful order listed for a person to decide |
+| 3 (proposed) | Slides: the same data becomes a short deck | Before and after | A deck you can present, every number traceable to topic 2's table |
+
+**The series: 6 lessons (approved by Michael 24 Dec), each a full lesson and a short**
+
+| | Lesson | What the viewer has at the end |
+|---|---|---|
+| 1 | Install and work safely | A sorted folder |
+| 2 | Messy Excel files to a report page | A page to show the boss |
+| 3 | The same data to slides | A short deck |
+| | **Check: read the numbers after lesson 3 and use the rule in section 7** | |
+| 4 | A small web tool for your own job | A working page |
+| 5 | Turn the Excel job into a skill | Next week, one sentence does it |
+| 6 | One full work project | Data, report, slides and a skill together |
+
+Only lessons 1 to 3 are committed. Invoices and the mini Claude Code are extras if viewers ask.
+
+**Changed on 24 Dec:** Michael found topic 1 not practical enough for daily work and approved the Excel report as the next lesson. `手搓迷你Claude Code` and the skill lesson moved to "Later" in section 4b. Topic 1 stays as the "install and work safely" lesson.
 
 - All titles are 17-20 characters by our checker. Use "15分钟" only if the finished video is about 15 minutes.
 - Topic 1 needs a new demo. It covers the official install and what it costs in one chapter, no workarounds.
-- Topic 2 has no permission step yet, so the lesson must say so.
 
 **What the pilot can tell us:** whether the new package beats series 2. It cannot tell which single change did it, because topic, look, opening and length change together.
+
+## 4b. Practical topics: what popular videos teach (checked 24 Dec 2026)
+
+Likes and views read by hand from one page of results per search. Search favours winners, old posts had more time, and the big ones often show a face. So this ranks demand; it does not predict our numbers.
+
+| Work task | Best Xiaohongshu results (likes) | YouTube | Read |
+|---|---|---|---|
+| Make a web page or small tool | codex 小白制作网页三步走 63.3K (79.1K saves); Claude 交互网页 916 | PAPAYA, build your own app 391K; Claude Code 保姆级 592K | Highest single result, uneven |
+| Slides (PPT) | 用Skill做PPT 8,045 (12.9K saves); HTML slides 3,186; 官方PPT教程 2,963; 1,847; 1,077 | A chapter in nearly every beginner guide | Most consistent: 5 results over 1,000 |
+| Charts and data | 一句话做出顶级审美图表 14.1K (28.6K saves); 60秒数据分析代理 1,039; Claude in Excel 965 | One-prompt dashboard 1M, 550K, 339K; Claude for Excel 331K | Strong when the result looks good |
+| Merge Excel files | 重复工作串成AI工作流 957; most under 140 | Power Query 982K | Useful, weak as a headline |
+| Invoices and expenses | 报销skill 332; 301; 235 | not searched | Medium |
+| Meeting notes | 从录音到纪要 458; 262 (Apple Watch recorder 1,347 is a gadget video) | not searched | Medium to weak |
+| Weekly report (周报) | 数据周报做成Skill 344; the other 20 under 440, most under 20 | not searched | Weak word. Several notes warn that AI invents things in reports |
+
+What the big beginner guides cover (chapter lists of 5 Chinese videos, 148K-499K views): install and permissions, a work folder, documents, tables and slides, skills, schedules, connecting other apps, controlling the browser. They show many features for 1-2 minutes each. **Our gap:** one real job from start to finish, with traps in the data, a check of the result, and what to do when the AI is unsure.
+
+**What we take**
+1. Lead with the good-looking result (chart page, slides), not with "周报" or "合并".
+2. Show the check. A page that looks good with a wrong total is the mistake people fear.
+3. One job per lesson, files to download, prompts in the pinned comment.
+
+**Later, in this order:** a web page or small tool for your own job; turn the Excel job into a skill (one sentence next week); invoices; `手搓迷你Claude Code` for viewers who want to go deeper.
 
 ## 5. How each video is built
 
@@ -133,7 +171,7 @@ Studied frame by frame on 24 Dec: 马克 "从零打造一个简化版的 Claude 
 | Code | The real file, one highlighted block, the matching diagram part lit |
 | How to do it | Real screen recording with a note on it |
 
-**Pilot use:** topic 1, course map plus screen recording; topic 2, the sequence diagram as the spine; topic 3, two runs side by side.
+**Pilot use:** topic 1, course map plus screen recording; topic 2, five tables growing into one page, plus the real run. The sequence diagram and side-by-side runs wait for the later topics.
 
 **Sample:** `../videos/2026-12-24-seq-sample/renders/seq-sample.mp4` (53 s). The steps are the real `ep02` run. The voice is a free Mac voice, only for timing.
 
