@@ -1,0 +1,26 @@
+[
+ {
+  "turn": 1,
+  "seconds": 18.8,
+  "usd": 0.081206,
+  "model": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ {
+  "turn": 2,
+  "seconds": 12.9,
+  "usd": 0.1065143,
+  "model": [
+   "claude-sonnet-5-6"
+  ]
+ },
+ {
+  "turn": 3,
+  "seconds": 19.4,
+  "usd": 0.1455778,
+  "model": [
+   "claude-sonnet-5-6"
+  ]
+ }
+]

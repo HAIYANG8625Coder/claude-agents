@@ -1,0 +1,54 @@
+{
+ "month_totals": {
+  "2026-09": 558.75,
+  "2026-10": 812.11,
+  "2026-11": 605.61
+ },
+ "monthly": {
+  "STARLIGHT VIDEO": {
+   "prices": [
+    18.98,
+    18.98,
+    21.98
+   ],
+   "year_at_latest": 263.76
+  },
+  "CLOUDBOX STORAGE": {
+   "prices": [
+    3.98,
+    3.98,
+    3.98
+   ],
+   "year_at_latest": 47.76
+  },
+  "TUNEHILL MUSIC": {
+   "prices": [
+    10.98,
+    10.98,
+    10.98
+   ],
+   "year_at_latest": 131.76
+  },
+  "FITLOOP GYM": {
+   "prices": [
+    88.0,
+    88.0,
+    88.0
+   ],
+   "year_at_latest": 1056.0
+  },
+  "PTX*DIGITAL SVC": {
+   "prices": [
+    14.9,
+    14.9,
+    14.9
+   ],
+   "year_at_latest": 178.8
+  }
+ },
+ "annual": {
+  "HOMEGUARD PLAN": 128.0
+ },
+ "year_total_five_monthly": 1678.08,
+ "year_total_all_six": 1806.08
+}

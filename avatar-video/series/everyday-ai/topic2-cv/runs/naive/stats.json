@@ -1,0 +1,10 @@
+[
+ {
+  "turn": 1,
+  "seconds": 13.9,
+  "usd": 0.033906,
+  "model": [
+   "claude-sonnet-5-6"
+  ]
+ }
+]
