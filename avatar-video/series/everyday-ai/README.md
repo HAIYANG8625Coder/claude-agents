@@ -16,6 +16,14 @@ Real runs on 26 Dec 2026, Claude Sonnet, with the documents attached to message 
 
 `video/` holds the cards of the three full lessons (16:9). `content1.py` to `content3.py` have the approved script, split into clauses, and one card per beat. `content<n>-short.py` and `short.css` are the 9:16 shorts. `pics.py` and `extra.css` add the card types this series needs to `avatar-video/template-tutorial`. `bash video/setup.sh <1|2|3> [short]` makes the working folder in `avatar-video/videos/` (not in git). Then build, check and take card pictures there, as the tutorial skill describes. The cards and scripts of all six videos are approved (2026-12-26). The voice needs HeyGen signed in and the voice id from the git-ignored `AVATAR-*.md`, so make it on the Mac, or in the cloud after connecting HeyGen.
 
-## Covers and post texts (drafts)
+## Covers and post texts
 
-`node covers/make.mjs` draws the covers; `python3 texts.py` writes `x-assistant/{xhs,yt}-everyday<n>[-short]-post.md`, with the prompts taken from `prompts.json`. Still to fill in: YouTube chapter times (from the real voice) and the lesson links. Not approved, not posted.
+`node covers/make.mjs` draws the covers; `python3 texts.py` writes `x-assistant/{xhs,yt}-everyday<n>[-short]-post.md`, with the prompts taken from `prompts.json`. Still to fill in: YouTube chapter times (from the real voice) and the lesson links. Approved 2026-12-26, not posted.
+
+## Next steps (from 2026-12-26)
+
+1. Voice, on the Mac or wherever HeyGen is signed in and `AVATAR-*.md` exists. Make the six folders with `video/setup.sh`, then follow steps 5 and 7 of the `tutorial` skill. Full lessons first. Say before the takes that they may use HeyGen credits.
+2. Render, listen, and get the exact videos approved.
+3. Run the three messages of each lesson once in the Claude app on a free account.
+4. Fill in the chapter times and links, run `humanizer` over the texts, and show any changed wording again.
+5. Agree on platforms and times, then schedule: the full lesson first, its short about an hour later.
