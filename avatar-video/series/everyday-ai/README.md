@@ -11,3 +11,7 @@ Real runs on 26 Dec 2026, Claude Sonnet, with the documents attached to message 
 - `run_demo.py <topic> <run>` repeats a run; `to_pdf.mjs` makes the PDFs; `make_statements.py` makes the statements.
 - Topic 2, message 3 is the person's own answers (`answers.md`).
 - Session ids stay local (`*.jsonl` is ignored by git).
+
+## Cards for the videos
+
+`video/` holds the cards of the three full lessons (16:9). `content1.py` to `content3.py` have the approved script, split into clauses, and one card per beat. `pics.py` and `extra.css` add the card types this series needs to `avatar-video/template-tutorial`. `bash video/setup.sh <1|2|3>` makes the working folder in `avatar-video/videos/` (not in git). Then build, check and take card pictures there, as the tutorial skill describes. No voice is made until the cards are approved.
