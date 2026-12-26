@@ -42,4 +42,6 @@ def clips(label, size, *parts):              # recordings one after another: siz
     w = 1640; h = round(w * (size[1] * 46 + 28) / (size[0] * 20))
     if h > 624: w, h = round(w * 624 / h), 624
     return "".join(f"@@{f} {a} {b} {(1920 - w) // 2} {232 + (624 - h) // 2} {w} {h}@@" for f, a, b in parts) + src(label)
-PICS = {f.__name__: f for f in (doc, ask, three, redact, clips, calc, table, ba, cal, rule, talk, last)}
+def slot(letter, what):                      # a place kept for a recording that is not made yet; replace with clips() before the real render
+    return f'<div class="paper" style="top:300px;height:440px;display:flex;flex-direction:column;justify-content:center;text-align:center;border-style:dashed"><b>🎬 镜头 {E(letter)}</b><p>{E(what)}</p></div>' + src("草稿：这里换成真实录屏")
+PICS = {f.__name__: f for f in (doc, ask, three, redact, clips, slot, calc, table, ba, cal, rule, talk, last)}

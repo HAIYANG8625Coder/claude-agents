@@ -1,5 +1,5 @@
 #!/bin/bash
-# bash setup.sh 1|2|3 [short] -> avatar-video/videos/<date>-everyday-<n>-full or -short (that folder is not in git; content lives here)
+# bash setup.sh 1|2|3|1-claude-code [short] -> avatar-video/videos/<date>-everyday-<n>-full or -short (that folder is not in git; content lives here)
 set -e; cd "$(dirname "$0")"; R=$(cd ../../.. && pwd); K=${2:-full}; F=$R/videos/2026-12-26-everyday-$1-$K
 mkdir -p $F; cp -R $R/template-tutorial/. $F/; cp pics.py $F/; cat extra.css >> $F/style.css
 [ $K = full ] && [ -d clips$1 ] && mkdir -p $F/clips && cp clips$1/*.mp4 $F/clips/   # made by termclip.py
