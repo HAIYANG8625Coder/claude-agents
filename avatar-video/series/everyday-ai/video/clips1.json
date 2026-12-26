@@ -1,0 +1,344 @@
+{
+"open-a": {
+"src": "take",
+"rows": [
+0,
+13
+],
+"cols": 72,
+"parts": [
+[
+0,
+4.3,
+4.4
+]
+],
+"mark": []
+},
+"open-b": {
+"src": "take",
+"rows": [
+0,
+13
+],
+"cols": 72,
+"parts": [
+[
+4.39,
+9.0,
+5.5
+]
+],
+"mark": []
+},
+"open-c": {
+"src": "take",
+"rows": [
+0,
+13
+],
+"cols": 72,
+"parts": [
+[
+9.14,
+10.1,
+1.6
+],
+[
+10.19,
+12.5,
+1.5
+]
+],
+"mark": []
+},
+"at-a": {
+"src": "take",
+"rows": [
+10,
+19
+],
+"cols": 72,
+"parts": [
+[
+13,
+14.26,
+2.4
+],
+[
+14.27,
+14.8,
+1.6
+]
+],
+"mark": []
+},
+"at-b": {
+"src": "take",
+"rows": [
+10,
+19
+],
+"cols": 72,
+"parts": [
+[
+15,
+16.9,
+0.8
+],
+[
+16.9,
+17.4,
+1.5
+]
+],
+"mark": []
+},
+"send-a": {
+"src": "take",
+"rows": [
+7,
+19
+],
+"cols": 88,
+"parts": [
+[
+17.5,
+23.9,
+3.2
+]
+],
+"mark": []
+},
+"send-b": {
+"src": "take",
+"rows": [
+7,
+19
+],
+"cols": 88,
+"parts": [
+[
+24.02,
+33,
+3.5
+]
+],
+"mark": []
+},
+"ans-a": {
+"src": "scroll",
+"rows": [
+1,
+13
+],
+"cols": 88,
+"parts": [
+[
+9.6,
+16.05,
+5
+]
+],
+"mark": []
+},
+"ans-b": {
+"src": "scroll",
+"rows": [
+1,
+13
+],
+"cols": 88,
+"parts": [
+[
+16.01,
+16.02,
+0.5
+]
+],
+"mark": [
+[
+"7.1 \"If the Tenant vacates",
+0
+]
+]
+},
+"ans-c": {
+"src": "scroll",
+"rows": [
+1,
+13
+],
+"cols": 88,
+"parts": [
+[
+16.01,
+16.02,
+0.5
+]
+],
+"mark": [
+[
+"7.1 \"If the Tenant vacates",
+0
+],
+[
+"the Tenant shall immediately pay",
+0
+]
+]
+},
+"ans-d": {
+"src": "scroll",
+"rows": [
+1,
+13
+],
+"cols": 88,
+"parts": [
+[
+16.01,
+16.02,
+0.5
+]
+],
+"mark": [
+[
+"7.1 \"If the Tenant vacates",
+0
+],
+[
+"the Tenant shall immediately pay",
+0
+],
+[
+"the Security Deposit shall be forfeited",
+0
+]
+]
+},
+"table": {
+"src": "scroll",
+"rows": [
+1,
+13
+],
+"cols": 88,
+"parts": [
+[
+22.37,
+22.4,
+2.5
+],
+[
+22.4,
+24.4,
+6
+]
+],
+"mark": []
+},
+"msg": {
+"src": "scroll",
+"rows": [
+1,
+13
+],
+"cols": 88,
+"parts": [
+[
+27.75,
+29.6,
+6
+]
+],
+"mark": []
+},
+"perm-a": {
+"src": "take",
+"rows": [
+1,
+17
+],
+"cols": 88,
+"parts": [
+[
+77.69,
+78.2,
+1
+]
+],
+"mark": []
+},
+"perm-b": {
+"src": "take",
+"rows": [
+1,
+17
+],
+"cols": 88,
+"parts": [
+[
+77.69,
+78.2,
+0.5
+]
+],
+"mark": [
+[
+"Extract lease text",
+9
+],
+[
+" pdftotext -layout lease.pdf -",
+0
+]
+]
+},
+"perm-c": {
+"src": "take",
+"rows": [
+1,
+17
+],
+"cols": 88,
+"parts": [
+[
+77.69,
+78.2,
+0.5
+]
+],
+"mark": [
+[
+" pdftotext -layout lease.pdf -",
+0
+],
+[
+"❯ 1. Yes",
+0
+]
+]
+},
+"check": {
+"src": "scroll",
+"rows": [
+1,
+13
+],
+"cols": 88,
+"parts": [
+[
+33.58,
+33.6,
+0.5
+]
+],
+"mark": [
+[
+"引用都是真的",
+0.4
+]
+]
+}
+}

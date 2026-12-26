@@ -38,4 +38,8 @@ def talk(items, s=SRC):                      # like chat, with the example label
     return '<div class="chat">' + "".join(f'<div class="bub {w}" data-c="{c}">' + (f"<i>{tag[w]}</i>" if w in tag else "") + f"{E(t)}</div>" for w, t, c in items) + "</div>" + src(s)
 def last(a, b, k=1):                         # end of a short: the sentence to remember, the prompts, the full lesson
     return f'<div class="rule"><p data-c="0">{E(a)}</p><p class="o" data-c="{k}">{E(b)}</p></div><div class="copy" data-c="2">📋 三句话的原文，在评论区</div><div class="endq" data-c="3">▶ 完整教程在主页</div>'
-PICS = {f.__name__: f for f in (doc, ask, three, redact, calc, table, ba, cal, rule, talk, last)}
+def clips(label, size, *parts):              # recordings one after another: size = (columns, rows) of termclip.py, parts = (clip, from clause, to clause or "end")
+    w = 1640; h = round(w * (size[1] * 46 + 28) / (size[0] * 20))
+    if h > 624: w, h = round(w * 624 / h), 624
+    return "".join(f"@@{f} {a} {b} {(1920 - w) // 2} {232 + (624 - h) // 2} {w} {h}@@" for f, a, b in parts) + src(label)
+PICS = {f.__name__: f for f in (doc, ask, three, redact, clips, calc, table, ba, cal, rule, talk, last)}
