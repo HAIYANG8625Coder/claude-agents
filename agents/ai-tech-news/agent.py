@@ -54,6 +54,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -89,6 +90,7 @@ TT_SCOUT_AT = "08:05"       # checked daily; the scout runs only when tiktok-com
 SCOUT_EVERY_DAYS = 7
 TT_STUDY_AT = "07:15"       # popular videos, watched through screenshots; before the operator, who uses the lesson
 SMALL = 200000              # followers: at most this many = a small account
+EXPLAINER_DAYS = 365        # the oldest source an explainer may use (quiet days only)
 TOPICS_MAX = 30             # open ideas in the topic bank
 TT_OPERATOR_AT = "07:40"    # daily, before the producer: numbers, market, today's brief
 OPERATOR_EVERY_DAYS = 3      # and the channel plan (tiktok-strategy.md) when it is this old
@@ -357,13 +359,15 @@ def mark(rd, stage, info=True):
 
 def st_capture(c, date, rd, vd):
     cap = os.path.join(rd, "capture")
-    prev = sorted(d for d in glob.glob(os.path.join(RUNS, "*", "capture")) if d != cap)
+    prev = sorted(d for d in glob.glob(os.path.join(RUNS, "*", "capture")) if d != cap
+                  and os.path.exists(os.path.join(d, "items.jsonl")) and os.path.getsize(os.path.join(d, "items.jsonl")))   # an empty one is no baseline
     args = [sys.executable, "-I", os.path.join(PODCAST, "capture.py"), cap, "--sources", os.path.join(PODCAST, "sources.json"), "--hours", "72"]
     if prev:
         args += ["--prev", prev[-1]]
     out = sh(args, timeout=1200, ok=False)      # exit 2 = some sources failed, which is normal
-    if not os.path.exists(os.path.join(cap, "items.jsonl")):
-        raise RuntimeError("capture failed: " + out[-500:])
+    items = os.path.join(cap, "items.jsonl")
+    if not os.path.exists(items) or not os.path.getsize(items):   # offline at 08:16 on 2026-12-27: an empty list was kept as "done"
+        raise RuntimeError("capture failed, no news from any source: " + out[-300:])
     seen = os.path.join(STATE, "seen.json")
     if not os.path.exists(seen):
         json.dump([], open(seen, "w"))
@@ -463,19 +467,34 @@ def st_preview(c, date, rd, vd):
     return snapshots(vd, "preview%d" % (n + 1))
 
 
+def must_fix(res):
+    """The issues that may stop a video. One without a clear "must": false counts as a real fault, and so does a fix without any issue."""
+    issues = res.get("issues") or []
+    return [i for i in issues if not (isinstance(i, dict) and i.get("must") is False)] if issues else ["no issue given"]
+
+
+def measured(vd):
+    """Length and scene count from the program. On 2026-12-25 and 26 the reviewer guessed them, asked for fewer, longer scenes than the gate allows, and both videos were held."""
+    try:
+        n, sec = len(json.loads(read(os.path.join(vd, "brief.json")))["scenes"]), float(json.loads(read(os.path.join(vd, "timing.json")))["total"])
+    except (ValueError, KeyError, TypeError):
+        return ""
+    return "Measured by the program: %d scenes, %.0f s. Both are inside the rules: don't ask for another number of scenes or another length.\n" % (n, sec)
+
+
 def review(c, date, rd, vd, stage, sheets, qa=""):
     hist = os.path.join(rd, "review-history.json")   # a later rewrite once brought back an error an earlier review had caught
     past = json.loads(read(hist) or "[]")
     task = """Review stage: {stage}. Video folder: {vd}
 Program checks: {gate}
-{qa}
+{size}{qa}
 Contact sheet(s) (start of the video, then the end of each scene; Read them as images): {sheets}
-{past}Write nothing; end with your verdict.""".format(stage=stage, vd=vd, gate=read(os.path.join(rd, "gate.json")), qa=qa,
+{past}Write nothing; end with your verdict.""".format(stage=stage, vd=vd, gate=read(os.path.join(rd, "gate.json")), size=measured(vd), qa=qa,
                                                sheets=", ".join(sheets), past=("Problems earlier reviews of this video found. Check that each is really gone from every file and has not come back:\n%s\n"
                                                                               % "\n".join(past)) if past else "")
     res = run_claude(c, "tiktok:" + date, "tiktok-reviewer", task, reads(rd + "/**", vd + "/**") + ["WebFetch", "WebSearch"], timeout=1500, cwd=vd)
     json.dump(res, open(os.path.join(rd, "review-%s.json" % stage), "w"), ensure_ascii=False, indent=1)
-    past += ["- %s: %s" % (i.get("where"), i.get("fix")) for i in res.get("issues") or [] if isinstance(i, dict)]
+    past += ["- %s: %s" % (i.get("where"), i.get("fix")) for i in must_fix(res) if isinstance(i, dict)]
     json.dump(past, open(hist, "w"), ensure_ascii=False, indent=1)
     return res
 
@@ -889,6 +908,7 @@ def tiktok_gate(rd, vd):
     need(3 <= len(tags) <= 5, "caption: %d hashtags on the last line (3-5)" % len(tags))
     m = OPINION_EN.search(" ".join(says + heads) + " " + text)
     need(not m, '"%s" is an opinion in Michael\'s voice; he did not say it. Use a fact' % (m and m.group(0)))
+    issues += explainer_text_problems(vd, says, heads, text)
     res = {"ok": not issues, "issues": issues}
     json.dump(res, open(os.path.join(rd, "gate.json"), "w"), ensure_ascii=False, indent=1)
     return res
@@ -927,6 +947,42 @@ def freshness_problem(p, evening=False):
         return ""
     return ("pick.json: the source is more than %d hours old. Take a fresher story, or, only if this primary source holds something the "
             "outlets left out, say what in older_why" % MORNING_HOURS)
+
+
+NEWSY = re.compile(r"\b(today|tonight|yesterday|this (?:morning|week)|breaking|latest|brand[- ]new|just (?:released|announced|launched|published|dropped|said|came out|found))\b", re.I)
+
+
+def source_month(p):
+    """'December 2026' of the source, or '' when the date is missing or wrong."""
+    try:
+        return dt.datetime.strptime(str(p.get("source_date")), "%Y-%m-%d").strftime("%B %Y")
+    except ValueError:
+        return ""
+
+
+def explainer_problem(p):
+    """A quiet day's video from the topic bank: an older source is fine, a missing date or an idea that isn't in the bank is not."""
+    if not source_month(p):
+        return "pick.json: source_date (YYYY-MM-DD) is missing"
+    old = (now().date() - dt.datetime.strptime(p["source_date"], "%Y-%m-%d").date()).days
+    if not 0 <= old <= EXPLAINER_DAYS:
+        return "pick.json: the source is %d days old (0-%d for an explainer)" % (old, EXPLAINER_DAYS)
+    if p.get("topic") not in [t["id"] for t in topics()[1]]:
+        return "pick.json: topic must be the number of an open idea in the topic bank"
+    return ""
+
+
+def explainer_text_problems(vd, says, heads, post):
+    """An old source must never sound like news, and the viewer must see its date."""
+    pick = json.loads(read(os.path.join(vd, "pick.json")) or "{}")
+    if not (isinstance(pick, dict) and pick.get("explainer")):
+        return []
+    out, text = [], " ".join([ALT.sub(r"\2", s) for s in says] + heads + [post])
+    if NEWSY.search(text):
+        out.append('this is an explainer with an older source: remove "%s", nothing may sound like news of today' % NEWSY.search(text).group(0))
+    if source_month(pick) not in post:
+        out.append('post.md: an explainer must say when its source is from: write "%s" in the Source line' % source_month(pick))
+    return out
 
 
 def fresh_leads(date):
@@ -1000,20 +1056,25 @@ shots.json format (from shoot.mjs):
 {shoot}""".format(rd=crd, log=LOG, vd=vd, blocked=", ".join(json.loads(read(os.path.join(STATE, "blocked.json")) or "[]")) or "(none known yet)",
                   shoot=doc_of(os.path.join(NB, "shoot.mjs"), "//"))
     task += "\nIt is %s, UTC%s. The leads' times are UTC." % (fmt(now()), dt.datetime.now().astimezone().strftime("%z"))
-    if not evening:
-        task += "\nTopic bank (ideas for a day without strong news; directions, not facts):\n" + topic_list()
     if evening:
         task += ("\n\nEVENING VIDEO. The story is already chosen: make this one and no other. The source must be at most %d hours old, so "
                  "source_published is required. If its page doesn't hold up, end with ok false.\n%s" % (EVENING_HOURS, json.dumps(story, ensure_ascii=False, indent=1)))
-    issues = []
-    for _ in range(3):
+    issues, explainer = [], False
+    for _ in range(4):
         res = run_claude(c, "tiktok:" + tid, "tiktok-producer",
                          task + ("\n\nFIX MODE. Your files are in place. Fix exactly these issues, then end:\n" + "\n".join(issues) if issues else ""),
                          producer_tools(crd, vd), timeout=2400, cwd=vd)
         if not res.get("ok"):
-            raise Hold("no TikTok story: " + str(res.get("summary")), "pick")
-        issues = pick_problems(rd, vd, st_shoot(c, tid, rd, vd), evening) + st_clips(vd)
+            if evening or explainer or not topics()[1]:
+                raise Hold("no TikTok story: " + str(res.get("summary")), "pick")
+            explainer, issues = True, []             # a quiet day: explain something people want to know instead of posting nothing
+            task += ("\n\nEXPLAINER. You already searched today's news and nothing was good enough: %s\nDon't search it again. Follow \"A quiet day\" in your role "
+                     "and use one idea of this topic bank (directions, not facts):\n%s" % (str(res.get("summary"))[:600], topic_list()))
+            continue
+        issues = pick_problems(rd, vd, st_shoot(c, tid, rd, vd), evening, explainer) + st_clips(vd)
         if not issues:
+            pick = json.loads(read(os.path.join(vd, "pick.json")))
+            json.dump(dict(pick, explainer=explainer), open(os.path.join(vd, "pick.json"), "w"), ensure_ascii=False, indent=1)
             return True
     raise Hold("TikTok story still failing after two fixes: " + "; ".join(issues[:5]), "pick")
 
@@ -1035,14 +1096,14 @@ def tiktok_facts(c, tid, vd, issues):
         open(os.path.join(vd, "facts.json"), "w").write(old)
 
 
-def pick_problems(rd, vd, shoot_log, evening=False):
+def pick_problems(rd, vd, shoot_log, evening=False, explainer=False):
     try:
         facts = json.loads(read(os.path.join(vd, "facts.json")))
         pick = json.loads(read(os.path.join(vd, "pick.json")))
         hook, scores = str(pick.get("hook") or ""), pick.get("scores")
     except (ValueError, AttributeError):
         return ["facts.json or pick.json missing or not valid JSON"]
-    out = source_problems(vd, facts) + [p for p in [freshness_problem(pick, evening)] if p]
+    out = source_problems(vd, facts) + [p for p in [explainer_problem(pick) if explainer else freshness_problem(pick, evening)] if p]
     if not 3 <= len(hook.split()) <= 14:
         out.append("pick.json: hook must be one sentence of at most 14 words")
     if not (isinstance(scores, list) and len(scores) == 5 and scores[0] and scores[1]):
@@ -1062,7 +1123,8 @@ def tiktok_write(c, tid, rd, vd, report=None):
         task = "Write the TikTok video.\nYour folder: %s\nbrief.json format (from news_brief.py):\n%s" % (
             vd, doc_of(os.path.join(NB, "news_brief.py"), '"""'))
         if report:
-            task += "\n\nFIX MODE. Your files are in place. Fix exactly these issues, then end:\n" + json.dumps(report, ensure_ascii=False, indent=1)
+            task += ("\n\nFIX MODE. Your files are in place. Fix exactly these issues, then end. The limits on scenes and words in your role win: skip "
+                     "the part of an issue that would break them.\n" + json.dumps(report, ensure_ascii=False, indent=1))
         res = run_claude(c, "tiktok:" + tid, "tiktok-writer", task,
                          reads(vd + "/**", MEM + "/**") + ["Edit(%s)" % R(vd + "/" + f) for f in ("brief.json", "pictures.json", "post.md")],
                          timeout=1200, turns=50, cwd=vd)
@@ -1439,6 +1501,8 @@ def tiktok(c, ev):
                 st_pictures(rd, vd)                  # nothing to do unless a gate hold was approved
                 sheets = st_preview(c, tid, rd, vd)
                 r = review(c, tid, rd, vd, "preview", sheets)
+                if r.get("verdict") == "fix" and n and not must_fix(r):   # suggestions get one fix round, then they never hold a video
+                    r["verdict"] = "pass"
                 if r.get("verdict") != "fix" or n == TT_REVIEWS - 1:
                     break
                 if "facts.json" in json.dumps(r.get("issues") or []):
@@ -1457,7 +1521,7 @@ def tiktok(c, ev):
         if "review2" not in s:
             sheets = snapshots(vd, "final") + [os.path.join(vd, "renders", "qa.png")]
             r = review(c, tid, rd, vd, "final", sheets, qa="qa.py report:\n" + read(os.path.join(rd, "qa.txt")))
-            if r.get("verdict") != "pass":
+            if r.get("verdict") != "pass" and not (r.get("verdict") == "fix" and not must_fix(r)):
                 raise Hold("final review (%s): %s" % (r.get("verdict"), r.get("summary")), "review2")
             mark(rd, "review2")
         if quiet(now()) and not payload.get("force"):  # finished at night: post in the morning
@@ -1582,6 +1646,14 @@ def post_replies(c):
     return held
 
 
+def online():
+    try:
+        socket.create_connection(("api.anthropic.com", 443), timeout=8).close()
+        return True
+    except OSError:
+        return False
+
+
 def work(c):
     lock = open(os.path.join(STATE, "worker.lock"), "w")
     try:
@@ -1589,6 +1661,8 @@ def work(c):
     except BlockingIOError:
         return
     events = c.execute("SELECT * FROM inbox WHERE status='pending' ORDER BY created, rowid").fetchall()
+    if events and not online():                      # everything here needs the network: wait for the next tick, use up no attempt
+        return
     groups = {}
     for e in events:
         groups.setdefault(e["kind"], []).append(e)
@@ -1615,6 +1689,10 @@ def work(c):
             c.execute("UPDATE inbox SET status='done', done=?, error=NULL WHERE id IN (%s)" % ",".join("?" * len(ids)), [fmt(now())] + ids)
         except Exception as e:
             err = scrub(e)[:500]
+            if not online():                         # the network went away in the middle: this try doesn't count, finished stages are kept
+                c.execute("UPDATE inbox SET attempts=attempts-1, error=? WHERE id IN (%s)" % ",".join("?" * len(ids)), ["offline: " + err] + ids)
+                c.commit()
+                return
             c.execute("UPDATE inbox SET error=? WHERE id IN (%s)" % ",".join("?" * len(ids)), [err] + ids)
             dead = [r[0] for r in c.execute("SELECT id FROM inbox WHERE attempts>=? AND id IN (%s)" % ",".join("?" * len(ids)), [MAX_ATTEMPTS] + ids)]
             if dead:

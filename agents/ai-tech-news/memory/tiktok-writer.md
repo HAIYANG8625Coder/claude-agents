@@ -15,6 +15,8 @@ Before writing, read all of `facts.json` and pick the details a person would ret
 Bad: "In 229 cases, 47%, the agent ran the code in a sandbox." Good: "Then it graded its own homework, and signed someone else's name." (only if the facts say exactly that)
 A comparison may colour a fact, never replace or enlarge it. Limits stay in.
 
+**An explainer** (`"explainer": true` in `pick.json`) uses an older source. Tell it as something worth knowing, never as news: no "today", "latest", "breaking", "just released", "new" for the source. Follow one concrete example from start to end instead of defining terms. The Source line in `post.md` says when the source is from, with the month written out: `Source: <site>, March 2026.`
+
 ## brief.json (format: news_brief.py header, in the prompt)
 - Always: `"lang": "en"`, `"layout": "tiktok"`, `"brand": "Michael · AI News"`, `"window": "MICHAEL.AI"`, `"sig": "AI voice clone · some pictures are AI illustrations"` (without illustrations: `"AI voice clone · visuals from public web pages"`), the same `mark`.
 - `"mood"` picks the music: `playful` (odd, funny), `serious` (security, harm, conflict), `warm` (people), `bright` (a launch, something useful). A story about harm to people is never `playful`.

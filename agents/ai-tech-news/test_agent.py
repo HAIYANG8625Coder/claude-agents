@@ -45,6 +45,44 @@ class Base(unittest.TestCase):
         return [tuple(r) for r in self.c.execute(q)]
 
 
+class Offline(Base):
+    def setUp(self):
+        super().setUp()
+        self.old, self.net, self.ran = (a.online, a.tiktok, a.sh), [], []
+        a.online = lambda: self.net.pop(0)
+        a.add_event(self.c, "x", "tiktok", {"date": D})
+
+    def tearDown(self):
+        a.online, a.tiktok, a.sh = self.old
+        super().tearDown()
+
+    def fail_run(self, c, ev):
+        self.ran.append(1)
+        raise RuntimeError("no answer")
+
+    def test_waits_without_using_a_try(self):
+        a.tiktok = self.fail_run
+        self.net = [False]                             # offline at the start: nothing runs
+        a.work(self.c)
+        self.assertEqual((self.ran, self.one("select status, attempts from inbox")), ([], [("pending", 0)]))
+        self.net = [True, False]                       # the network drops in the middle
+        a.work(self.c)
+        self.assertEqual((self.ran, self.one("select status, attempts from inbox")), ([1], [("pending", 0)]))
+        self.net = [True, True] * 3                    # a real failure still stops after three tries
+        for _ in range(3):
+            a.work(self.c)
+        self.assertEqual(self.one("select status, attempts from inbox"), [("failed", 3)])
+
+    def test_an_empty_capture_is_a_failure(self):
+        def sh(args, **k):
+            os.makedirs(self.rd + "/capture", exist_ok=True)
+            open(self.rd + "/capture/items.jsonl", "w").close()
+            return "all sources failed"
+        a.sh = sh
+        with self.assertRaises(RuntimeError):
+            a.st_capture(self.c, D, self.rd, self.vd)
+
+
 class QuietHours(Base):
     def test_daytime(self):
         for given, want in (("2026-12-23 21:30", "2026-12-23 21:30"), ("2026-12-23 23:30", "2026-12-24 08:00"),
@@ -514,6 +552,40 @@ class TikTok(TikTokBase):
         self.assertIn(self.Q, open(self.tvd + "/facts.json").read())     # a broken edit is put back
         self.assertEqual(self.one("select count(*) from tiktok"), [(1,)])
 
+    def test_suggestions_never_hold_a_video(self):
+        real, idea = {"where": "scene 2", "fix": "wrong name", "must": True}, {"where": "scene 1", "fix": "stronger hook", "must": False}
+        self.assertEqual(a.must_fix({"issues": [real, idea]}), [real])
+        self.assertEqual(a.must_fix({"issues": [idea]}), [])
+        self.assertTrue(a.must_fix({"issues": [{"fix": "no must given"}]}))   # unclear counts as a real fault
+        self.assertTrue(a.must_fix({"issues": []}))
+
+    def reviews(self, *rounds):
+        """Each round: the "must" of its one issue. Gives back who ran."""
+        left = list(rounds)
+
+        def run(c, ev, role, task, allowed, **k):
+            r = self.model(c, ev, role, task, allowed, **k)
+            if role == "tiktok-reviewer" and left:
+                r = {"verdict": "fix", "summary": "s", "issues": [{"where": "scene 1", "fix": "x", "must": left.pop(0)}]}
+            return r
+        a.run_claude = run
+        self.go()
+        return self.ran
+
+    def test_suggestions_get_one_round_then_it_posts(self):
+        ran = self.reviews(False, False, False)        # preview, preview again, final
+        self.assertEqual(ran, ["tiktok-writer", "tiktok-reviewer", "tiktok-writer", "tiktok-reviewer", "voice", "render", "tiktok-reviewer", "tiktok-publisher"])
+
+    def test_a_real_fault_still_holds(self):
+        ran = self.reviews(*[True] * a.TT_REVIEWS)
+        self.assertNotIn("voice", ran)
+        self.assertEqual(a.done_stages(self.trd)["held"]["at"], "review1")
+
+    def test_a_real_fault_in_the_final_holds(self):
+        ran = self.reviews(False, False, True)
+        self.assertIn("render", ran)
+        self.assertNotIn("tiktok-publisher", ran)
+
     def test_reviewer_sees_earlier_findings(self):
         tasks = []
 
@@ -628,6 +700,63 @@ class TikTok(TikTokBase):
         self.assertEqual(self.one("select status from timers where id='stats:x:72'"), [("off",)])
         self.assertEqual(self.one("select id from timers where status='active' and daily_at is not null order by id"),
                          [("schedule:tiktok",), ("schedule:tiktok-evening",), ("schedule:tiktok-operator",), ("schedule:tiktok-scout",), ("schedule:tiktok-study",)])
+
+    def quiet_day(self, *answers):
+        """The producer's answers in order: None = nothing good, a dict = pick.json."""
+        json.dump([{"id": 2, "idea": "What task length means", "why": "w", "source": "s", "added": "2026-01-01", "expires": "2026-02-01", "status": "open"}],
+                  open(a.LOG + "/tiktok-topics.json", "w"))
+        left, tasks = list(answers), []
+
+        def run(c, ev, role, task, allowed, **k):
+            if role != "tiktok-producer":
+                return self.model(c, ev, role, task, allowed, **k)
+            tasks.append(task)
+            p = left.pop(0)
+            if p is None:
+                return {"ok": False, "summary": "nothing fresh"}
+            json.dump(p, open(self.tvd + "/pick.json", "w"))
+            json.dump([{"fact": "x", "url": "https://openai.com/r", "quote": self.Q}] * 4, open(self.tvd + "/facts.json", "w"))
+            return {"ok": True}
+
+        def shoot(*x):
+            os.makedirs(self.tvd + "/assets/shots", exist_ok=True)
+            open(self.tvd + "/assets/shots/1.png", "w").close()
+            return "ok"
+        old = a.st_capture, a.st_shoot
+        a.run_claude, a.st_capture, a.st_shoot = run, lambda *x: None, shoot
+        try:
+            a.tiktok(self.c, {"payload": json.dumps({"date": D})})
+        finally:
+            a.st_capture, a.st_shoot = old
+        return tasks
+
+    OLD = {"hook": "AI tasks double in length every few months.", "scores": [2, 2, 0, 1, 2], "url": "https://openai.com/r", "source_type": "first-party",
+           "source_date": "2025-03-19", "topic": 2, "one_source_why": "https://a.com/1 and https://b.com/2 only repeat the post."}
+
+    def test_quiet_day_makes_an_explainer(self):
+        self.drafts = [{}, {"caption": "Hook. Source: METR, March 2025. AI clone of my voice."}]
+        tasks = self.quiet_day(None, dict(self.OLD, topic=9), self.OLD)
+        self.assertNotIn("What task length means", tasks[0])       # news first, without the ideas
+        self.assertIn("What task length means", tasks[1])
+        self.assertIn("open idea", tasks[2])                       # an idea that isn't in the bank is refused
+        self.assertEqual(self.ran.count("tiktok-writer"), 2)       # the first caption had no source date
+        self.assertEqual(self.one("select date from tiktok"), [(D,)])
+        self.assertEqual(json.load(open(a.LOG + "/tiktok-topics.json"))[0]["status"], "used")
+
+    def test_no_news_and_no_explainer_holds(self):
+        self.assertEqual(len(self.quiet_day(None, None)), 2)
+        self.assertEqual(a.done_stages(self.trd)["held"]["at"], "pick")
+
+    def test_explainer_rules(self):
+        self.quiet_day(None, None)
+        self.assertEqual(a.explainer_problem(self.OLD), "")
+        for bad in ({"source_date": "2024-12-01"}, {"source_date": "2026-01-09"}, {"source_date": None}, {"topic": None}):
+            self.assertNotEqual(a.explainer_problem(dict(self.OLD, **bad)), "", bad)
+        json.dump(dict(self.OLD, explainer=True), open(self.tvd + "/pick.json", "w"))
+        self.assertEqual(a.explainer_text_problems(self.tvd, ["It grew."], [], "Source: METR, March 2025."), [])
+        self.assertEqual(len(a.explainer_text_problems(self.tvd, ["METR just released this."], [], "Source: METR.")), 2)
+        json.dump(self.OLD, open(self.tvd + "/pick.json", "w"))    # normal news may say "today"
+        self.assertEqual(a.explainer_text_problems(self.tvd, ["Today it grew."], [], ""), [])
 
     def test_own_story(self):
         good = {"hook": "An AI planned a wedding at work.", "scores": [2, 2, 1, 1, 2], "url": "https://openai.com/r", "source_type": "first-party", "source_date": "2026-01-01",

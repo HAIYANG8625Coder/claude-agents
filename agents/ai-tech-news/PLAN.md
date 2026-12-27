@@ -49,7 +49,7 @@ On 2026-12-24 he asked for a professional operator with market data and trends, 
 
 **Popular videos (2026-12-24, evening).** Michael asked that the operator also studies popular videos. A trial showed a role can watch a TikTok video through screenshots while a hook blocks every click. He approved this plan:
 - `tiktok-study` at 07:15 watches 3–5 videos and brings one lesson; it is separate, so a blocked page never costs us the operator's brief;
-- a topic bank for days without strong news;
+- a topic bank for days without strong news: since 2026-12-27 it gives an explainer with an older, dated source, so a quiet day still has a video;
 - the operator uses the lesson or says why not, compares the newest video with its brief, and may send Michael a style idea, but doesn't change the video rules;
 - a first comment check 1 hour after posting.
 Commenting on other people's videos stays out: automated comments in his name could look like spam.
@@ -79,7 +79,7 @@ On 2026-12-23 a posted video had a wrong line (an agent scoring "its own" action
   - every fact has a verbatim quote from a public page;
   - no opinion in Michael's name, and his own branding only;
   - always the AI label.
-- **Reviews:** the reviewer is a different session from the producer and writer, and it reviews twice: before the voice take is paid, and before posting. `block` and repeated `fix` hold the video for Michael, never post it.
+- **Reviews:** the reviewer is a different session from the producer and writer, and it reviews twice: before the voice take is paid, and before posting. `block` and a real fault left after the fix rounds hold the video for Michael, never post it. Since 2026-12-27 suggestions can't hold one: on 25 and 26 December the reviewer asked for about 6 long scenes while the writer's rules and the gate want 8-14 short ones, and both videos were held.
 - **Comments:** at most 15 replies per run, 150 characters each, answers only from `facts.json`. Anything personal, angry, commercial, legal or uncertain is held for Michael on Telegram.
 - **Commands:** `agent.py pause` stops all posting, replies and profile changes (the morning video is still made and held); `resume` starts them again; `approve <date>` continues a held video and skips only the check that held it.
 
