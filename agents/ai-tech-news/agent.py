@@ -12,7 +12,8 @@ Five parts (Anthropic, "Building always-on agents"; same setup as agents/stats-a
               render, ffmpeg and Telegram call. The Telegram token and the voice id sit outside every role's
               readable folders; only the one-call HeyGen relay is told the voice id. Comments are read by a role that
               cannot click; the program checks its drafts; a second role posts them.
-  outbox      SQLite; the dispatcher sends to Telegram (Bot API, never the plugin).
+  outbox      SQLite; the dispatcher sends to Telegram (Bot API, never the plugin). With a second bot (`telegram-setup`) a
+              held video comes with buttons, and a second, always-on job (`listen`) reads Michael's taps and typed changes.
 
 The video (event `tiktok`; stages resume after a crash; state in runs/<date>-tiktok/stages.json):
   capture   ai-podcast's capture.py + ledger.py over its 113 sources -> runs/<date>/ledger/candidates.md
@@ -45,9 +46,11 @@ Usage:
   python3 -I agents/ai-tech-news/agent.py event tiktok-comments | tiktok-stats | tiktok-scout | tiktok-study | tiktok-operator
   python3 -I agents/ai-tech-news/agent.py tick | status | pause | resume
   python3 -I agents/ai-tech-news/agent.py approve <date>     continue a held video (skips only the check that held it)
+  python3 -I agents/ai-tech-news/agent.py telegram-setup     connect the agent's own bot, so holds can be answered from the phone
 """
 import datetime as dt
 import fcntl
+import getpass
 import glob
 import hashlib
 import json
@@ -114,7 +117,9 @@ ART_STYLE = ("Handmade paper-cut diorama, miniature set, layered paper with soft
              "One strong focal point, high contrast, clear at phone size. No text, letters, numbers, logos, brand marks or real people. Scene: ")
 TT = "-tiktok"              # the video of <date> lives under <date>-tiktok (runs, videos, voice take)
 LABEL = "com.michael.ai-tech-news"
+EARS = LABEL + ".telegram"    # the job that reads Telegram all the time
 PLIST = os.path.expanduser("~/Library/LaunchAgents/%s.plist" % LABEL)
+EARS_PLIST = os.path.expanduser("~/Library/LaunchAgents/%s.plist" % EARS)
 PAUSED = os.path.join(STATE, "paused")
 KINDS = ("tiktok", "tiktok-comments", "tiktok-stats", "tiktok-study", "tiktok-operator", "tiktok-scout")
 CHROME_READ = ["tabs_context_mcp", "tabs_create_mcp", "navigate", "get_page_text", "read_page", "find", "tabs_close_mcp"]
@@ -186,6 +191,10 @@ def db():
         why TEXT, created TEXT);
     CREATE TABLE IF NOT EXISTS tiktok (date TEXT PRIMARY KEY, caption TEXT, posted TEXT, video TEXT);
     """)
+    have = [r[1] for r in c.execute("PRAGMA table_info(outbox)")]
+    for col, kind in (("tid", "TEXT"), ("message_id", "INTEGER")):   # a hold's video, and its message in the reply bot's chat
+        if col not in have:
+            c.execute("ALTER TABLE outbox ADD COLUMN %s %s" % (col, kind))
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
               ("schedule:tiktok-scout", "tiktok-scout", next_daily(TT_SCOUT_AT), TT_SCOUT_AT, "{}"))
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
@@ -225,9 +234,11 @@ def schedule(c):
     c.commit()
 
 
-def notify(c, text, file=None):
-    c.execute("INSERT INTO outbox (text, file, created) VALUES (?,?,?)", (text, file, fmt(now())))
+def notify(c, text, file=None, tid=None):
+    """tid: a held video, so the message gets buttons when the reply bot is connected. Returns the outbox id."""
+    n = c.execute("INSERT INTO outbox (text, file, created, tid) VALUES (?,?,?,?)", (text, file, fmt(now()), tid)).lastrowid
     c.commit()
+    return n
 
 
 # ---------------------------------------------------------------- running a role
@@ -482,6 +493,13 @@ def measured(vd):
     return "Measured by the program: %d scenes, %.0f s. Both are inside the rules: don't ask for another number of scenes or another length.\n" % (n, sec)
 
 
+def asked(rd):
+    """What Michael asked for on Telegram, for the writer and the reviewer of this video."""
+    a = json.loads(read(os.path.join(rd, "asked.json")) or "[]")
+    return ("\nMichael himself asked for these changes to this video (the newest is last). Keep them; they are no fault, unless one makes a fact "
+            "wrong or breaks a hard limit:\n%s\n" % "\n".join("- " + t for t in a)) if a else ""
+
+
 def review(c, date, rd, vd, stage, sheets, qa=""):
     hist = os.path.join(rd, "review-history.json")   # a later rewrite once brought back an error an earlier review had caught
     past = json.loads(read(hist) or "[]")
@@ -489,7 +507,7 @@ def review(c, date, rd, vd, stage, sheets, qa=""):
 Program checks: {gate}
 {size}{qa}
 Contact sheet(s) (start of the video, then the end of each scene; Read them as images): {sheets}
-{past}Write nothing; end with your verdict.""".format(stage=stage, vd=vd, gate=read(os.path.join(rd, "gate.json")), size=measured(vd), qa=qa,
+{past}{asked}Write nothing; end with your verdict.""".format(asked=asked(rd), stage=stage, vd=vd, gate=read(os.path.join(rd, "gate.json")), size=measured(vd), qa=qa,
                                                sheets=", ".join(sheets), past=("Problems earlier reviews of this video found. Check that each is really gone from every file and has not come back:\n%s\n"
                                                                               % "\n".join(past)) if past else "")
     res = run_claude(c, "tiktok:" + date, "tiktok-reviewer", task, reads(rd + "/**", vd + "/**") + ["WebFetch", "WebSearch"], timeout=1500, cwd=vd)
@@ -792,6 +810,67 @@ def approve(c, date):
     json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
     add_event(c, "approve:%s@%s" % (date, fmt(now())), "tiktok", {"date": date[:-len(TT)], "force": at in ("review1", "review2", "publish")})
     return "queued: %s continues after the %s hold%s" % (date, at, " (review 1 runs next)" if at == "gate" else "")
+
+
+def cli_hint(at, tid, vd):
+    return "Video folder: %s\n%s" % (vd, HOLD_HINT[at] % tid if at in HOLD_HINT else "There is no finished draft to approve. To try again, run: event tiktok")
+
+
+def phone_hint(at):
+    if at == "pick":
+        return "There is no draft yet. Try again looks for a story once more; Skip leaves today without a video."
+    change = "Or type the change you want: the video is redone, reviewed again and posted when it passes."
+    if at not in HOLD_HINT:
+        return "There is no finished draft to approve. Try again, skip it, or type what to change."
+    return HOLD_HINT[at].replace("approve %s", "Approve") + "\n" + change
+
+
+def answers(at):
+    """The buttons under a hold: (action, label)."""
+    return [("approve", "✅ Approve") if at in HOLD_HINT else ("retry", "🔁 Try again"), ("skip", "⏭ Skip")]
+
+
+def answer(c, ask, action, text=""):
+    """Michael's answer to hold message `ask` (an outbox id). It counts only while that very hold is open. Returns the text for him."""
+    row = c.execute("SELECT tid FROM outbox WHERE id=? AND tid IS NOT NULL", (ask,)).fetchone()
+    tid = row["tid"] if row else ""
+    rd = os.path.join(RUNS, tid)
+    s = done_stages(rd) if tid else {}
+    held = s.get("held")
+    if not isinstance(held, dict) or held.get("ask") != ask:
+        return "ℹ️ That hold was already answered, or the video moved on. Nothing changed."
+    date, at = tid[:-len(TT)], held.get("at")
+    if action == "approve":
+        if at not in HOLD_HINT:
+            return "ℹ️ %s has no finished draft to approve. Use Try again or Skip." % date
+        approve(c, tid)
+        return "✅ Approved: %s continues now. You get the video here when it is posted." % date
+    if action == "retry":
+        if at in HOLD_HINT:
+            return "ℹ️ %s has a draft. Use Approve or Skip, or type a change." % date
+        if at == "pick" and date[:10] != fmt(now())[:10]:
+            return "ℹ️ %s is over, so its news is old. The next video is made at %s." % (date, TT_AT)
+        add_event(c, "retry:%s:%d" % (tid, ask), "tiktok", {"date": date})
+        return "🔁 Trying %s again now." % date
+    if action == "skip":
+        s.pop("held")
+        s["skipped"] = fmt(now())
+        json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
+        with open(os.path.join(LOG, "tiktok.md"), "a", encoding="utf-8") as f:
+            f.write("\n- %s · %s skipped by Michael on Telegram\n" % (fmt(now()), tid))
+        return "⏭ Skipped: %s will not be posted. The files stay on the Mac." % date
+    if action != "change" or not text:
+        return "ℹ️ I didn't understand that. Nothing changed."
+    if at == "pick":
+        return "ℹ️ %s has no draft to change yet. Use Try again or Skip." % date
+    book = os.path.join(rd, "asked.json")
+    json.dump(json.loads(read(book) or "[]") + [text[:1500]], open(book, "w"), ensure_ascii=False, indent=1)
+    for k in ("held", "write", "review1", "voice", "render", "review2"):   # his change goes through the gate and both reviews like any other text
+        s.pop(k, None)
+    s["change"] = text[:1500]
+    json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
+    add_event(c, "change:%s:%d" % (tid, ask), "tiktok", {"date": date})
+    return "✏️ Got it. %s is being changed now. It is posted when it passes both reviews; if not, you get a new message." % date
 
 
 # ---------------------------------------------------------------- the TikTok video
@@ -1125,6 +1204,7 @@ def tiktok_write(c, tid, rd, vd, report=None):
         if report:
             task += ("\n\nFIX MODE. Your files are in place. Fix exactly these issues, then end. The limits on scenes and words in your role win: skip "
                      "the part of an issue that would break them.\n" + json.dumps(report, ensure_ascii=False, indent=1))
+        task += asked(rd)
         res = run_claude(c, "tiktok:" + tid, "tiktok-writer", task,
                          reads(vd + "/**", MEM + "/**") + ["Edit(%s)" % R(vd + "/" + f) for f in ("brief.json", "pictures.json", "post.md")],
                          timeout=1200, turns=50, cwd=vd)
@@ -1473,6 +1553,26 @@ def tiktok_log(tid, vd, result):
             tid, " / ".join(b.get("head", []) + b.get("head_accent", [])), len(b.get("scenes", [])), tm.get("total", 0), result))
 
 
+def held_video(c, tid, rd, vd, at):
+    """What Michael sees on his phone before he decides: the finished video, or the silent draft. None when there is nothing to show."""
+    if not reply_bot():
+        return None
+    try:
+        if at in ("review2", "publish"):
+            return os.path.join(vd, "renders", "upload.mp4")
+        if at not in ("gate", "review1", "voice"):
+            return None
+        st_preview(c, tid, rd, vd)
+        sh(["npx", "hyperframes", "render", "-o", "renders/draft.mp4"], cwd=vd, timeout=1500)
+        small = os.path.join(vd, "renders", "draft-small.mp4")
+        ffmpeg("-i", os.path.join(vd, "renders", "draft.mp4"), "-an", "-vf", "scale=720:1280", "-c:v", "libx264", "-crf", "28", "-pix_fmt", "yuv420p",
+               "-movflags", "+faststart", small)
+        return small
+    except Exception as e:                           # the question matters more than the picture
+        print("no draft to show: " + scrub(e)[:300])
+        return None
+
+
 def tiktok(c, ev):
     payload = json.loads(ev["payload"] or "{}")
     date = payload.get("date") or str(payload.get("due") or fmt(now()))[:10] + (PM if payload.get("pm") else "")
@@ -1486,7 +1586,9 @@ def tiktok(c, ev):
     s = done_stages(rd)
     if "publish" in s:                               # already on TikTok
         return
-    if s.pop("held", None):
+    if "skipped" in s and "timer" in payload:        # Michael skipped it; only a run started by hand brings it back
+        return
+    if any([s.pop("held", None), s.pop("skipped", None)]):
         json.dump(s, open(stages_file(rd), "w"), ensure_ascii=False, indent=1)
     try:
         if "write" not in s:
@@ -1495,7 +1597,7 @@ def tiktok(c, ev):
                     mark(rd, "none")
                     return
                 mark(rd, "pick")
-            tiktok_write(c, tid, rd, vd); mark(rd, "write")
+            tiktok_write(c, tid, rd, vd, report={"Michael's change (do this)": s["change"]} if s.get("change") else None); mark(rd, "write")
         if "review1" not in s:
             for n in range(TT_REVIEWS):
                 st_pictures(rd, vd)                  # nothing to do unless a gate hold was approved
@@ -1547,10 +1649,12 @@ def tiktok(c, ev):
             with open(os.path.join(LOG, "tiktok-evening.md"), "a", encoding="utf-8") as f:
                 f.write("- %s · dropped: %s\n" % (fmt(now()), h))
             return
-        mark(rd, "held", {"at": h.at, "why": str(h)})
+        mark(rd, "held", {"at": h.at, "why": str(h)})    # before the draft is made: a crash there must not lose the hold
         tiktok_log(tid, vd, "HELD: %s" % h)
-        notify(c, "⏸ TikTok %s is on hold and needs your decision: %s\nVideo folder: %s\n%s" % (
-            date, str(h)[:600], vd, HOLD_HINT[h.at] % tid if h.at in HOLD_HINT else "There is no finished draft to approve. To try again, run: event tiktok"))
+        ask = notify(c, "⏸ TikTok %s is on hold and needs your decision: %s\n%s" % (date, str(h)[:600], cli_hint(h.at, tid, vd)),
+                     held_video(c, tid, rd, vd, h.at), tid)
+        mark(rd, "held", {"at": h.at, "why": str(h), "ask": ask})
+
 
 
 SENSITIVE = re.compile(r"台湾|香港|新疆|西藏|习近平|共产党|政治|战争|宗教|股票|炒股|买入|加密货币|比特币|合约|贷款|赌|色情|律师|起诉|投诉|举报|侵权|合作|商务|报价|广告位")
@@ -1707,34 +1811,210 @@ def tg():
     return env["TELEGRAM_BOT_TOKEN"].strip().strip('"'), json.load(open(os.path.join(TG_DIR, "access.json")))["allowFrom"][0]
 
 
-def telegram_send(text, file=None):
-    token, chat = tg()
-    if file and os.path.exists(file) and os.path.getsize(file) < 49e6:
-        boundary = "aitn%d" % os.getpid()
-        parts = []
-        for k, v in (("chat_id", str(chat)), ("caption", text[:1000])):
-            parts.append(('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n' % (boundary, k, v)).encode())
-        parts.append(('--%s\r\nContent-Disposition: form-data; name="video"; filename="%s"\r\nContent-Type: video/mp4\r\n\r\n'
-                      % (boundary, os.path.basename(file))).encode() + open(file, "rb").read() + b"\r\n")
-        body = b"".join(parts) + ("--%s--\r\n" % boundary).encode()
-        req = urllib.request.Request("https://api.telegram.org/bot%s/sendVideo" % token, data=body,
-                                     headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
-    else:
-        req = urllib.request.Request("https://api.telegram.org/bot%s/sendMessage" % token,
-                                     data=urllib.parse.urlencode({"chat_id": chat, "text": text}).encode())
+def reply_bot():
+    """The agent's own bot. One token can have only one reader, and the plugin's bot belongs to Michael's Telegram sessions."""
+    return json.loads(read(os.path.join(PRIVATE, "telegram.json")) or "{}").get("token")
+
+
+def api(token, method, http_timeout=30, **fields):
+    data = {k: v if isinstance(v, str) else json.dumps(v) for k, v in fields.items() if v is not None}
+    req = urllib.request.Request("https://api.telegram.org/bot%s/%s" % (token, method), data=urllib.parse.urlencode(data).encode())
+    with urllib.request.urlopen(req, timeout=http_timeout) as r:
+        res = json.load(r)
+    if not res.get("ok"):
+        raise RuntimeError("telegram said not ok")
+    return res.get("result")
+
+
+def telegram_send(text, file=None, token=None, buttons=None):
+    """Returns the message id. token: the reply bot; without it, the bot of Michael's sessions."""
+    main_token, chat = tg()
+    token = token or main_token
+    markup = json.dumps({"inline_keyboard": [[{"text": t, "callback_data": d} for d, t in buttons]]}) if buttons else None
+    if not (file and os.path.exists(file) and os.path.getsize(file) < 49e6):
+        return api(token, "sendMessage", http_timeout=120, chat_id=str(chat), text=text[:4000], reply_markup=markup)["message_id"]
+    boundary = "aitn%d" % os.getpid()
+    parts = []
+    for k, v in (("chat_id", str(chat)), ("caption", text[:1000])) + ((("reply_markup", markup),) if markup else ()):
+        parts.append(('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n' % (boundary, k, v)).encode())
+    parts.append(('--%s\r\nContent-Disposition: form-data; name="video"; filename="%s"\r\nContent-Type: video/mp4\r\n\r\n'
+                  % (boundary, os.path.basename(file))).encode() + open(file, "rb").read() + b"\r\n")
+    req = urllib.request.Request("https://api.telegram.org/bot%s/sendVideo" % token, data=b"".join(parts) + ("--%s--\r\n" % boundary).encode(),
+                                 headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
     with urllib.request.urlopen(req, timeout=120) as r:
-        if not json.load(r).get("ok"):
-            raise RuntimeError("telegram said not ok")
+        res = json.load(r)
+    if not res.get("ok"):
+        raise RuntimeError("telegram said not ok")
+    return res["result"]["message_id"]
 
 
 def dispatch(c):
+    with open(os.path.join(STATE, "outbox.lock"), "w") as lock:   # the worker and the listener both send: one at a time, or a message goes out twice
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        send_waiting(c)
+
+
+def send_waiting(c):
+    bot = reply_bot()
     for m in c.execute("SELECT * FROM outbox WHERE status='pending' ORDER BY id").fetchall():
         try:
-            telegram_send(m["text"], m["file"])
-            c.execute("UPDATE outbox SET status='sent', sent=? WHERE id=?", (fmt(now()), m["id"]))
+            mid = None
+            if bot:
+                text, buttons = m["text"], None
+                held = done_stages(os.path.join(RUNS, m["tid"])).get("held") if m["tid"] else None
+                if isinstance(held, dict) and held.get("ask") == m["id"]:
+                    text = text.replace(cli_hint(held["at"], m["tid"], paths(m["tid"])[1]), phone_hint(held["at"]))
+                    buttons = [("%s:%d" % (do, m["id"]), label) for do, label in answers(held["at"])]
+                elif isinstance(held, dict) and (held.get("typed") or {}).get("ask") == m["id"]:
+                    buttons = [("use:%d" % m["id"], "✏️ Yes, change it"), ("drop:%d" % m["id"], "✖️ No")]
+                try:
+                    mid = telegram_send(text, m["file"], bot, buttons)
+                except urllib.error.HTTPError as e:
+                    if e.code not in (400, 401, 403, 404):
+                        raise
+                    print("reply bot refused (HTTP %d): sent with the other bot, without buttons" % e.code)
+            if mid is None:
+                telegram_send(m["text"], m["file"])
+            c.execute("UPDATE outbox SET status='sent', sent=?, message_id=?, error=NULL WHERE id=?", (fmt(now()), mid, m["id"]))
         except Exception as e:
             c.execute("UPDATE outbox SET error=? WHERE id=?", (str(e)[:300].replace(TG_DIR, "~"), m["id"]))
         c.commit()
+
+
+# ---------------------------------------------------------------- Michael's answers from Telegram (no model reads them here)
+HELP = ("This is the ai-tech-news agent. When a video is on hold, tap a button under it, or type the change you want. "
+        "I answer within seconds; the work itself waits until a running job has ended.")
+
+
+def heard(c, bot, me, u):
+    """One update. Only Michael's own account in the private chat counts; everyone else is ignored without an answer."""
+    cb, msg = u.get("callback_query"), u.get("message")
+    src = cb or msg or {}
+    chat = ((cb.get("message") or {}) if cb else src).get("chat") or {}
+    if str((src.get("from") or {}).get("id")) != me or str(chat.get("id")) != me:
+        return
+    if cb:
+        action, _, n = str(cb.get("data")).partition(":")
+        n = int(n) if n.isdigit() else 0
+        out = typed(c, n, action) if action in ("use", "drop") else answer(c, n, action if action in ("approve", "retry", "skip") else "")
+        for method, f in (("answerCallbackQuery", {"callback_query_id": cb["id"], "text": out[:190]}),
+                          ("editMessageReplyMarkup", {"chat_id": me, "message_id": cb["message"]["message_id"]})):
+            try:                                     # both are only looks: a tap older than some minutes can't be answered any more
+                api(bot, method, **f)
+            except (OSError, RuntimeError):
+                pass
+        return notify(c, out)
+    text = (msg.get("text") or "").strip()
+    if text.startswith("/"):
+        return notify(c, HELP)
+    if not text or msg.get("forward_origin"):        # a forwarded text is somebody else's words, not his order
+        return notify(c, "ℹ️ I can only use text you type yourself. Nothing changed.")
+    to = (msg.get("reply_to_message") or {}).get("message_id")
+    rows = c.execute("SELECT id, tid, message_id FROM outbox WHERE tid IS NOT NULL AND message_id IS NOT NULL").fetchall()
+    held = {r["tid"]: done_stages(os.path.join(RUNS, r["tid"])).get("held") or {} for r in rows}
+    if to:                                           # a reply to the question about his typed text means the same hold
+        asks = [held[r["tid"]]["ask"] if (held[r["tid"]].get("typed") or {}).get("ask") == r["id"] else r["id"] for r in rows if r["message_id"] == to]
+        if not asks:
+            return notify(c, "ℹ️ That message isn't a video on hold. Nothing changed.")
+    else:
+        asks = [r["id"] for r in rows if held[r["tid"]].get("ask") == r["id"]]
+    if not asks:
+        return notify(c, "ℹ️ No video is on hold, so nothing changed.")
+    if len(asks) > 1:
+        return notify(c, "ℹ️ %d videos are on hold. Reply to the message of the one you mean." % len(asks))
+    word = text.lower().strip(" .!")
+    action = {"approve": "approve", "skip": "skip", "try again": "retry"}.get(word)
+    if action:
+        return notify(c, answer(c, asks[0], action))
+    tid = [r["tid"] for r in rows if r["id"] == asks[0]][0]
+    if held[tid].get("ask") != asks[0] or held[tid].get("at") == "pick":
+        return notify(c, answer(c, asks[0], "change", text))   # too late, or no draft to change: it says so
+    n = notify(c, "Use this as a change to %s?\n\n“%s”\n\nThe video is then redone, reviewed twice and posted when it passes." % (tid[:-len(TT)], text[:1500]), None, tid)
+    mark(os.path.join(RUNS, tid), "held", dict(held[tid], typed={"ask": n, "text": text[:1500]}))
+
+
+def typed(c, n, action):
+    """His tap under "Use this as a change?": a question or a remark must not change a video by accident."""
+    row = c.execute("SELECT tid FROM outbox WHERE id=? AND tid IS NOT NULL", (n,)).fetchone()
+    rd = os.path.join(RUNS, row["tid"]) if row else ""
+    held = done_stages(rd).get("held") if row else None
+    if not isinstance(held, dict) or (held.get("typed") or {}).get("ask") != n:
+        return "ℹ️ That text is no longer waiting. Nothing changed."
+    if action == "use":
+        return answer(c, held["ask"], "change", held["typed"]["text"])
+    held.pop("typed")
+    mark(rd, "held", held)
+    return "👌 Nothing changed. The video is still on hold: use the buttons under it."
+
+
+def listen_once(c, wait=50):
+    """Ask Telegram once; the call stays open up to `wait` seconds and ends as soon as Michael taps or types."""
+    bot, seen = reply_bot(), os.path.join(STATE, "telegram-offset")
+    updates = api(bot, "getUpdates", http_timeout=wait + 15, offset=int(read(seen) or 0), timeout=wait, allowed_updates=["message", "callback_query"])
+    for u in updates:
+        try:
+            heard(c, bot, str(tg()[1]), u)
+        except Exception as e:                       # one odd message never blocks the ones after it
+            print("telegram reply not handled: " + scrub(e)[:200], flush=True)
+        open(seen, "w").write(str(u["update_id"] + 1))
+    if updates:
+        dispatch(c)                                  # the confirmation first
+        if c.execute("SELECT 1 FROM inbox WHERE status='pending'").fetchone():
+            wake()
+
+
+def wake():
+    """Start the worker now instead of at its next 10-minute tick. Does nothing while it is running: the tick after that takes the event."""
+    subprocess.run(["launchctl", "kickstart", "gui/%d/%s" % (os.getuid(), LABEL)], capture_output=True)
+
+
+def listen():
+    """The second launchd job, always on: reads Telegram and sends what is waiting, also while the worker is busy with a video. No model."""
+    c, last = db(), None
+    while True:
+        try:
+            if reply_bot():
+                listen_once(c)
+                dispatch(c)
+            else:
+                time.sleep(60)
+            last = None
+        except Exception as e:                       # offline, asleep, or another reader: go on, and log each new reason once
+            err = scrub(e)[:200]
+            if err != last:
+                print("%s telegram not read: %s" % (fmt(now()), err), flush=True)
+            last = err
+            time.sleep(15)
+
+
+def telegram_setup():
+    """Michael runs this himself: the token is typed here, hidden, and stays in PRIVATE, which no role can read."""
+    token = getpass.getpass("Paste the new bot's token from @BotFather (it stays hidden), then press Enter: ").strip()
+    if not re.match(r"^\d+:[\w-]{30,}$", token):
+        sys.exit("That doesn't look like a bot token. Nothing was saved.")
+    if token == tg()[0]:
+        sys.exit("That is the bot your Telegram sessions use. The agent needs its own: send /newbot to @BotFather. Nothing was saved.")
+    try:
+        name = api(token, "getMe")["username"]
+    except urllib.error.HTTPError as e:
+        sys.exit("Telegram refused the token (HTTP %d). Nothing was saved." % e.code)
+    print("Now open https://t.me/%s on your phone and press Start. Waiting up to 5 minutes..." % name)
+    for _ in range(100):
+        try:
+            telegram_send("✅ Connected. " + HELP, token=token)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in (400, 403):             # both mean: Start was not pressed yet
+                raise
+            time.sleep(3)
+    else:
+        sys.exit("Start was not pressed. Nothing was saved; run this again.")
+    os.makedirs(PRIVATE, exist_ok=True)
+    f = os.path.join(PRIVATE, "telegram.json")
+    with os.fdopen(os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as h:
+        json.dump({"token": token}, h)
+    os.chmod(f, 0o600)
+    print("Connected. From now on the agent's messages come from @%s." % name)
 
 
 def status(c):
@@ -1814,23 +2094,29 @@ def install():
     if "--no-timer" in sys.argv:
         print("copied into %s (no launchd job)" % RUNTIME)
         return
-    open(PLIST, "w").write(plist)
-    subprocess.run(["launchctl", "unload", PLIST], capture_output=True)
-    subprocess.run(["launchctl", "load", PLIST], check=True)
+    ears = plist.replace("<string>%s</string>" % LABEL, "<string>%s</string>" % EARS).replace("<string>tick</string>", "<string>listen</string>").replace(
+        "<key>StartInterval</key><integer>600</integer>", "<key>KeepAlive</key><true/>")
+    for path, text in ((PLIST, plist), (EARS_PLIST, ears)):
+        open(path, "w").write(text)
+        subprocess.run(["launchctl", "unload", path], capture_output=True)
+        subprocess.run(["launchctl", "load", path], check=True)
     print("installed: %s (tick every 10 min; TikTok daily at %s, big-news check at %s)" % (PLIST, TT_AT, TT_EVENING_AT))
 
 
 def uninstall():
-    subprocess.run(["launchctl", "unload", PLIST], capture_output=True)
-    if os.path.exists(PLIST):
-        os.remove(PLIST)
-    print("removed " + PLIST)
+    for path in (PLIST, EARS_PLIST):
+        subprocess.run(["launchctl", "unload", path], capture_output=True)
+        if os.path.exists(path):
+            os.remove(path)
+        print("removed " + path)
 
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "tick"
-    if cmd in ("install", "uninstall"):
-        return install() if cmd == "install" else uninstall()
+    if cmd in ("install", "uninstall", "telegram-setup"):
+        return {"install": install, "uninstall": uninstall, "telegram-setup": telegram_setup}[cmd]()
+    if cmd == "listen":
+        return listen()
     c = db()
     if cmd == "tick":
         schedule(c)

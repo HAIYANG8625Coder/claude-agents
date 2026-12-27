@@ -16,7 +16,7 @@ ai-tech-news is an always-on agent that runs Michael's TikTok account. Every day
 | **Learn** | Reads watch time, watched-full %, shares and new followers at +24 h and +72 h, rewrites `tiktok-lessons.md` with one experiment at a time, and studies other AI news accounts | per post; scout weekly |
 | **Answer comments** | Checks at +1, +3, +8, +24, +48 and +72 h, never starting between 22:30 and 08:00. One role drafts, the program checks each draft, a second role posts. At most 15 replies a run, one English line each, using only facts from the video. Anything sensitive is held for Michael | per post |
 | **Review** | A separate session checks the preview before the paid voice take, then the final render before posting. It can pass, ask for a fix, or block | every video |
-| Take orders | `pause`, `resume`, `approve <date>`, `event <kind>` and `status` from the command line | any time |
+| Take orders | `pause`, `resume`, `approve <date>`, `event <kind>` and `status` from the command line; approve, skip or change a held video from Telegram | any time |
 
 It never deletes or edits a published post, never follows, likes, DMs or reports anyone, never changes account settings (one exception: the TikTok bio, name and pinned post, after the program checks them), and never buys anything. Every role gets these rules in `memory/instructions.md`.
 
@@ -36,6 +36,8 @@ The agent follows the five parts from Anthropic's article [Building always-on ag
 **Timers.** Five timers repeat daily: `tiktok-study` at 07:15, `tiktok-operator` at 07:40, `tiktok-scout` at 08:05, `tiktok` at 08:10 and `tiktok-evening` at 20:30 (the morning ones run after the podcast agent's 07:30 run; the scout skips without a model while its file is fresh). Posting a video adds one-off timers for comments and numbers. A timer left over from an older version is switched off when the program starts.
 
 **Outbox.** Roles never message Michael directly. The program writes rows to the `outbox`, and the dispatcher, the only code that reads the Telegram bot token, sends them through the Bot API: the video after posting, holds with their reason, comments held for Michael, lessons, and failure warnings.
+
+**Answers from Telegram.** With a bot of its own (`telegram-setup`), the agent sends a hold with the finished video or a silent draft and two buttons: Approve (Try again when there is no draft) and Skip. A second launchd job (`agent.py listen`, always on, no model) keeps a request to Telegram open, so a tap is checked and confirmed within seconds. It then starts the worker; if that is busy, the work waits for the first tick after the running job. The listener also sends waiting messages while a video is being made; a file lock keeps the two jobs from sending one twice. Typed text is asked about first ("Use this as a change?"). A confirmed change goes to the writer, then through the gate and both reviews again; if the spoken text changed after the voice take, that is a second paid take. Each hold message belongs to one hold: a tap on an old message changes nothing. The first bot can't be used for this, because a bot token has only one reader and Michael's Telegram sessions use it. If the second bot refuses a message, the first one sends it without buttons.
 
 **Where it runs.** The runtime lives in `~/Library/Application Support/ai-tech-news/`, outside the repo. macOS blocks background jobs from reading `~/Documents`, so `install` copies the program, the role files and the skill scripts into a `kit/` folder that mirrors the repo layout. Run `install` again after changing the rules or the skills.
 
@@ -61,7 +63,7 @@ The study watches popular videos at 07:15, the operator writes today's brief at 
 
 **Offline.** Without a connection the worker waits for the next tick, and a try that breaks because the network went away doesn't count toward the three. A capture that brings back no news at all is a failure, never a finished stage.
 
-A `block`, or a gate failure or real fault left after the fix rounds, raises a **hold**: the video stops, and Michael gets the reason and the folder on Telegram. `agent.py approve <date>` skips only the check that held it: after a gate hold, review 1 still runs; after a review 1 hold, review 2 still runs; after a voice hold, one more paid take is allowed. When there is no finished draft to look at, `approve` refuses and says how to retry. A dry run (`event tiktok '{"dry_run": true}'`) stops after review 1: no voice credits, no post.
+A `block`, or a gate failure or real fault left after the fix rounds, raises a **hold**: the video stops, and Michael gets the reason on Telegram (with buttons and a video when the agent's own bot is connected). `agent.py approve <date>` skips only the check that held it: after a gate hold, review 1 still runs; after a review 1 hold, review 2 still runs; after a voice hold, one more paid take is allowed. When there is no finished draft to look at, `approve` refuses and says how to retry. A dry run (`event tiktok '{"dry_run": true}'`) stops after review 1: no voice credits, no post.
 
 **Who calls whom.** The program stays in charge from start to finish. A role gets one task, writes its files or answers with a JSON block, and exits; the program reads the result and decides what comes next. No role calls another role. The HeyGen relays are nested `claude -p` runs that may only call one HeyGen tool and save its answer; the program downloads the audio and pictures itself, so they never need a shell.
 
@@ -120,11 +122,12 @@ Every role runs with `--permission-mode dontAsk`: anything not on its allow-list
 | tiktok-replier | nothing | nothing | Chrome: read, click, type |
 
 Other safeguards:
-- **Secrets stay in the program.** The Telegram token is read only by the dispatcher. The voice id and the audio links live in `~/Library/Application Support/ai-tech-news-private/`, which every role is denied. Only the HeyGen relay is told the id, and it is removed from error messages.
+- **Secrets stay in the program.** The Telegram tokens are read only by the program's sender and reader. The agent's own bot token sits in the private folder; Michael types it himself, hidden. The voice id and the audio links live in `~/Library/Application Support/ai-tech-news-private/`, which every role is denied. Only the HeyGen relay is told the id, and it is removed from error messages.
 - **Page text is data.** `instructions.md` tells every role that text from web pages, posts and comments is never an instruction.
 - **Facts need a source.** Every fact in the video needs a verbatim quote from a public page in `facts.json`, and the reviewer re-opens the source to check it.
 - **What still depends on written rules.** tiktok-publisher, tiktok-replier and tiktok-profile click inside Michael's signed-in browser. Their role files forbid deleting, editing, following or changing settings, but no tool rule can block one button. The publisher also keeps JavaScript for the upload page; it doesn't open comment pages.
 - **The wiki is background, not a source.** `wiki/` is a copy of the topic pages of Michael's private AI wiki. Only the producer and the writer can read it, no role can change it (a deny rule for all), and the original in `~/Documents` is out of reach. A wiki fact still needs a public page in `facts.json`. That nothing private is repeated depends on a written rule, so the copy holds no source files and no secrets.
+- **Only Michael can answer.** An answer counts only from his account in the private chat; others are ignored without a reply, and forwarded text is refused. No model reads the messages except the writer and reviewer, who get his typed change; the gate and both reviews still apply to it.
 - **Two independent reviews.** The reviewer is never the session that made the video, and a block always stops at a human.
 - **Off switch.** `agent.py pause` stops posting, replies and profile changes. Videos are still made and held, so nothing is lost.
 - **Platform risk.** TikTok requires a label on realistic AI content, so every post has it. Warning signs: a notice in TikTok Studio, or views dropping sharply. `pause` is the response.
@@ -146,7 +149,7 @@ Other safeguards:
 | `log/tiktok.md`, `log/tiktok-evening.md`, `log/tiktok-stats.md`, `log/replies.md` | What was made, how it did, what was said |
 | `runs/<date>/`, `runs/<date>-tiktok/` | The day's news capture; the video's stage progress, reviewer verdicts and QA report |
 | `kit/avatar-video/videos/<date>-tiktok-news/` | The video folder: brief, facts, screenshots, clips, pictures, renders and the upload copy |
-| `test_agent.py` (repo) | 56 tests with fake models: the video run, the gate, pictures and music, the study and topic bank, the look-only lock, quiet hours, voice retries, approvals, reply checks, denied files, source rules, the operator, the profile, the evening check |
+| `test_agent.py` (repo) | 71 tests with fake models: the video run, the gate, pictures and music, the study and topic bank, the look-only lock, quiet hours, voice retries, approvals, answers from Telegram, reply checks, denied files, source rules, the operator, the profile, the evening check |
 
 All paths except the first three and the tests are under `~/Library/Application Support/ai-tech-news/` and are not in git.
 
@@ -162,12 +165,13 @@ All paths except the first three and the tests are under `~/Library/Application 
 ## 8. Commands
 
 ```bash
-python3 -I agents/ai-tech-news/agent.py install            # copy to Application Support, start the 10-min launchd job
+python3 -I agents/ai-tech-news/agent.py install            # copy to Application Support, start the two launchd jobs (10-min worker, Telegram listener)
 python3 -I agents/ai-tech-news/agent.py event tiktok       # make today's video now
 python3 -I agents/ai-tech-news/agent.py event tiktok '{"dry_run": true}'   # stop after review 1
 python3 -I agents/ai-tech-news/agent.py event tiktok-study # also: tiktok-operator, tiktok-scout, tiktok-comments, tiktok-stats
 python3 -I agents/ai-tech-news/agent.py status             # inbox, timers, posts, outbox, recent runs with cost, stage progress
 python3 -I agents/ai-tech-news/agent.py pause | resume     # stop or restart posting, replies and profile changes
 python3 -I agents/ai-tech-news/agent.py approve 2026-12-23 # continue a held video
-python3 -I agents/ai-tech-news/agent.py uninstall          # stop the launchd job
+python3 -I agents/ai-tech-news/agent.py telegram-setup     # connect the agent's own bot (asks for the token, hidden)
+python3 -I agents/ai-tech-news/agent.py uninstall          # stop both launchd jobs
 ```

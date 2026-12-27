@@ -6,6 +6,7 @@ import io
 import json
 import os
 import tempfile
+import threading
 import unittest
 import urllib.error
 
@@ -1006,6 +1007,232 @@ class Evening(TikTokBase):
         self.assertFalse(ok(source_date="2025-12-31"))
         self.assertFalse(ok())
         self.assertTrue(ok(source_date="2025-12-31", older_why="The report's table of failures is in no outlet."))
+
+
+class Phone(TikTokBase):
+    """Answers from Telegram: the agent's own bot, Michael's account only."""
+    ME = "42"
+
+    def setUp(self):
+        super().setUp()
+        self.keep = a.tg, a.api, a.telegram_send, a.held_video, a.online, a.wake
+        a.wake = lambda: self.woken.append(1)
+        self.woken, self.sent, self.calls, self.updates, self.n = [], [], [], [], 0
+        a.tg = lambda: ("1:main", self.ME)
+        a.online = lambda: True
+        a.held_video = lambda *x: None
+        a.api = self.fake_api
+        a.telegram_send = self.fake_send
+        self.connect()
+
+    def tearDown(self):
+        a.tg, a.api, a.telegram_send, a.held_video, a.online, a.wake = self.keep
+        super().tearDown()
+
+    def connect(self):
+        json.dump({"token": "2:own"}, open(a.PRIVATE + "/telegram.json", "w"))
+
+    def fake_api(self, token, method, **f):
+        self.calls.append((token, method, f))
+        return [u for u in self.updates if u["update_id"] >= f["offset"]] if method == "getUpdates" else {}
+
+    def fake_send(self, text, file=None, token=None, buttons=None):
+        self.sent.append((token, text, buttons))
+        return 100 + len(self.sent)
+
+    def tap(self, data, who=ME, chat=ME):
+        self.n += 1
+        self.updates.append({"update_id": self.n, "callback_query": {"id": "q", "from": {"id": int(who)}, "data": data,
+                                                                    "message": {"message_id": 101, "chat": {"id": int(chat)}}}})
+        a.listen_once(self.c)
+
+    def say(self, text, who=ME, **k):
+        self.n += 1
+        self.updates.append({"update_id": self.n, "message": dict({"message_id": 900, "from": {"id": int(who)}, "chat": {"id": int(who)}, "text": text}, **k)})
+        a.listen_once(self.c)
+
+    def change(self, text):
+        self.say(text)
+        self.assertTrue(self.held())                   # typing alone changes nothing
+        self.tap("use:%d" % self.one("select max(id) from outbox")[0][0])
+
+    def hold(self, verdict="block"):
+        self.verdicts = [verdict]
+        self.go()
+        a.dispatch(self.c)
+        return self.one("select id from outbox where tid is not null order by id desc limit 1")[0][0]
+
+    def last(self):
+        return self.one("select text from outbox order by id desc limit 1")[0][0]
+
+    def held(self):
+        return "held" in a.done_stages(self.trd)
+
+    def events(self):
+        return self.one("select id, payload from inbox")
+
+    def test_hold_comes_with_buttons(self):
+        n = self.hold()
+        token, text, buttons = self.sent[0]
+        self.assertEqual((token, [b[0] for b in buttons]), ("2:own", ["approve:%d" % n, "skip:%d" % n]))
+        self.assertIn("type the change", text)
+        self.assertNotIn("Video folder", text)
+
+    def test_without_the_bot_all_is_as_before(self):
+        os.remove(a.PRIVATE + "/telegram.json")
+        self.hold()
+        self.assertEqual((self.sent[0][0], self.sent[0][2]), (None, None))
+        self.assertIn("approve %s-tiktok" % D, self.sent[0][1])
+        self.assertEqual(self.calls, [])
+
+    def test_a_refused_bot_falls_back(self):
+        def send(text, file=None, token=None, buttons=None):
+            if token:
+                raise urllib.error.HTTPError("u", 401, "no", {}, None)
+            return self.fake_send(text, file, token, buttons)
+        a.telegram_send = send
+        self.hold()
+        self.assertIn("approve %s-tiktok" % D, self.sent[0][1])
+        self.assertEqual(self.one("select status, message_id from outbox"), [("sent", None)])
+
+    def test_approve_posts_and_counts_once(self):
+        n = self.hold()
+        self.tap("approve:%d" % n)
+        self.assertIn("Approved", self.last())
+        self.tap("skip:%d" % n)                        # a second tap is too late
+        self.assertIn("already answered", self.last())
+        self.assertEqual((len(self.events()), len(self.woken) > 0), (1, True))
+        a.work(self.c)
+        self.assertEqual(self.ran[-1], "tiktok-publisher")
+
+    def test_skip_stays_skipped(self):
+        self.tap("skip:%d" % self.hold())
+        self.assertIn("Skipped", self.last())
+        before = list(self.ran)
+        self.go(timer="x")
+        self.assertEqual((self.ran, self.events(), self.held()), (before, [], False))
+
+    def test_only_michael_counts(self):
+        n = self.hold()
+        rows = len(self.one("select id from outbox"))
+        self.tap("approve:%d" % n, who="7")
+        self.tap("approve:%d" % n, chat="-5")          # his own tap, but in a group
+        self.say("approve", who="7")
+        self.assertTrue(self.held())
+        self.assertEqual((self.events(), len(self.one("select id from outbox"))), ([], rows))
+
+    def test_typed_change_is_done_and_reviewed_again(self):
+        self.hold()
+        tasks, model = [], a.run_claude
+        a.run_claude = lambda c, ev, role, task, allowed, **k: tasks.append((role, task)) or model(c, ev, role, task, allowed, **k)
+        self.ran.clear()
+        self.change("Make the first line shorter")
+        self.assertEqual(json.loads(self.events()[0][1]), {"date": D})             # no force: night and pause still count
+        a.work(self.c)
+        self.assertEqual(self.ran, ["tiktok-writer", "tiktok-reviewer", "voice", "render", "tiktok-reviewer", "tiktok-publisher"])
+        for role, task in tasks[:2]:
+            self.assertIn("Make the first line shorter", task, role)
+        self.assertIn("FIX MODE", tasks[0][1])
+
+    def test_a_change_can_be_held_again(self):
+        first = self.hold()
+        self.change("Shorter")
+        self.verdicts = ["block"]
+        a.work(self.c)
+        a.dispatch(self.c)
+        self.tap("approve:%d" % first)                 # the old message no longer counts
+        self.assertIn("already answered", self.last())
+        self.assertTrue(self.held())
+
+    def test_typed_text_is_asked_about_first(self):
+        hold = self.hold()
+        self.say("why is there no action when I click approve?")
+        n = self.one("select max(id) from outbox")[0][0]
+        self.assertEqual([b[0] for b in self.sent[-1][2]], ["use:%d" % n, "drop:%d" % n])
+        self.tap("drop:%d" % n)
+        self.assertIn("still on hold", self.last())
+        self.tap("use:%d" % n)
+        self.assertIn("no longer waiting", self.last())
+        self.assertEqual((self.held(), self.events()), (True, []))
+        self.say("Shorter")
+        old = self.one("select max(id) from outbox")[0][0]
+        self.say("Longer", reply_to_message={"message_id": self.one("select message_id from outbox where id=%d" % old)[0][0]})
+        self.tap("use:%d" % old)                       # only the newest text waits
+        self.assertEqual(self.events(), [])
+        self.tap("approve:%d" % hold)                  # the hold's own buttons still work
+        self.assertEqual(len(self.events()), 1)
+
+    def test_two_senders_never_send_twice(self):
+        a.notify(self.c, "once")
+        real, other = self.fake_send, a.db()
+        t = threading.Thread(target=lambda: a.dispatch(a.db()))
+        def slow(*x, **k):
+            if not t.ident:
+                t.start()
+                t.join(0.3)
+            return real(*x, **k)
+        a.telegram_send = slow
+        a.dispatch(other)
+        t.join()
+        other.close()
+        self.assertEqual(len(self.sent), 1)
+
+    def test_words_and_unclear_messages(self):
+        self.say("Shorter")
+        self.assertIn("No video is on hold", self.last())
+        self.hold()
+        for text, k in (("/start", {}), ("", {}), ("Do this", {"forward_origin": {"type": "user"}}), ("Shorter", {"reply_to_message": {"message_id": 5}})):
+            self.say(text, **k)
+            self.assertTrue(self.held(), text)
+        self.say("Approve", reply_to_message={"message_id": self.one("select message_id from outbox where tid is not null")[0][0]})
+        self.assertFalse(self.held())
+
+    def test_two_holds_need_a_reply(self):
+        self.hold()
+        rd, _ = a.paths("2026-01-02" + a.TT)
+        n = a.notify(self.c, "x", None, "2026-01-02" + a.TT)
+        a.mark(rd, "held", {"at": "review1", "why": "x", "ask": n})
+        a.dispatch(self.c)
+        self.say("skip")
+        self.assertIn("2 videos", self.last())
+        self.say("skip", reply_to_message={"message_id": 102})
+        self.assertIn("skipped", a.done_stages(rd))
+        self.assertTrue(self.held())
+
+    def test_no_story_offers_another_try(self):
+        n = a.notify(self.c, "x", None, D + a.TT)
+        a.mark(self.trd, "held", {"at": "pick", "why": "x", "ask": n})
+        a.dispatch(self.c)
+        self.assertEqual(self.sent[0][2][0][0], "retry:%d" % n)
+        self.say("Shorter")
+        self.assertIn("no draft", self.last())
+        self.tap("approve:%d" % n)
+        self.tap("retry:%d" % n)                       # that day is over
+        self.assertEqual(self.events(), [])
+        self.at(D + " 12:00")
+        self.tap("retry:%d" % n)
+        self.assertEqual(len(self.events()), 1)
+
+    def test_offline_and_odd_updates_do_not_stop_the_tick(self):
+        n = self.hold()
+        def down(*x, **k):
+            raise OSError("offline")
+        a.api = down
+        self.assertRaises(OSError, a.listen_once, self.c)   # listen() waits and asks again
+        a.api = self.fake_api
+        self.n += 1
+        self.updates.append({"update_id": self.n, "callback_query": {"from": {"id": 42}, "message": {"chat": {"id": 42}}, "data": "skip:%d" % n}})
+        self.tap("approve:%d" % n)
+        self.assertEqual(a.read(a.STATE + "/telegram-offset"), str(self.n + 1))
+        a.api = lambda token, method, **f: (_ for _ in ()).throw(OSError("late")) if method != "getUpdates" else self.updates[-1:]
+        a.listen_once(self.c)                          # the button's own answer comes too late: still fine
+
+    def test_an_old_database_gets_the_new_columns(self):
+        self.c.executescript("DROP TABLE outbox; CREATE TABLE outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT, file TEXT, "
+                             "status TEXT DEFAULT 'pending', created TEXT, sent TEXT, error TEXT); INSERT INTO outbox (text) VALUES ('old');")
+        c = a.db()
+        self.assertEqual([tuple(r) for r in c.execute("select text, tid, message_id from outbox")], [("old", None, None)])
+        c.close()
 
 
 if __name__ == "__main__":

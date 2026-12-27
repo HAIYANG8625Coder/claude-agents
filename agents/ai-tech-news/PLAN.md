@@ -18,7 +18,7 @@ What Michael decided:
 | Timers | Daily: study 07:15, operator 07:40, scout 08:05 (runs weekly), video 08:10, big-news check 20:30. Each post adds `tiktok-comments` at +1, +3, +8, +24, +48 and +72 h, and `tiktok-stats` at +24 h and +72 h. launchd ticks every 10 min; a tick with nothing due starts no model |
 | Memory | `memory/instructions.md` holds the shared hard limits, and there is one file for each of the twelve `tiktok-*` roles. `humanizer-guide.md` is copied from Michael's humanizer skill at install. The roles keep `tiktok-strategy.md` (operator), `tiktok-trends.md` (operator, today's brief), **`tiktok-lessons.md`** (analyst, from our numbers) and `tiktok-competitors.md` (scout); the program writes `tiktok-popular.md`. Logs are in `log/` |
 | Permissions | Each role is its own `claude -p`, and **no role gets Bash**. The producer writes only its video folder and can use the web. The producer and the writer can also read a copy of Michael's private AI wiki, as background only; no role can change it. The reviewer writes nothing. The publisher, replier and profile roles can click in Chrome but write no files. The study can take screenshots but not click. The community, analyst, scout and operator roles only read Chrome. The program does every capture, screenshot, render, ffmpeg run and Telegram send. The Telegram token and the voice id never enter a role's prompt (the voice id goes only to the one-call HeyGen relay, and sits in a private folder that every role is denied) |
-| Outbox | SQLite `outbox`, sent by the dispatcher through the Telegram Bot API (never the plugin): the video after each post, holds with the reason, comments held for Michael, lessons, and failure warnings |
+| Outbox | SQLite `outbox`, sent by the dispatcher through the Telegram Bot API (never the plugin): the video after each post, holds with the reason, comments held for Michael, lessons, and failure warnings. With the agent's own bot connected, a hold has buttons and Michael can answer it from his phone |
 
 ## One video
 ```
@@ -31,7 +31,9 @@ review 1  tiktok-reviewer, before the voice → one more HeyGen take → render 
 publish   tiktok-publisher: TikTok Studio, posted at once, AI-generated content on (22:30–08:00 waits for 08:00)
 ```
 
-A hold is continued with `approve <date>`. The agent never deletes posts.
+A hold is continued with `approve <date>` or from Telegram. The agent never deletes posts.
+
+**Answers from Telegram (2026-12-27).** Michael asked how to decide from his phone. One bot token can have only one reader, and the bot the agent used belongs to his Telegram sessions, so the agent gets a bot of its own (`telegram-setup`; he types the token himself). A hold then comes with the finished video or a silent draft, and with **Approve** (or **Try again** when there is no draft) and **Skip**. He can also type a change: the agent asks "Use this as a change?" first (a question must not change a video), then the writer does it, and the video goes through the gate and both reviews again. Without the second bot everything works as before. The first version read Telegram at each 10-minute tick; his first tap showed that this feels broken, so a second job now listens all the time and answers within seconds.
 
 **Richer videos (2026-12-24).** Michael compared our posts with a tech-news creator whose style he likes: ours had no music and were mostly pages of text. What changed:
 - Story: human and strange details first, a turn, the most memorable fact last; facts from 2–3 pages.
@@ -82,6 +84,7 @@ On 2026-12-23 a posted video had a wrong line (an agent scoring "its own" action
 - **Reviews:** the reviewer is a different session from the producer and writer, and it reviews twice: before the voice take is paid, and before posting. `block` and a real fault left after the fix rounds hold the video for Michael, never post it. Since 2026-12-27 suggestions can't hold one: on 25 and 26 December the reviewer asked for about 6 long scenes while the writer's rules and the gate want 8-14 short ones, and both videos were held.
 - **Comments:** at most 15 replies per run, 150 characters each, answers only from `facts.json`. Anything personal, angry, commercial, legal or uncertain is held for Michael on Telegram.
 - **Commands:** `agent.py pause` stops all posting, replies and profile changes (the morning video is still made and held); `resume` starts them again; `approve <date>` continues a held video and skips only the check that held it.
+- **Telegram answers:** only from Michael's own account in the private chat; an answer counts once, for the hold it belongs to; forwarded text is never used. The program reads them, no model does. A typed change can't skip a check.
 
 ## Decisions
 1. **It reuses the podcast's capture instead of a new source list.** The 113 sources already cover official blogs, HN, GitHub/HF and wire feeds.
@@ -99,20 +102,21 @@ On 2026-12-23 a posted video had a wrong line (an agent scoring "its own" action
 - **TikTok shows a new post as Private with "Content under review" at first.** The agent leaves that alone.
 
 ## Files
-- `agent.py`: scheduler, worker, the video stages, the comments, numbers, study and operator handlers, the dispatcher, `install`/`uninstall`/`pause`/`resume`/`approve`/`status` (standard library only).
+- `agent.py`: scheduler, worker, the video stages, the comments, numbers, study and operator handlers, the dispatcher, the Telegram answers, `telegram-setup`, `install`/`uninstall`/`pause`/`resume`/`approve`/`status` (standard library only).
 - `look_only.py`: the lock that lets the study look but not click.
 - `memory/*.md`: the rules, copied into the runtime folder by `install` (it never overwrites what the roles learned, or the logs).
 - `test_agent.py`: run `python3 -I agents/ai-tech-news/test_agent.py` after changing `agent.py`.
-- Runtime (not in git): `state/agent.db`, `state/seen.json`, `../ai-tech-news-private/voice.json` (0600), `runs/`, `kit/avatar-video/videos/<date>-tiktok-news/`, `log/`, `music/`.
+- Runtime (not in git): `state/agent.db`, `state/seen.json`, `../ai-tech-news-private/voice.json` and `telegram.json` (0600), `runs/`, `kit/avatar-video/videos/<date>-tiktok-news/`, `log/`, `music/`.
 
 ## Use
 ```bash
-python3 -I agents/ai-tech-news/agent.py install            # copy into Application Support and start the 10-min job
+python3 -I agents/ai-tech-news/agent.py install            # copy into Application Support and start the 10-min job and the Telegram listener
 python3 -I agents/ai-tech-news/agent.py event tiktok       # make today's video now
 python3 -I agents/ai-tech-news/agent.py event tiktok '{"dry_run": true}'   # stop after review 1 (no voice, no post)
 python3 -I agents/ai-tech-news/agent.py status
 python3 -I agents/ai-tech-news/agent.py pause | resume
 python3 -I agents/ai-tech-news/agent.py approve 2026-12-23 # continue a held video
+python3 -I agents/ai-tech-news/agent.py telegram-setup     # connect the agent's own bot, to answer holds from the phone
 ```
 
 Needs:
@@ -121,6 +125,7 @@ Needs:
 - the Claude Code CLI signed in, with the HeyGen MCP signed in from the CLI (`claude`, then `/mcp`);
 - Chrome open with Claude in Chrome connected and signed in to TikTok;
 - `AVATAR-*.md` with `voice_id:` at the repo root;
-- the Telegram bot configured (`~/.claude/channels/telegram/`).
+- the Telegram bot configured (`~/.claude/channels/telegram/`);
+- for answers from the phone: a second bot from @BotFather, connected with `telegram-setup`.
 
 The Mac must be awake from 07:15, and at 20:30 for the big-news check. One video takes about 25–40 min of the Mac's time, a few US dollars of model time, one HeyGen voice take and 1 credit per illustration.
