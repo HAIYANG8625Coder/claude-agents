@@ -1,6 +1,6 @@
 # Design: ai-tech-news
 
-ai-tech-news is an always-on agent that runs Michael's TikTok account. Every day it makes one short English AI or tech news video on the story most likely to get views, posts it, answers comments and reads the numbers. It also watches popular videos, checks search demand and trends, keeps the channel plan and the profile, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-24, when its former Xiaohongshu side was removed (it is still in git, before that date). [PLAN.md](PLAN.md) holds the decisions, and [agent.py](agent.py) is the code.
+ai-tech-news is an always-on agent that runs Michael's TikTok account. Every day it makes one short English AI or tech news video on the story most likely to get views, posts it, answers comments and reads the numbers. It also watches popular videos, checks search demand and trends, keeps the channel plan and the profile, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-27. Its former Xiaohongshu side was removed on 2026-12-24 (it is still in git, before that date). [PLAN.md](PLAN.md) holds the decisions, and [agent.py](agent.py) is the code.
 
 ## 1. What it can do
 
@@ -26,7 +26,7 @@ The agent follows the five parts from Anthropic's article [Building always-on ag
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
-  <img alt="Architecture: launchd, timers and Michael's commands write rows into the inbox; a single worker runs the video stages and the twelve claude -p roles; the program and the roles talk to the news sources, HeyGen and TikTok; results go through the outbox and dispatcher to Telegram; memory files sit below" src="docs/architecture.svg">
+  <img alt="Architecture: launchd, timers and Michael's commands write rows into the inbox, and so does an always-on listener that reads Michael's answers from Telegram; a single worker runs the video stages and the twelve claude -p roles; the program and the roles talk to the news sources, HeyGen and TikTok; results go through the outbox and dispatcher to Telegram; memory files sit below" src="docs/architecture.svg">
 </picture>
 
 **The program and the roles.** `agent.py` is plain Python using only the standard library. It does every capture, screenshot, render, ffmpeg run and Telegram send itself. Judgement goes to the models: picking the story, rewriting text, reviewing, clicking through TikTok, drafting replies, analysing. Each of those is a separate `claude -p` run with its own role file and its own allow-list.
@@ -35,7 +35,7 @@ The agent follows the five parts from Anthropic's article [Building always-on ag
 
 **Timers.** Five timers repeat daily: `tiktok-study` at 07:15, `tiktok-operator` at 07:40, `tiktok-scout` at 08:05, `tiktok` at 08:10 and `tiktok-evening` at 20:30 (the morning ones run after the podcast agent's 07:30 run; the scout skips without a model while its file is fresh). Posting a video adds one-off timers for comments and numbers. A timer left over from an older version is switched off when the program starts.
 
-**Outbox.** Roles never message Michael directly. The program writes rows to the `outbox`, and the dispatcher, the only code that reads the Telegram bot token, sends them through the Bot API: the video after posting, holds with their reason, comments held for Michael, lessons, and failure warnings.
+**Outbox.** Roles never message Michael directly. The program writes rows to the `outbox`, and the dispatcher sends them through the Bot API: the video after posting, holds with their reason, comments held for Michael, lessons, and failure warnings.
 
 **Answers from Telegram.** With a bot of its own (`telegram-setup`), the agent sends a hold with the finished video or a silent draft and two buttons: Approve (Try again when there is no draft) and Skip. A second launchd job (`agent.py listen`, always on, no model) keeps a request to Telegram open, so a tap is checked and confirmed within seconds. It then starts the worker; if that is busy, the work waits for the first tick after the running job. The listener also sends waiting messages while a video is being made; a file lock keeps the two jobs from sending one twice. Typed text is asked about first ("Use this as a change?"). A confirmed change goes to the writer, then through the gate and both reviews again; if the spoken text changed after the voice take, that is a second paid take. Each hold message belongs to one hold: a tap on an old message changes nothing. The first bot can't be used for this, because a bot token has only one reader and Michael's Telegram sessions use it. If the second bot refuses a message, the first one sends it without buttons.
 
@@ -70,7 +70,7 @@ A `block`, or a gate failure or real fault left after the fix rounds, raises a *
 ### Rules for every video
 
 - **Original source first.** `pick.json` names the source type. A news report (`wire`) or X post needs a reason in `original.why_not`, and at least one fact must come from the picked site. If a site stops the screenshot browser but the page can be read, a `quote` card shows its exact words.
-- **Picked for views.** The tiktok-producer scores the leads 0–2 on five points and must state the hook as one sentence of at most 14 words. The program rejects a story that scores 0 on "stops the scroll" or "matters to many people". If nothing qualifies, it skips the day and tells Michael.
+- **Picked for views.** The tiktok-producer scores the leads 0–2 on five points and must state the hook as one sentence of at most 14 words. The program rejects a story that scores 0 on "stops the scroll" or "matters to many people". If no news qualifies, it makes an explainer from the topic bank; if that fails too, the day goes on hold and Michael can choose Try again or Skip.
 - **Fresh first.** The source must be at most 24 hours old (or dated today or yesterday when the page shows only a date). An older one passes only with a written reason: what it holds that the outlets left out.
 - **The topic bank.** When no fresh lead scores at least 7 of 10, the program asks the producer a second time, now for an explainer from an idea in `log/tiktok-topics.json` (Michael, 2026-12-27). An idea is a direction, not a fact: it needs a real source, at most a year old, and passes the same reviews. The gate rejects words that make it sound like news, and the caption must name the source's month and year. The morning run only.
 - **The 20:30 check.** It captures the news again and drops every lead older than 12 hours; with none left, no model starts. The tiktok-watch role looks for one big story, and the program checks its answer: a known publish time, a major vendor's own post with a concrete finding or at least 3 independent outlets, and nothing we covered in the last 48 hours. A story that passes goes through the same steps in `runs/<date>-pm-tiktok/`. If nothing passes, Michael gets no message; `log/tiktok-evening.md` has the reason. The check is skipped from 22:00, when paused, and after 2 posts that day.
@@ -140,6 +140,8 @@ Other safeguards:
 | `agents/ai-tech-news/look_only.py` | The lock for tiktok-study: blocks every click and key press in Chrome |
 | `agents/ai-tech-news/memory/*.md` | Shared rules (`instructions.md`) and one file for each of the twelve roles: tiktok-study, -operator, -producer, -writer, -reviewer, -watch, -publisher, -analyst, -community, -replier, -scout, -profile |
 | `state/agent.db` | SQLite tables: `inbox`, `timers`, `outbox`, `runs` (role, cost, summary), `replies` (comment, reply, status), `tiktok` (date, caption, posted, video), `profile` (field, new and old value, status) |
+| `../ai-tech-news-private/telegram.json`, `state/telegram-offset` | The token of the agent's own bot (0600, denied to every role); the last Telegram message it read |
+| `runs/<date>-tiktok/asked.json` | The changes Michael asked for on Telegram, for the writer and the reviewer |
 | `state/seen.json`, `state/blocked.json` | Stories the capture should skip; sites that show a bot check |
 | `wiki/` | Optional: index, concept and entity pages, copied by the wiki's own script after each wiki commit and at install. Never in this repo |
 | `memory/humanizer-guide.md` | Copied at install from Michael's humanizer skill (it stays out of the repo); read by the writer |

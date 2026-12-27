@@ -55,6 +55,6 @@
   <path d="M463,580 L357,580" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
   <path d="M180,540 L180,423" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
   <text x="196" y="472" font-size="17" font-weight="400" fill="#aca69d">the next pick and script follow the lessons</text>
-  <text x="40" y="680" font-size="17" font-weight="400" fill="#8f8a82">If no story is good enough, it skips the day and tells Michael. At 20:30 it checks again: only big news under 12 h old gets a second video.</text>
+  <text x="40" y="680" font-size="17" font-weight="400" fill="#8f8a82">No good news: an explainer from the topic bank. On hold: Michael decides in Telegram. 20:30: only big news under 12 h old gets a second video.</text>
   <path d="M240,216 L240,322" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#aaccent)"/>
 </svg>

@@ -23,7 +23,7 @@
   <text x="165" y="517.4" font-size="14" font-weight="400" fill="#d9d6cf" text-anchor="middle">pause · resume</text>
   <line x1="270" y1="340" x2="310" y2="340" stroke="#1f1f1f" stroke-width="2"/>
   <line x1="270" y1="485" x2="310" y2="485" stroke="#1f1f1f" stroke-width="2"/>
-  <line x1="310" y1="485" x2="310" y2="208" stroke="#1f1f1f" stroke-width="2"/>
+  <line x1="310" y1="613" x2="310" y2="208" stroke="#1f1f1f" stroke-width="2"/>
   <path d="M270,208 L354,208" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
   <text x="312" y="196" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">rows</text>
   <rect x="354" y="164" width="212" height="88" rx="12" fill="#e9c9ae"/>
@@ -72,8 +72,8 @@
   <text x="460" y="636.95" font-size="13" font-weight="400" fill="#6b6b6b" text-anchor="middle">SQLite · messages</text>
   <rect x="620" y="580" width="200" height="66" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
   <text x="720" y="599.85" font-size="17" font-weight="700" fill="#d4600b" text-anchor="middle">dispatcher</text>
-  <text x="720" y="625.95" font-size="12.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">only code with</text>
-  <text x="720" y="642.2" font-size="12.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">the bot token</text>
+  <text x="720" y="625.95" font-size="12.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">sends each message</text>
+  <text x="720" y="642.2" font-size="12.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">once, by the bot</text>
   <path d="M460,544 L460,572" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
   <text x="472" y="563" font-size="14" font-weight="400" fill="#6b6b6b">results, holds</text>
   <path d="M566,613 L614,613" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
@@ -90,11 +90,16 @@
   <text x="1025" y="497.65" font-size="13" font-weight="400" fill="#6b6b6b" text-anchor="middle">numbers · study · scout</text>
   <rect x="910" y="580" width="230" height="66" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
   <text x="1025" y="607.65" font-size="17" font-weight="700" fill="#d4600b" text-anchor="middle">Telegram</text>
-  <text x="1025" y="633.75" font-size="13" font-weight="400" fill="#6b6b6b" text-anchor="middle">Bot API → Michael</text>
+  <text x="1025" y="633.75" font-size="13" font-weight="400" fill="#6b6b6b" text-anchor="middle">Bot API ↔ Michael</text>
   <path d="M826,208 L904,208" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
   <path d="M826,325 L904,325" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
   <path d="M826,458 L904,458" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
   <path d="M826,613 L904,613" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <rect x="60" y="580" width="210" height="66" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="165" y="608.25" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle">listener</text>
+  <text x="165" y="634" font-size="13" font-weight="400" fill="#6b6b6b" text-anchor="middle">always on · taps, typed changes</text>
+  <line x1="270" y1="613" x2="310" y2="613" stroke="#1f1f1f" stroke-width="2"/>
+  <path d="M1025,646 L1025,666 L165,666 L165,650" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
   <rect x="40" y="710" width="1120" height="140" rx="14" fill="#f0ede6"/>
   <text x="64" y="744" font-size="14" font-weight="700" fill="#1f1f1f">memory/ and log/ · files the roles read and write (runtime copy in ~/Library/Application Support/ai-tech-news)</text>
   <rect x="64" y="762" width="144.9" height="27" rx="13.5" fill="#ffffff" stroke="#6b6b6b" stroke-width="1.2"/>
