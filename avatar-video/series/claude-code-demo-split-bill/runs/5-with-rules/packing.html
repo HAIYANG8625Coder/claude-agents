@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打包清单</title>
+<style>
+  :root { --bg:#f4f4f2; --card:#fff; --text:#1c1c1e; --muted:#6b6b70; --line:#d9d9de; --accent:#0a7a55; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111113; --card:#1c1c1f; --text:#f2f2f4; --muted:#a0a0a8; --line:#38383d; --accent:#3ecf9a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, "PingFang SC", sans-serif; }
+  main { max-width:480px; margin:0 auto; }
+  h1 { font-size:22px; margin:0 0 12px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  section { background:var(--card); border-radius:12px; padding:14px; margin-bottom:12px; }
+  input, button { font:inherit; color:inherit; min-height:44px; border-radius:8px; border:1px solid var(--line); background:var(--card); padding:8px 12px; }
+  button { cursor:pointer; }
+  .status { font-size:28px; font-weight:700; color:var(--accent); }
+  .group { font-size:13px; color:var(--muted); margin:12px 0 2px; }
+  .item { display:flex; align-items:center; border-bottom:1px solid var(--line); }
+  .item label { flex:1; display:flex; align-items:center; gap:12px; min-height:48px; font-size:20px; cursor:pointer; overflow-wrap:anywhere; }
+  .item input { width:24px; height:24px; min-height:0; flex:none; margin:0; accent-color:var(--accent); }
+  .item input:checked + span { color:var(--muted); text-decoration:line-through; }
+  .item button { border:0; background:none; color:var(--muted); min-width:44px; flex:none; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row input { flex:1; min-width:0; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+  .chips button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .label { font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  .days { font-size:20px; font-weight:600; min-width:64px; text-align:center; }
+  .days-btn { min-width:52px; font-size:20px; }
+  .wide { width:100%; }
+</style>
+</head>
+<body>
+<main>
+  <h1>打包清单</h1>
+
+  <section>
+    <div class="status" id="status" aria-live="polite"></div>
+    <div id="list"></div>
+    <form class="row" id="addItem" style="margin-top:12px">
+      <input id="newItem" placeholder="还要带什么" aria-label="要添加的物品" autocomplete="off">
+      <button>添加</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>这次出行</h2>
+    <div class="label">几天</div>
+    <div class="row">
+      <button type="button" class="days-btn" id="minus" aria-label="少一天">−</button>
+      <div class="days" id="days"></div>
+      <button type="button" class="days-btn" id="plus" aria-label="多一天">＋</button>
+    </div>
+    <div class="label">天气</div>
+    <div class="chips" id="weather"></div>
+    <div class="label">还有这些安排（可多选）</div>
+    <div class="chips" id="extras"></div>
+  </section>
+
+  <button class="wide" id="reset">全部取消勾选</button>
+</main>
+
+<script>
+const WEATHER = ['热', '舒适', '冷'];
+const EXTRAS = ['出国', '海边', '徒步', '出差', '中途能洗衣服'];
+
+// 打开时的例子：3 天、舒适、去海边，已经装好两样
+let days = 3;
+let weather = '舒适';
+const extras = new Set(['海边']);
+const checked = new Set(['身份证', '手机充电器']);
+const removed = new Set();
+const custom = [];
+
+const $ = id => document.getElementById(id);
+
+function el(tag, props, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+// 每件物品是 [名称, 数量]；勾选按名称记，改天数不会丢
+function build() {
+  const nights = Math.max(days - 1, 1);
+  // 能洗衣服就最多带 4 天的量
+  const wear = extras.has('中途能洗衣服') ? Math.min(days, 4) : days;
+  const groups = {
+    '证件和钱': [['身份证'], ['银行卡和少量现金']],
+    '电子产品': [['手机充电器'], ['充电宝'], ['耳机']],
+    '衣物': [['内衣裤', wear + ' 条'], ['袜子', wear + ' 双'], ['上衣', Math.ceil(wear / (weather === '热' ? 1 : 2)) + ' 件'],
+      ['裤子', Math.ceil(wear / 3) + ' 条'], ['睡衣', nights > 6 ? '2 套' : '1 套'], ['舒适的鞋']],
+    '洗漱和药品': [['牙刷牙膏'], ['洗面奶和护肤品'], ['毛巾'], ['常用药'], ['纸巾']],
+  };
+  const add = (group, ...names) => (groups[group] ||= []).push(...names.map(n => [n]));
+  if (weather === '热') add('衣物', '遮阳帽', '防晒霜');
+  if (weather === '舒适') add('衣物', '薄外套');
+  if (weather === '冷') add('衣物', '厚外套', '保暖内衣', '手套和围巾', '帽子');
+  if (extras.has('出国')) { add('证件和钱', '护照', '签证和机票订单', '外币'); add('电子产品', '转换插头', '境外流量卡'); }
+  if (extras.has('海边')) add('海边', '泳衣', '拖鞋', '墨镜', '防晒霜', '手机防水袋');
+  if (extras.has('徒步')) add('徒步', '登山鞋', '水壶', '雨衣', '创可贴');
+  if (extras.has('出差')) add('出差', '电脑和电源', '正装', '名片');
+  if (custom.length) add('自己加的', ...custom);
+
+  const seen = new Set();
+  return Object.entries(groups).map(([name, items]) =>
+    [name, items.filter(([n]) => !removed.has(n) && !seen.has(n) && seen.add(n))]
+  ).filter(([, items]) => items.length);
+}
+
+function renderStatus(groups) {
+  const names = groups.flatMap(([, items]) => items.map(([n]) => n));
+  const left = names.filter(n => !checked.has(n)).length;
+  $('status').textContent = !names.length ? '清单是空的' :
+    left ? `还差 ${left} 样（共 ${names.length} 样）` : `全部装好了，共 ${names.length} 样`;
+}
+
+function render() {
+  const groups = build();
+  $('days').textContent = days + ' 天';
+  $('list').replaceChildren(...groups.flatMap(([group, items]) => [
+    el('div', {className:'group', textContent:group}),
+    ...items.map(([name, qty]) => {
+      const box = el('input', {type:'checkbox', checked:checked.has(name), onchange:() => {
+        box.checked ? checked.add(name) : checked.delete(name);
+        renderStatus(groups);
+      }});
+      const del = el('button', {type:'button', textContent:'✕', ariaLabel:'去掉' + name, onclick:() => {
+        removed.add(name);
+        const i = custom.indexOf(name);
+        if (i >= 0) custom.splice(i, 1);
+        render();
+      }});
+      return el('div', {className:'item'},
+        el('label', {}, box, el('span', {textContent:qty ? `${name} × ${qty}` : name})), del);
+    })
+  ]));
+  renderStatus(groups);
+  $('weather').replaceChildren(...WEATHER.map(w => chip(w, weather === w, () => weather = w)));
+  $('extras').replaceChildren(...EXTRAS.map(x => chip(x, extras.has(x),
+    () => extras.has(x) ? extras.delete(x) : extras.add(x))));
+}
+
+function chip(text, on, change) {
+  const b = el('button', {type:'button', textContent:text, onclick:() => { change(); render(); }});
+  b.setAttribute('aria-pressed', on);
+  return b;
+}
+
+$('minus').onclick = () => { days = Math.max(1, days - 1); render(); };
+$('plus').onclick = () => { days = Math.min(30, days + 1); render(); };
+
+$('addItem').onsubmit = e => {
+  e.preventDefault();
+  const name = $('newItem').value.trim();
+  if (!name) return;
+  removed.delete(name); // 去掉过的东西可以这样加回来
+  if (!build().some(([, items]) => items.some(([n]) => n === name))) custom.push(name);
+  $('newItem').value = '';
+  render();
+};
+
+$('reset').onclick = () => { checked.clear(); render(); };
+
+render();
+</script>
+</body>
+</html>

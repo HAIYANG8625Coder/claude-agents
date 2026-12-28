@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>外卖为什么会晚</title>
+<style>
+  html,body{margin:0;height:100%;background:#f4f1ea}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{display:block;width:min(1280px,100vw,177.78vh);aspect-ratio:16/9}
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720" aria-label="动画：骑手一趟送三单，第一单等电梯，后面两单跟着超时"></canvas>
+<script>
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const DUR = 8;
+const INK = '#26313d', RED = '#d93a2b', OK = '#2f8f6b', YEL = '#f4b41a', MUTE = '#8a8f96';
+const FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+const BX = [330, 725, 1100], DUE = [10, 13, 15], DONE_AT = [5.2, 6.1, 7.1];
+const STOP = BX.map(x => x - 55);
+
+const clamp = v => Math.max(0, Math.min(1, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const ease = p => p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2) / 2;
+const lerp = (a, b, p) => a + (b - a) * p;
+function track(t, keys, f = p => p) {
+  for (let i = 1; i < keys.length; i++) {
+    const [a, va] = keys[i-1], [b, vb] = keys[i];
+    if (t <= b) return lerp(va, vb, f(prog(t, a, b)));
+  }
+  return keys[keys.length-1][1];
+}
+// 动画秒 -> 故事里的分钟（示意）
+const minutes = t => track(t, [[0,0],[.4,0],[1.4,4],[5.2,16],[6.0,19],[6.2,19],[7.0,22],[8,22]]);
+const riderX = t => track(t, [[0,70],[.4,70],[1.4,STOP[0]],[5.2,STOP[0]],[6.0,STOP[1]],[6.2,STOP[1]],[7.0,STOP[2]]], ease);
+
+function rect(x, y, w, h, fill, r = 0) {
+  g.fillStyle = fill; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill();
+}
+function circle(x, y, r, fill, stroke, lw) {
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI*2);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+}
+function line(pts, color, w) {
+  g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke();
+}
+function text(s, x, y, size, color, weight = 600, align = 'center') {
+  g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = color;
+  g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y);
+}
+
+function road() {
+  rect(0, 570, 1280, 22, '#d9d3c6');
+  rect(0, 592, 1280, 68, '#4a525c');
+  for (let x = 20; x < 1280; x += 90) rect(x, 624, 46, 5, '#e9e4d8');
+}
+
+function building(i, t) {
+  const x = BX[i];
+  rect(x-100, 290, 200, 280, '#c9d0d6');
+  rect(x-108, 280, 216, 14, '#9aa5af');
+  for (let r = 0; r < 5; r++)
+    for (let c = 0; c < 2; c++)
+      rect(x-78 + c*52, 312 + r*40, 32, 24, '#eef2f4', 2);
+  rect(x-70, 510, 44, 60, '#7d8893', 2);
+  // 电梯井
+  rect(x+34, 300, 48, 270, '#8f9aa5');
+  const carY = i ? track(t, [[DONE_AT[i],520],[DONE_AT[i]+.4,306]]) : car1(t);
+  line([[x+58, 300], [x+58, carY]], '#6b7580', 2);
+  rect(x+38, carY, 40, 46, '#f7f5ef', 3);
+  line([[x+58, carY+5], [x+58, carY+42]], '#b6bcc2', 2);
+  // 送出的餐随电梯上楼
+  if (i ? t >= DONE_AT[i] : t >= 4.55) parcel(x+47, i ? carY+22 : 328, i+1);
+}
+
+const car1 = t => track(t, [[0,306],[1.4,306],[1.9,348],[2.2,348],[2.6,398],[3.0,398],[3.4,458],[3.7,458],[4.1,520],
+  [4.22,520],[4.52,306],[4.6,306],[4.9,520],[5.0,520],[5.2,306]]);
+
+// 第一栋楼：骑手下车、等电梯、拿着第一单上楼，再回到车上
+const offBike = t => t > 1.4 && t < 5.2;
+function walker(t) {
+  if (!offBike(t)) return;
+  const door = BX[0]+14, lift = BX[0]+58;
+  const x = track(t, [[1.4,STOP[0]],[2.1,door],[4.1,door],[4.22,lift],[4.9,lift],[5.0,door],[5.2,STOP[0]]]);
+  const inCar = t >= 4.22 && t <= 4.9;
+  const y = inCar ? car1(t)+45 : track(t, [[1.4,606],[2.1,572],[4.1,572],[4.22,565],[4.9,565],[5.0,572],[5.2,606]]);
+  const k = track(t, [[4.1,.75],[4.22,.45],[4.9,.45],[5.0,.75]]);
+  const walking = t < 2.1 || (t > 4.1 && t < 4.22) || t > 4.9;
+  const step = walking ? Math.sin(t*22)*11 : 5;
+  g.save(); g.translate(x, y); g.scale(t > 4.9 ? -k : k, k);
+  line([[0,-34], [-step,-3]], INK, 10);
+  line([[0,-34], [step,-3]], INK, 10);
+  line([[0,-36], [0,-68]], YEL, 20);
+  circle(1, -85, 13, '#e8b894');
+  g.fillStyle = YEL; g.beginPath(); g.arc(1, -88, 16, Math.PI, Math.PI*2); g.fill();
+  rect(1, -91, 22, 5, YEL, 2);
+  line([[0,-63], [17,-50]], YEL, 9);
+  if (t < 4.55) parcel(12, -58, 1);
+  g.restore();
+}
+
+function parcel(x, y, n) {
+  rect(x, y, 22, 20, '#b8743a', 3);
+  text(String(n), x+11, y+11, 14, '#fff', 700);
+}
+
+function clock(i, t) {
+  const x = BX[i], y = 172, R = 54;
+  const done = t >= DONE_AT[i];
+  const m = done ? minutes(DONE_AT[i]) : minutes(t);
+  const late = m > DUE[i];
+  const ang = v => -Math.PI/2 + v/30 * Math.PI*2;
+  // 变红瞬间放大一下
+  const crossing = [3.3, 4.25, 4.88][i];
+  const pop = 1 + .16 * Math.sin(Math.PI * prog(t, crossing, crossing + .35));
+  g.save(); g.translate(x, y); g.scale(pop, pop); g.translate(-x, -y);
+  circle(x, y, R, late ? RED : '#fff', late ? RED : INK, 6);
+  if (!late) {
+    g.fillStyle = '#bfe0d0'; g.beginPath(); g.moveTo(x, y);
+    g.arc(x, y, R-8, ang(m), ang(DUE[i])); g.closePath(); g.fill();
+  }
+  const fg = late ? '#fff' : INK;
+  for (let k = 0; k < 12; k++) {
+    const a = k/12 * Math.PI*2;
+    line([[x+Math.cos(a)*(R-11), y+Math.sin(a)*(R-11)], [x+Math.cos(a)*(R-6), y+Math.sin(a)*(R-6)]], fg, 2);
+  }
+  const d = ang(DUE[i]);
+  line([[x+Math.cos(d)*(R-20), y+Math.sin(d)*(R-20)], [x+Math.cos(d)*(R-3), y+Math.sin(d)*(R-3)]], late ? YEL : RED, 6);
+  line([[x, y], [x+Math.cos(ang(m))*(R-14), y+Math.sin(ang(m))*(R-14)]], fg, 5);
+  circle(x, y, 5, fg);
+  g.restore();
+
+  const n = late ? Math.ceil(m - DUE[i] - 1e-6) : Math.ceil(DUE[i] - m - 1e-6);
+  const label = done ? `送到，晚了 ${n} 分钟` : late ? `超时 ${n} 分钟` : `还剩 ${n} 分钟`;
+  text(label, x, 254, 24, late ? RED : OK, 700);
+}
+
+function rider(t) {
+  const x = riderX(t), moving = Math.abs(riderX(t + .02) - riderX(t - .02)) > .5;
+  const y = 622;
+  const left = DONE_AT.map((d, i) => i).filter(i => t < (i ? DONE_AT[i] : 1.4));
+  if (moving) for (let k = 0; k < 3; k++) line([[x-95-k*8, y-62+k*20], [x-68-k*8, y-62+k*20]], '#a9adb2', 4);
+  // 后座的餐
+  rect(x-62, y-44, 40, 8, INK, 3);
+  left.slice().reverse().forEach((i, k) => parcel(x-53, y-64-k*22, i+1));
+  // 车
+  for (const wx of [x-36, x+38]) { circle(wx, y, 17, INK); circle(wx, y, 6, '#cfd3d7'); }
+  line([[x-50, y-22], [x-8, y-22], [x+4, y-6], [x+24, y-8], [x+34, y-48]], YEL, 13);
+  line([[x+32, y-50], [x+38, y]], INK, 5);
+  line([[x+22, y-58], [x+40, y-56]], INK, 6);
+  // 人
+  if (offBike(t)) return;
+  line([[x-12, y-34], [x+12, y-32], [x+16, y-8]], INK, 11);
+  line([[x-12, y-36], [x-2, y-70]], YEL, 20);
+  line([[x-1, y-66], [x+26, y-57]], YEL, 9);
+  circle(x+3, y-91, 14, '#e8b894');
+  g.fillStyle = YEL; g.beginPath(); g.arc(x+3, y-94, 17, Math.PI, Math.PI*2); g.fill();
+  rect(x+3, y-97, 23, 5, YEL, 2);
+}
+
+function elevatorSign(t) {
+  if (t < 1.4 || t > 5.2) return;
+  const x = BX[0];
+  const floor = Math.max(1, Math.round(track(t, [[1.4,18],[1.9,14],[2.2,14],[2.6,10],[3.0,10],[3.4,5],[3.7,5],[4.1,1],
+    [4.22,1],[4.52,18],[4.6,18],[4.9,1]])));
+  rect(x-84, 468, 72, 34, INK, 4);
+  text(t >= 4.1 && t < 4.22 ? '到了' : `${floor} 层`, x-48, 486, 21, YEL, 700);
+}
+
+function caption(t) {
+  const lines = [
+    [0,   1.4, '一趟送三单', INK],
+    [1.4, 3.3, '第一单，卡在等电梯', INK],
+    [3.3, 5.2, '人没动，三个钟都在走', INK],
+    [5.2, 6.9, '后面两单，出发时就已经晚了', INK],
+    [6.9, 99,  '一单卡住，后面全跟着晚', RED],
+  ];
+  const [a, , s, color] = lines.find(l => t >= l[0] && t < l[1]);
+  g.globalAlpha = a ? prog(t, a, a + .2) : 1;
+  text(s, 640, 691, 36, color, 700);
+  g.globalAlpha = 1;
+}
+
+function draw(t) {
+  rect(0, 0, 1280, 720, '#f4f1ea');
+  text('外卖为什么会晚？', 640, 54, 44, INK, 800);
+  road();
+  for (let i = 0; i < 3; i++) { building(i, t); clock(i, t); }
+  elevatorSign(t);
+  rider(t);
+  walker(t);
+  caption(t);
+  text('时间为示意', 1260, 24, 16, MUTE, 400, 'right');
+}
+
+// 网址后加 ?t=3 可以定格在第 3 秒
+const fixed = new URLSearchParams(location.search).get('t');
+if (fixed !== null) draw(Math.max(0, Math.min(DUR, +fixed || 0)));
+else {
+  let start = null;
+  draw(0);
+  requestAnimationFrame(function step(now) {
+    start ??= now;
+    const t = Math.min(DUR, (now - start) / 1000);
+    draw(t);
+    if (t < DUR) requestAnimationFrame(step);
+  });
+}
+</script>
+</body>
+</html>

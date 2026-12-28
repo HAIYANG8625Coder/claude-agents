@@ -928,8 +928,15 @@ Post file: x-assistant/yt-s2-ep13-post.md
 Video: avatar-video/videos/2026-12-21-agent-s2-ep13/renders/ep13-send.mp4 (8.6 MB, 720p copy of the render)
 Settings: not made for kids · AI use Yes · playlist 从零做企业级 Agent（第二季） · category Science & Technology · language Chinese (Simplified) · thumbnail auto
 
+## 2026-12-23 (Xiaohongshu) — 新加坡行业占比：钱往哪流，人往哪走
+Post file: x-assistant/xhs-sg-economy-a-post.md · video note, AI declaration 笔记含AI合成内容 · cover = first frame (hook) · scheduled Wed 2026-12-23 20:30 (note list shows 定时发布 2026/12/23 20:30, 审核中)
+Topics: #新加坡 #新加坡工作 #新加坡经济 #薪资 #数据分析 (all linked)
+Video: avatar-video/videos/2026-12-23-sg-economy-v2/renders/sg-economy-a-send.mp4 (6.2 MB, 720p copy of 2026-12-23-sg-economy-v2_2026-12-23_11-24-41.mp4)
+Style: video
+Slot: 20:30 Wed 2026-12-23 · Topic: other (Singapore economy/jobs)
+
 ## 2026-12-24 (Xiaohongshu) — 15分钟学会Claude Code小白版
-Post file: x-assistant/xhs-s3-topic1-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-24 20:30 (note list shows 定时发布 2026/12/24 20:30, 审核中) · pinned comments still to add once live
+Post file: x-assistant/xhs-s3-topic1-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-24 20:30 (note list shows 定时发布 2026/12/24 20:30, 审核中) · live 24 Dec, comments ①② + reply ③④ added 24 Dec; pin from the phone app
 Topics: #ClaudeCode #AI编程 #小白教程 #AI工具 #Agent (all linked; auto-linked campaign 独立开发者·报上Demo来 removed)
 Video: avatar-video/videos/2026-12-24-s3-topic1-full/renders/topic1-full.mp4 (30 MB original, picked by Michael)
 Style: video
@@ -942,7 +949,7 @@ Video: avatar-video/videos/2026-12-24-s3-topic1-full/renders/topic1-full.mp4 (or
 Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · custom thumbnail
 
 ## 2026-12-24 (Xiaohongshu) — Claude Code装好后，先做什么
-Post file: x-assistant/xhs-s3-topic1-short-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-24 21:30 (note list shows 定时发布 2026/12/24 21:30, 审核中) · pinned comment still to add once live
+Post file: x-assistant/xhs-s3-topic1-short-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-24 21:30 (note list shows 定时发布 2026/12/24 21:30, 审核中) · live 24 Dec, comment added 24 Dec; pin from the phone app
 Topics: #ClaudeCode #AI编程 #小白教程 #AI工具 #文件整理 (all linked; auto-linked campaign removed)
 Video: avatar-video/videos/2026-12-24-s3-topic1-short/renders/topic1-short.mp4 (5.0 MB, uploaded as claude-code-first-step.mp4)
 Style: video
@@ -953,3 +960,140 @@ Link: https://youtube.com/shorts/mPpviAaiLbg · scheduled for 2026-12-24 21:30 S
 Post file: x-assistant/yt-s3-topic1-short-post.md
 Video: avatar-video/videos/2026-12-24-s3-topic1-short/renders/topic1-short.mp4
 Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · thumbnail auto · description links the full lesson
+
+## 2026-12-25 (Xiaohongshu) — Excel直接求和，为什么多了一倍
+Post file: x-assistant/xhs-s3-topic2-short-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Fri 2026-12-25 21:30 (note list shows 定时发布 2026/12/25 21:30, 审核中) · pinned comment still to add once live
+Topics: #ClaudeCode #Excel #AI办公 #小白教程 #AI工具 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-24-s3-topic2-short/renders/excel-sum-short.mp4 (7.3 MB)
+Style: video
+Slot: 21:30 Fri 2026-12-25 · Topic: main (one hour after the full lesson)
+
+## 2026-12-25 (Xiaohongshu) — 5张乱Excel，变成一页老板报告
+Post file: x-assistant/xhs-s3-topic2-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Fri 2026-12-25 20:30 (note list shows 定时发布 2026/12/25 20:30, 审核中) · 4 comments still to add once live
+Topics: #ClaudeCode #Excel #AI办公 #小白教程 #AI工具 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-24-s3-topic2-full/renders/2026-12-24-s3-topic2-full.mp4 (31 MB original, uploaded as excel-report-lesson2.mp4)
+Style: video
+Slot: 20:30 Fri 2026-12-25 · Topic: main
+
+## 2026-12-25 (YouTube) — 5张乱 Excel，变成一页老板报告｜Claude Code 小白教程，不用写代码
+Link: https://youtu.be/kuJ6tLfVIzA · scheduled for 2026-12-25 20:30 SGT · video, 8:21
+Post file: x-assistant/yt-s3-topic2-post.md
+Video: avatar-video/videos/2026-12-24-s3-topic2-full/renders/2026-12-24-s3-topic2-full.mp4 (31 MB original)
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · custom thumbnail
+
+## 2026-12-25 (YouTube) — Excel 直接求和，为什么多了一倍？ #Shorts
+Link: https://youtube.com/shorts/236BCuLSQc0 · scheduled for 2026-12-25 21:30 SGT · Short, 1:07
+Post file: x-assistant/yt-s3-topic2-short-post.md
+Video: avatar-video/videos/2026-12-24-s3-topic2-short/renders/excel-sum-short.mp4 (7.3 MB)
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · thumbnail auto · description links the full lesson
+
+## 2026-12-25 (Xiaohongshu) — 用Claude做一棵专属圣诞树吧
+Post file: x-assistant/xhs-christmas-tree-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · posted Fri 2026-12-25 09:07, live after about 2 minutes of review · comments ①② + replies (skill, ③, ④) added 25 Dec; pin from the phone app
+Topics: #圣诞节 #圣诞树 #ClaudeCode #小白教程 #AI工具 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-25-christmas-tree/renders/2026-12-25-christmas-tree.mp4 (47 MB original, uploaded as christmas-tree.mp4)
+Style: video
+Slot: off-plan 09:07 Fri 2026-12-25 · Topic: main (Christmas special, "post it now")
+
+## 2026-12-25 (YouTube) — 用Claude做一棵专属圣诞树，发到网上 #Shorts
+Link: https://youtube.com/shorts/5rAIgy0MQfU · public since 2026-12-25 morning · Short, 2:54
+Post file: x-assistant/yt-christmas-tree-post.md
+Video: avatar-video/videos/2026-12-25-christmas-tree/renders/2026-12-25-christmas-tree.mp4 (47 MB original)
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · thumbnail auto · links in the description not clickable until the channel's one-time verification
+
+## 2026-12-28 (Xiaohongshu) — 租房合同签字前，先问AI这三句
+Post file: x-assistant/xhs-everyday1-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Mon 2026-12-28 20:30 (note list shows 定时发布 2026/12/28 20:30) · pinned comment still to add once live
+Topics: #租房 #租房合同 #新加坡租房 #AI工具 #小白教程 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-26-everyday-1-full/renders/2026-12-26-everyday-1-full.mp4
+Style: video
+Slot: 20:30 Mon 2026-12-28 · Topic: main
+
+## 2026-12-28 (YouTube) — 租房合同签字前，先问 AI 这三句｜看懂条款，找出对你不利的地方
+Link: https://youtu.be/-rDDOKjTEJA · scheduled for 2026-12-28 20:30 SGT · video, 2:56
+Post file: x-assistant/yt-everyday1-post.md
+Video: avatar-video/videos/2026-12-26-everyday-1-full/renders/2026-12-26-everyday-1-full.mp4
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · custom thumbnail
+
+## 2026-12-28 (Xiaohongshu) — 押金扣多少，房东一个人说了算？
+Post file: x-assistant/xhs-everyday1-short-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Mon 2026-12-28 21:30 (note list shows 定时发布 2026/12/28 21:30) · pinned comment still to add once live
+Topics: #租房 #租房合同 #新加坡租房 #AI工具 #小白教程 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-26-everyday-1-short/renders/2026-12-26-everyday-1-short.mp4
+Style: video
+Slot: 21:30 Mon 2026-12-28 · Topic: main (one hour after the full lesson)
+
+## 2026-12-28 (YouTube) — 押金扣多少，房东一个人说了算？签字前先问 AI 三句 #Shorts
+Link: https://youtube.com/shorts/l8aVQ3F0bzY · scheduled for 2026-12-28 21:30 SGT · Short, 1:07
+Post file: x-assistant/yt-everyday1-short-post.md
+Video: avatar-video/videos/2026-12-26-everyday-1-short/renders/2026-12-26-everyday-1-short.mp4
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · thumbnail auto · description links the full lesson
+
+## 2026-12-29 (Xiaohongshu) — 简历投了没回音？对着职位改一遍
+Post file: x-assistant/xhs-everyday2-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Tue 2026-12-29 20:30 (note list shows 定时发布 2026/12/29 20:30) · pinned comment still to add once live
+Topics: #简历 #求职 #找工作 #AI工具 #小白教程 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-26-everyday-2-full/renders/2026-12-26-everyday-2-full.mp4
+Style: video
+Slot: 20:30 Tue 2026-12-29 · Topic: main
+
+## 2026-12-29 (YouTube) — 简历投了没回音？对着职位改一遍｜三句话，不编一个字
+Link: https://youtu.be/8pLDZ0CClDc · scheduled for 2026-12-29 20:30 SGT · video, 2:17
+Post file: x-assistant/yt-everyday2-post.md
+Video: avatar-video/videos/2026-12-26-everyday-2-full/renders/2026-12-26-everyday-2-full.mp4
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · custom thumbnail
+
+## 2026-12-29 (Xiaohongshu) — 同一件事，简历写法差这么多
+Post file: x-assistant/xhs-everyday2-short-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Tue 2026-12-29 21:30 (note list shows 定时发布 2026/12/29 21:30) · pinned comment still to add once live
+Topics: #简历 #求职 #找工作 #AI工具 #小白教程 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-26-everyday-2-short/renders/2026-12-26-everyday-2-short.mp4
+Style: video
+Slot: 21:30 Tue 2026-12-29 · Topic: main (one hour after the full lesson)
+
+## 2026-12-29 (YouTube) — 同一件事，简历的两种写法，你会想面试哪一份？ #Shorts
+Link: https://youtube.com/shorts/Mr4YzJo-36Y · scheduled for 2026-12-29 21:30 SGT · Short, 1:09
+Post file: x-assistant/yt-everyday2-short-post.md
+Video: avatar-video/videos/2026-12-26-everyday-2-short/renders/2026-12-26-everyday-2-short.mp4
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · thumbnail auto · description links the full lesson
+
+## 2026-12-30 (Xiaohongshu) — 钱花哪了？找出忘掉的自动扣费
+Post file: x-assistant/xhs-everyday3-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Wed 2026-12-30 20:30 (note list shows 定时发布 2026/12/30 20:30) · pinned comment still to add once live
+Topics: #省钱 #账单 #自动续费 #AI工具 #小白教程 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-26-everyday-3-full/renders/2026-12-26-everyday-3-full.mp4
+Style: video
+Slot: 20:30 Wed 2026-12-30 · Topic: main
+
+## 2026-12-30 (YouTube) — 钱花哪了？三句话，找出忘掉的自动扣费
+Link: https://youtu.be/f13fJXdG488 · scheduled for 2026-12-30 20:30 SGT · video, 1:57
+Post file: x-assistant/yt-everyday3-post.md
+Video: avatar-video/videos/2026-12-26-everyday-3-full/renders/2026-12-26-everyday-3-full.mp4
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · custom thumbnail
+
+## 2026-12-30 (Xiaohongshu) — 健身房去一次，132新币？
+Post file: x-assistant/xhs-everyday3-short-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Wed 2026-12-30 21:30 (note list shows 定时发布 2026/12/30 21:30) · pinned comment still to add once live
+Topics: #省钱 #账单 #自动续费 #AI工具 #小白教程 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-26-everyday-3-short/renders/2026-12-26-everyday-3-short.mp4
+Style: video
+Slot: 21:30 Wed 2026-12-30 · Topic: main (one hour after the full lesson)
+
+## 2026-12-30 (YouTube) — 健身房去一次，132 新币？三句话查出忘掉的自动扣费 #Shorts
+Link: https://youtube.com/shorts/Lw8HB4s8QxQ · scheduled for 2026-12-30 21:30 SGT · Short, 1:04
+Post file: x-assistant/yt-everyday3-short-post.md
+Video: avatar-video/videos/2026-12-26-everyday-3-short/renders/2026-12-26-everyday-3-short.mp4
+Settings: not made for kids · AI use Yes · category Science & Technology · language Chinese (Simplified) · thumbnail auto · description links the full lesson
+
+## 2026-12-28 (Xiaohongshu) — 搬家改银行地址，我让Claude来填
+Post file: x-assistant/xhs-posb-address-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · published 2026-12-28 11:26, live · comment added 2026-12-28 about 12:57, he pins it on his phone
+Topics: #新加坡 #搬家 #星展银行 #改地址 #新加坡生活 #POSB #DBS #Claude #AI工具 #小白教程 (all linked; auto-linked campaign removed)
+Video: avatar-video/videos/2026-12-28-posb-address/renders/2026-12-28-posb-address.mp4
+Style: video
+Slot: off-plan (11:26 Mon 2026-12-28, Michael said post now) · Topic: other
+
+## 2026-12-31 (Xiaohongshu) — POSB免费儿童手表，这样申请
+Post file: x-assistant/xhs-smart-buddy-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Thu 2026-12-31 12:30 (note list shows 定时发布 2026/12/31 12:30) · pinned comment still to add once live
+Topics: #新加坡 #新加坡生活 #新加坡小学 #新加坡育儿 #POSB #星展银行 #儿童手表 #SmartBuddy #小一新生 #ClaudeCode (all linked; no campaign linked)
+Video: avatar-video/videos/2026-12-28-smart-buddy/renders/2026-12-28-smart-buddy.mp4
+Style: video
+Slot: 12:30 Thu 2026-12-31 · Topic: second (Singapore life)
+
+## 2026-12-31 (YouTube) — POSB 免费儿童手表，这样申请：谁能申请、要不要钱 #Shorts
+Link: https://youtube.com/shorts/n-TgAw4iEqc · scheduled for 2026-12-31 12:30 SGT · Short, 2:54
+Post file: x-assistant/yt-smart-buddy-post.md
+Video: avatar-video/videos/2026-12-28-smart-buddy/renders/2026-12-28-smart-buddy.mp4
+Settings: not made for kids · AI use Yes · category Education · language Chinese (Simplified) · custom thumbnail (cover/yt-short-cover.png)

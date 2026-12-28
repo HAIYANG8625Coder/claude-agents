@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>外卖为什么会晚</title>
+<style>
+  html,body{margin:0;background:#111;height:100%}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{width:1280px;height:720px;max-width:100vw;max-height:100vh;object-fit:contain;display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720" aria-label="外卖为什么会晚？骑手一趟送三单，第一单等电梯，后面两单就跟着晚。"></canvas>
+<script>
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const DUR = 8;
+const INK='#22303c', GREY='#8a949c', BG='#fbf6ec', RED='#e0483c', YEL='#ffc531', BLUE='#4a7fb5', GREEN='#3a9d6a';
+const FONT='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const lerp=(a,b,p)=>a+(b-a)*p;
+
+function rr(x,y,w,h,r,fill,stroke,lw){
+  g.beginPath(); g.roundRect(x,y,w,h,r);
+  if(fill){g.fillStyle=fill;g.fill();}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke();}
+}
+function text(s,x,y,size,color=INK,align='center',weight=600){
+  g.font=`${weight} ${size}px ${FONT}`; g.fillStyle=color; g.textAlign=align; g.textBaseline='middle';
+  g.fillText(s,x,y);
+}
+function line(x1,y1,x2,y2,color,lw,dash){
+  g.save(); g.strokeStyle=color; g.lineWidth=lw; g.lineCap='round'; if(dash) g.setLineDash(dash);
+  g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); g.restore();
+}
+function circle(x,y,r,fill){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=fill;g.fill();}
+
+/* ---- 时间轴：动画秒 -> 故事里的分钟 ---- */
+const KEYS=[[0,0],[.8,0],[1.6,4],[3.4,12],[4.2,14],[5.0,18],[5.4,20],[6.2,24],[6.6,26],[8,26]];
+function minuteAt(t){
+  for(let i=1;i<KEYS.length;i++){
+    const [a,ma]=KEYS[i-1],[b,mb]=KEYS[i];
+    if(t<=b) return lerp(ma,mb,prog(t,a,b));
+  }
+  return 26;
+}
+
+const GROUND=400;
+const STOPS=[390,760,1100];         // 三个送达点（车停的位置）
+const DONE=[4.2,5.4,6.6];           // 每单送到的时刻
+
+/* ---- 楼 ---- */
+function building(x,w,h,color,n,t){
+  rr(x,GROUND-h,w,h,[10,10,0,0],color);
+  const cols=Math.floor((w-20)/36), rows=Math.floor((h-60)/40);
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+    rr(x+16+c*36,GROUND-h+18+r*40,20,22,3,'#fff9');
+  rr(x+w/2-18,GROUND-42,36,42,[6,6,0,0],'#6b5a4a');
+  // 顾客门牌
+  const done=t>=DONE[n-1];
+  const cx=x+w/2, cy=GROUND-h-30;
+  circle(cx,cy,21,done?RED:'#fff');
+  g.strokeStyle=done?RED:INK; g.lineWidth=3; g.beginPath(); g.arc(cx,cy,21,0,7); g.stroke();
+  text(String(n),cx,cy+1,24,done?'#fff':INK);
+  if(done){
+    const p=ease(prog(t,DONE[n-1],DONE[n-1]+.25));
+    g.save(); g.translate(cx-30,cy); g.scale(p,p);
+    rr(-118,-19,118,38,19,RED); text('晚 6 分钟',-59,1,20,'#fff');
+    g.restore();
+  }
+}
+
+/* ---- 第一栋楼：带电梯 ---- */
+function elevatorBuilding(t){
+  const x=420,w=170,h=250,top=GROUND-h;
+  building(x,w,h,'#9db4c7',1,t);
+  // 盖掉中间的窗和门，画电梯井
+  const sx=x+55,sw=60;
+  rr(sx-6,top+10,sw+12,h-10,4,'#54687a');
+  rr(sx,top+16,sw,h-18,2,'#31414f');
+  const bottom=GROUND-62, high=top+20;
+  let cy, floor;
+  if(t<3.4){
+    // 下行：走走停停
+    const steps=[[0,0],[1.6,0],[2.0,.34],[2.35,.34],[2.7,.67],[3.0,.67],[3.35,1],[3.4,1]];
+    let p=1;
+    for(let i=1;i<steps.length;i++) if(t<=steps[i][0]){
+      p=lerp(steps[i-1][1],steps[i][1],ease(prog(t,steps[i-1][0],steps[i][0]))); break;
+    }
+    cy=lerp(high,bottom,p); floor=Math.round(lerp(18,1,p));
+  }else{
+    const p=ease(prog(t,3.55,4.15));
+    cy=lerp(bottom,top+70,p); floor=Math.round(lerp(1,12,p));
+  }
+  line(sx+sw/2,top+16,sx+sw/2,cy,'#aab6c0',2);
+  rr(sx+3,cy,sw-6,60,4,'#e8edf1',INK,2);
+  if(t>=3.4) person(sx+sw/2,cy+57,.62);
+  // 楼层显示
+  rr(sx+sw+8,GROUND-92,44,28,5,'#111');
+  text((t<3.4?'▼ ':'▲ ')+floor+'F',sx+sw+30,GROUND-77,13,'#ff8a5c');
+}
+
+function person(x,y,s){
+  g.save(); g.translate(x,y); g.scale(s,s);
+  line(-7,-24,-9,0,INK,8); line(7,-24,9,0,INK,8);
+  rr(-15,-62,30,42,10,YEL);
+  circle(0,-74,13,'#f2c39b');
+  g.fillStyle=YEL; g.beginPath(); g.arc(0,-78,16,Math.PI,0); g.fill();
+  g.restore();
+}
+
+/* ---- 电动车与骑手 ---- */
+function rider(x,t,moving,onBike){
+  const y=GROUND+(moving?Math.sin(t*40)*1.5:0);
+  for(const wx of [-38,40]){
+    circle(x+wx,y-15,17,INK); circle(x+wx,y-15,6,'#cfd6dc');
+  }
+  rr(x-42,y-42,76,18,9,BLUE);
+  line(x+28,y-36,x+40,y-16,INK,6);
+  line(x+38,y-30,x+27,y-72,INK,6);
+  line(x+18,y-74,x+34,y-72,INK,6);
+  // 餐箱里剩下的单
+  rr(x-72,y-84,48,42,7,YEL,INK,3);
+  let k=0;
+  for(let i=0;i<3;i++){
+    if(t>=(i===0?1.7:DONE[i]-.2)) continue;
+    const late = i>0 && t>2.4;
+    const by=y-112-k*28;
+    rr(x-66,by,36,25,5,late?RED:'#fff',INK,2.5);
+    text(String(i+1),x-48,by+13,18,late?'#fff':INK);
+    k++;
+  }
+  if(onBike){
+    line(x-6,y-46,x+16,y-40,INK,9); line(x+16,y-40,x+20,y-24,INK,9);
+    line(x-6,y-48,x+2,y-82,YEL,22);
+    line(x+1,y-76,x+24,y-72,YEL,9);
+    circle(x+5,y-98,12,'#f2c39b');
+    g.fillStyle=YEL; g.beginPath(); g.arc(x+5,y-102,15,Math.PI,0); g.fill();
+  }
+  if(moving) for(let i=0;i<3;i++) line(x-90-i*8,y-60+i*18,x-118-i*8,y-60+i*18,'#b9c0c5',4);
+}
+
+/* ---- 下方对比时间轴 ---- */
+const X0=190, PX=37.5, mx=m=>X0+m*PX;
+function seg(a,b,y,color,label,fg='#fff'){
+  if(b<=a) return;
+  const w=(b-a)*PX-3;
+  rr(mx(a),y,w,40,7,color);
+  if(label && w>g.measureText(label).width+8) text(label,mx(a)+w/2,y+21,18,fg);
+}
+function timeline(t){
+  const m=minuteAt(t), intro=ease(prog(t,.1,.7));
+  text('原计划',X0-24,500,22,GREY,'right');
+  text('实际',X0-24,590,22,INK,'right');
+  // 原计划
+  g.save(); g.beginPath(); g.rect(0,440,lerp(X0,1280,intro),240); g.clip();
+  for(let i=0;i<3;i++){
+    const s=i*6;
+    seg(s,s+4,480,'#d5dade','路上',INK);
+    seg(s+4,s+6,480,'#aeb7be','送'+(i+1));
+  }
+  g.restore();
+  // 实际
+  rr(mx(0),570,26*PX,40,7,'#eee6d6');
+  const part=(a,b,color,label,fg)=>{ if(m>a) seg(a,Math.min(b,m),570,color,label,fg); };
+  part(0,4,BLUE,'路上');
+  part(4,12,RED,'等电梯 +8 分钟');
+  part(12,14,GREEN,'送1');
+  part(14,18,BLUE,'路上');
+  part(18,20,GREEN,'送2');
+  part(20,24,BLUE,'路上');
+  part(24,26,GREEN,'送3');
+  // 原定送达时间 -> 实际送达时间
+  for(let i=0;i<3;i++){
+    const planned=6+i*6, actual=planned+8;
+    if(t>=DONE[i]){
+      const p=ease(prog(t,DONE[i],DONE[i]+.3));
+      const x1=mx(planned-1), x2=lerp(x1,mx(actual-1),p), y2=lerp(522,564,p);
+      line(x1,522,x2,y2,RED,3,[7,6]);
+      circle(x2,y2,5,RED);
+    }
+  }
+  if(t>.8 && t<6.8) line(mx(m),564,mx(m),618,INK,3);
+}
+
+function draw(t){
+  g.fillStyle=BG; g.fillRect(0,0,1280,720);
+  text('外卖为什么会晚？',60,62,46,INK,'left',800);
+  g.globalAlpha=prog(t,.3,.7);
+  text('骑手一趟送三单',62,112,26,GREY,'left');
+  g.globalAlpha=1;
+
+  line(40,GROUND+1,1240,GROUND+1,'#c9bda5',4);
+  // 取餐店
+  rr(40,GROUND-92,104,92,[8,8,0,0],'#e9c9a0');
+  rr(34,GROUND-104,116,24,8,'#c8734a');
+  text('取餐',92,GROUND-55,22);
+  elevatorBuilding(t);
+  building(790,140,170,'#b9c9a8',2,t);
+  building(1130,110,190,'#d3b8c4',3,t);
+
+  // 车的位置
+  let x=200, moving=false;
+  const ride=(a,b,from,to)=>{ if(t>=a){ x=lerp(from,to,ease(prog(t,a,b))); moving=t<b; } };
+  ride(.8,1.6,200,STOPS[0]-30);
+  ride(4.2,5.0,STOPS[0]-30,STOPS[1]-30);
+  ride(5.4,6.2,STOPS[1]-30,STOPS[2]-80);
+  const away = t>=1.7 && t<4.2;
+  rider(x,t,moving,!away);
+  // 步行进楼等电梯
+  if(t>=1.7 && t<3.4) person(lerp(x,458,ease(prog(t,1.7,2.1))),GROUND,.85);
+
+  // 等待气泡
+  if(t>=2.1 && t<3.5){
+    rr(236,190,164,52,14,'#fff',RED,3);
+    text('等电梯…',318,217,26,RED);
+  }
+  timeline(t);
+
+  // 结论
+  const p=ease(prog(t,6.8,7.4));
+  if(p>0){
+    g.globalAlpha=p;
+    const y=lerp(690,672,p);
+    rr(240,y-32,800,64,32,INK);
+    g.font=`700 30px ${FONT}`;
+    text('第一单等电梯，后面两单就跟着晚',640,y+1,30,'#fff','center',700);
+    g.globalAlpha=1;
+  }
+  g.globalAlpha=prog(t,.5,.9);
+  text('时间为示意',1220,452,15,GREY,'right',400);
+  g.globalAlpha=1;
+}
+
+// 调试用：index.html?t=3 可定格在第 3 秒
+const fixed=new URLSearchParams(location.search).get('t');
+if(fixed!==null) draw(clamp(+fixed,0,DUR));
+else{
+  let start=null;
+  draw(0);
+  requestAnimationFrame(function tick(now){
+    start??=now;
+    const t=Math.min((now-start)/1000,DUR);
+    draw(t);
+    if(t<DUR) requestAnimationFrame(tick);
+  });
+}
+</script>
+</body>
+</html>

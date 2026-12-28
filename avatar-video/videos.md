@@ -2,6 +2,22 @@
 
 Every video made with `/avatar-video`. The scripter reads this to avoid repeats; the last line of each entry says what to improve next time.
 
+## 2026-12-27 · 不会写代码，也能做个分账小工具 · bun style (preset N) · 16:9 · APPROVED 28 Dec, not posted
+- Folder videos/2026-12-27-claude-code-demo-v2, 2:17, one HeyGen take at pace 0.92; silent version in v1-silent/. Demo source: series/claude-code-demo-split-bill.
+- Vertical 9:16 version from the same voice: videos/2026-12-28-claude-code-demo-vertical (made with template-bun), waiting for his review.
+- Next time: start from template-bun; the first 35 s had fixed times and had to be retimed by hand.
+
+## 2026-12-27 · AI 帮你解决一件事 1-3 (租房合同, 简历, 自动扣费) · 16:9 + 9:16 · all scheduled 28-30 Dec, YouTube + Xiaohongshu
+- Source: series/everyday-ai (README has the state). Folders videos/2026-12-26-everyday-<1|2|3>-<full|short>.
+- Rendered with voice, waiting for his listen: 2 full (2:17), 3 full (1:57), shorts 1, 2, 3 (1:04-1:09). Voice cost 13 HeyGen credits.
+- 1 full (2:56): 19 cards with his real Claude app recording, cards approved 2026-12-27, voiced and rendered, waiting for his listen.
+- Next time: record only the chat area; a full-screen take shows the sidebar, name and folder names, and had to be cropped.
+
+## 2026-12-26 · 搬家日 vlog · 9:16 · v2 with voice, waiting for review
+- Folder videos/2026-12-26-moving-day (build.py → index.html): 5 photos, 10 camera moves, Chinese captions, 30 s, no voice. Music: ukulele loop (80 bpm), every cut on the 0.75 s beat.
+- Private details in the photos (address, plate, phone number, bystanders' faces) blurred before the edit. Render: renders/moving-day-v1.mp4.
+- v2 (2026-12-26): script approved, voiced in one HeyGen take at pace 0.92, 0.7 s pause added after 车来了, scenes and captions re-timed to the words, music ducked. 31.6 s, peak -3.5 dB. Render: renders/moving-day-v2.mp4; v1 source in v1-no-voice/. Waiting for his listen.
+
 ## 2026-12-11 · 看懂AI 第1集：大模型 (one video per concept) · 9:16 · silent preview, waiting for review
 - Michael wants one short video per concept, deeper than the 10-in-1 short. Scripts for all 10: videos/2026-12-11-ai-top10/SERIES-SCRIPTS.md (7 scenes each: hook, everyday picture, how it works, real example, misunderstanding, summary, next episode).
 - Ep 1 sample: videos/2026-12-11-ai-ep01-llm, flash-card look (blue), 88 s with placeholder timing, renders/ep01-llm-preview-no-voice(-small).mp4.
@@ -572,5 +588,23 @@ Source: AMD official blog, 18 Dec 2026 (7 real screenshots with yellow highlight
 Voice: one HeyGen take (server picked heygen-voice-1), slow_take 0.92. Render: renders/amd-deepseek-local-v1.mp4. QA: peak -1.5 dB, length OK, no gaps.
 Script approved ("make one"); cards approved from the no-voice preview ("Yes and make it").
 
+## 2026-12-23 — 新加坡行业占比：钱从哪来，十年变化 (v1, waiting for Michael's verdict)
+Platform: none chosen yet · 9:16 · voice-video, plain cards · Length: 152.4 s · Folder: videos/2026-12-22-sg-economy (build.py + ../_sg_common.py)
+Data: SingStat GDP tables, MOM Labour Force 2025 and employment tables; research/sg-economy-jobs-2025.md. Script: series/SG-ECONOMY-A-SCRIPT.md.
+Voice: one HeyGen take (heygen-voice-1, 139.9 s), slow_take 0.92. Render: renders/2026-12-22-sg-economy_2026-12-23_01-00-12.mp4 (35 MB). QA: peak -1.5 dB, length OK, two pauses over 0.7 s (16 s, 105 s).
+Script and cards approved ("Ok" 22 Dec). Do not rerun build.py without sync.py --push after it (it rewrites the sync block).
+
+## 2026-12-23 — 新加坡工作Top10：人数、薪水、空缺 (v1, waiting for Michael's verdict)
+Platform: none chosen yet · 9:16 · voice-video, plain cards · Length: 178.7 s · Folder: videos/2026-12-22-sg-jobs-top10
+Data: MOM Labour Force 2025 table D8, Occupational Wage Survey June 2025, vacancy workbook Sep 2025. Script: series/SG-ECONOMY-B-SCRIPT.md.
+Voice: one HeyGen take (heygen-voice-1, 163.9 s), slow_take 0.92. Render: renders/2026-12-22-sg-jobs-top10_2026-12-23_01-01-51.mp4 (37 MB). QA: peak -1.5 dB, length OK, no gaps.
+
+## 2026-12-23 — 新加坡行业占比 v2 (钱往哪流，人往哪走)
+Folder: avatar-video/videos/2026-12-23-sg-economy-v2/ · 2:35 · 12 scenes, includes 3 yearly charts 2015–2025 · render renders/2026-12-23-sg-economy-v2_2026-12-23_11-24-41.mp4 · QA ok (peak −1.5 dB, no long silences) · APPROVED by Michael 2026-12-23 ("looks good"); not posted yet
 - 2026-12-24 · Claude Code 小白教程 第 1 集「15分钟学会Claude Code小白版」 · 16:9 · 8:33 · `videos/2026-12-24-s3-topic1-full/` (cards `content.py`, build `build.py`, render `render.sh`) · one HeyGen take per chapter, pace 0.92, 行代码 voiced as 航代码 · demo facts: `series/claude-code-beginner/topic1/runs/run2` · render `renders/topic1-full.mp4` · app recording clips added (`clips.sh`), v1 without them kept as `renders/topic1-full-v1.mp4` · APPROVED by Michael 2026-12-24 (video, covers, post texts) · scheduled 2026-12-24 20:30 on XHS + YouTube (https://youtu.be/GAjcOyLJvSw)
 - 2026-12-24 · `videos/2026-12-24-s3-topic1-short/` · series 3 topic 1 short 「Claude Code装好后，先做什么」, 9:16, 64 s, cloned voice (one take, pace 0.92), cards from `cards.py`, timed by `build.py`, one real app clip on card 6 · render `renders/topic1-short.mp4` · script and cards approved 2026-12-24, video APPROVED 2026-12-24 · cover and post texts approved · scheduled 2026-12-24 21:30 on XHS + YouTube (https://youtube.com/shorts/mPpviAaiLbg)
+- 2026-12-24 · `videos/2026-12-24-s3-topic2-full/` · series 3 lesson 2 「5张乱Excel，变成一页老板报告」, 16:9, 8:21, cloned voice (one take per chapter, pace 0.92), 34 cards from `content.py`, no app recording · demo facts: `series/claude-code-beginner/topic2-excel/runs/run2` · APPROVED by Michael 2026-12-24 (video, covers, post texts) · scheduled 2026-12-25 20:30 on XHS + YouTube (https://youtu.be/kuJ6tLfVIzA)
+- 2026-12-24 · `videos/2026-12-24-s3-topic2-short/` · series 3 lesson 2 short 「Excel直接求和，为什么多了一倍」, 9:16, 67 s, cloned voice (one take, pace 0.92), 8 cards · APPROVED by Michael 2026-12-24 · scheduled 2026-12-25 21:30 on XHS + YouTube (https://youtube.com/shorts/236BCuLSQc0)
+- 2026-12-25 · `videos/2026-12-25-christmas-tree/` · Christmas special 「用Claude做一棵专属圣诞树吧」, 9:16, 2:54, cloned voice (one take, pace 0.92), 14 cards plus a 20 s full-screen demo with the page music (`finish.py`, run after `render.sh`) · demo facts: `series/claude-code-beginner/christmas-tree/runs` · APPROVED by Michael 2026-12-25 ("post it now") · posted 2026-12-25 on XHS (09:07) + YouTube (https://youtube.com/shorts/5rAIgy0MQfU)
+- 2026-12-28 · `videos/2026-12-28-posb-address/` · 「搬家改银行地址，我让Claude来填」, 9:16, 1:52, bun style (template-bun), cloned voice (one take, pace 0.92) · facts: one real run on 2026-12-28, bank screens drawn, invented address · script and pictures approved 2026-12-28 · voiced video, cover and post texts (`x-assistant/xhs-posb-address-post.md`, `yt-posb-address-post.md`) approved · posted on Xiaohongshu 2026-12-28 11:26 · YouTube NOT posted
+- 2026-12-28 · `videos/2026-12-28-smart-buddy/` · 「POSB 免费儿童手表，这样申请」, 9:16, bun style (template-bun) · facts from posb.com.sg and the official watch guide, read 2026-12-28, plus one real application (pending) · v1 voiced at 2:22; v2 adds the Claude Code part and fixes 嘀 (first tone) · v2 voiced 2026-12-28, 2:54 (first voice kept in .v1) · approved · scheduled for 2026-12-31 12:30 on Xiaohongshu + YouTube (https://youtube.com/shorts/n-TgAw4iEqc)

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅行打包清单</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --text:#222; --muted:#777; --line:#e4e0d8; --accent:#1f7a68; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161817; --card:#202322; --text:#eee; --muted:#999; --line:#333836; --accent:#4cc2a8; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 16px; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:560px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:1.6rem; }
+  h2 { margin:0 0 8px; font-size:1rem; }
+  progress { width:100%; height:10px; accent-color:var(--accent); }
+  #status { color:var(--muted); margin:0 0 16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  ul { list-style:none; margin:0; padding:0; }
+  li { display:flex; align-items:center; gap:8px; border-top:1px solid var(--line); }
+  li:first-child { border-top:0; }
+  label { flex:1; display:flex; gap:10px; align-items:center; padding:8px 0; cursor:pointer; overflow-wrap:anywhere; }
+  input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--accent); }
+  input:checked + span { color:var(--muted); text-decoration:line-through; }
+  form { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  input[type=text], select, button { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); }
+  input[type=text] { flex:1; min-width:140px; }
+  button { cursor:pointer; }
+  .del { border:0; background:none; color:var(--muted); }
+  .actions { display:flex; gap:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>旅行打包清单</h1>
+  <progress id="bar" value="0" max="1" aria-label="打包进度"></progress>
+  <p id="status"></p>
+  <form id="add">
+    <input type="text" id="name" placeholder="添加物品…" aria-label="物品名称" required>
+    <select id="cat" aria-label="分类"></select>
+    <button>添加</button>
+  </form>
+  <div id="list"></div>
+  <div class="actions">
+    <button id="uncheck">取消全部勾选</button>
+    <button id="reset">恢复默认清单</button>
+  </div>
+</main>
+<script>
+  const KEY = 'packing-list-v1';
+  const DEFAULTS = {
+    '证件与钱': ['身份证 / 护照', '机票 / 车票', '银行卡与现金', '酒店订单'],
+    '衣物': ['上衣', '裤子', '内衣和袜子', '外套', '睡衣', '舒适的鞋'],
+    '洗护用品': ['牙刷牙膏', '洗面奶', '防晒霜', '毛巾'],
+    '电子产品': ['手机充电器', '充电宝', '耳机', '转换插头'],
+    '药品与其他': ['常用药', '创可贴', '雨伞', '水杯']
+  };
+  const fresh = () => Object.entries(DEFAULTS).flatMap(([cat, names]) =>
+    names.map(name => ({ cat, name, done: false })));
+
+  let items;
+  try { items = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (!Array.isArray(items)) items = fresh();
+
+  const $ = id => document.getElementById(id);
+  const el = (tag, props) => Object.assign(document.createElement(tag), props);
+
+  for (const c of Object.keys(DEFAULTS)) $('cat').append(el('option', { textContent: c }));
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+  }
+
+  function progress() {
+    const done = items.filter(i => i.done).length;
+    $('bar').max = items.length || 1;
+    $('bar').value = done;
+    $('status').textContent = items.length && done === items.length
+      ? '全部打包完成，出发吧！'
+      : `已打包 ${done} / ${items.length}`;
+  }
+
+  function render() {
+    $('list').replaceChildren();
+    for (const cat of Object.keys(DEFAULTS)) {
+      const group = items.filter(i => i.cat === cat);
+      if (!group.length) continue;
+      const ul = el('ul');
+      for (const item of group) {
+        const box = el('input', { type: 'checkbox', checked: item.done });
+        box.onchange = () => { item.done = box.checked; save(); progress(); };
+        const label = el('label');
+        label.append(box, el('span', { textContent: item.name }));
+        const del = el('button', { className: 'del', textContent: '✕', ariaLabel: `删除 ${item.name}` });
+        del.onclick = () => { items.splice(items.indexOf(item), 1); save(); render(); };
+        const li = el('li');
+        li.append(label, del);
+        ul.append(li);
+      }
+      const section = el('section');
+      section.append(el('h2', { textContent: cat }), ul);
+      $('list').append(section);
+    }
+    progress();
+  }
+
+  $('add').onsubmit = e => {
+    e.preventDefault();
+    const name = $('name').value.trim();
+    if (!name) return;
+    items.push({ cat: $('cat').value, name, done: false });
+    $('name').value = '';
+    save(); render();
+  };
+  $('uncheck').onclick = () => { items.forEach(i => i.done = false); save(); render(); };
+  $('reset').onclick = () => {
+    if (!confirm('恢复默认清单？自己添加和删除过的改动会丢失。')) return;
+    items = fresh(); save(); render();
+  };
+
+  render();
+</script>
+</body>
+</html>

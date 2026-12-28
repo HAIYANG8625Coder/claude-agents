@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>外卖为什么会晚</title>
+<style>
+  html, body { margin: 0; background: #FFF7E8; }
+  canvas { display: block; margin: 0 auto; width: 1280px; height: 720px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720" role="img"
+  aria-label="外卖为什么会晚？骑手一趟送三单，第一单等电梯，后面两单就跟着晚。"></canvas>
+<script>
+(() => {
+  const W = 1280, H = 720, DURATION = 8;
+  const cv = document.getElementById('c');
+  const g = cv.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr;
+
+  const INK = '#2B2D42', MUTED = '#8D8A83', YELLOW = '#FFC531', RED = '#E5484D';
+  const COLORS = ['#FF8A3D', '#3D9BE9', '#43B581'];
+  const FONT = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  const fade = (t, start, len = .35) => clamp((t - start) / len);
+
+  // 动画时间（秒） → 故事时间（分钟，示意值）
+  const KEYS = [[0, 0], [1.1, 0], [2.1, 6], [4.6, 18], [5.6, 26], [6.6, 34], [8, 34]];
+  function minuteAt(t) {
+    for (let i = 1; i < KEYS.length; i++) {
+      const [t0, m0] = KEYS[i - 1], [t1, m1] = KEYS[i];
+      if (t <= t1) return lerp(m0, m1, clamp((t - t0) / (t1 - t0)));
+    }
+    return 34;
+  }
+
+  const PLAN = [10, 18, 26];        // 原计划送达
+  const DOOR = [390, 720, 1050];    // 三栋楼门口
+  const STORE = 150;
+
+  function riderX(m) {
+    if (m <= 6)  return lerp(STORE, DOOR[0], ease(m / 6));
+    if (m <= 18) return DOOR[0];
+    if (m <= 26) return lerp(DOOR[0], DOOR[1], ease((m - 18) / 8));
+    return lerp(DOOR[1], DOOR[2], ease((m - 26) / 8));
+  }
+
+  function rr(x, y, w, h, r, fill, stroke, lw = 3) {
+    g.beginPath(); g.roundRect(x, y, w, h, r);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+  }
+  function text(s, x, y, size, color = INK, align = 'center', weight = 600) {
+    g.font = `${weight} ${size}px ${FONT}`;
+    g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle';
+    g.fillText(s, x, y);
+  }
+  function circle(x, y, r, fill, stroke, lw = 3) {
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+  }
+  function line(x1, y1, x2, y2, color, lw, dash = []) {
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2);
+    g.strokeStyle = color; g.lineWidth = lw; g.lineCap = 'round';
+    g.setLineDash(dash); g.stroke(); g.setLineDash([]);
+  }
+
+  function store() {
+    rr(45, 270, 130, 130, 8, '#fff', INK);
+    rr(35, 250, 150, 36, 8, YELLOW, INK);
+    text('商家', 110, 269, 22);
+    rr(90, 330, 40, 70, 4, '#F1E6D0', INK);
+  }
+
+  function building(i, m) {
+    const x = DOOR[i] + 45, y = 180, w = 130, h = 220;
+    const done = m >= PLAN[i] + 8;
+    rr(x, y, w, h, 8, '#fff', INK);
+    for (let r = 0; r < 4; r++)
+      for (let c = 0; c < 2; c++)
+        rr(x + 14 + c * 36, y + 18 + r * 40, 24, 24, 3, done ? '#FFE08A' : '#DCE8F2');
+    rr(x + 16, y + 180, 34, 40, 3, '#F1E6D0', INK);
+
+    // 电梯井
+    const sx = x + 90;
+    rr(sx, y + 12, 28, 200, 4, '#EDEAE3', INK, 2);
+    let cy = y + 184;
+    if (i === 0) {
+      // 轿厢先停在高层，慢慢下来，再把人送上去
+      let floor;
+      if (m < 6) floor = 6;
+      else if (m < 14) floor = 6 - 5 * (m - 6) / 8;
+      else floor = 1 + 4 * clamp((m - 14) / 4);
+      cy = y + 184 - (floor - 1) * 34;
+      rr(sx - 2, y - 34, 32, 28, 5, INK);
+      text(String(Math.round(floor)), sx + 14, y - 19, 19, YELLOW);
+    }
+    rr(sx + 3, cy, 22, 24, 3, i === 0 ? RED : '#B9B5AC');
+
+    circle(x + 45, y - 22, 19, done ? COLORS[i] : '#fff', COLORS[i], 4);
+    text(done ? '✓' : String(i + 1), x + 45, y - 21, 21, done ? '#fff' : COLORS[i], 'center', 800);
+  }
+
+  function wheel(x, y, spin) {
+    circle(x, y, 16, INK);
+    circle(x, y, 6, '#fff');
+    line(x, y, x + Math.cos(spin) * 12, y + Math.sin(spin) * 12, '#fff', 2);
+  }
+
+  function rider(x, m) {
+    const y = 410, spin = x / 12;
+    // 背后的三单，送一单少一个
+    const left = [0, 1, 2].filter(i => m < PLAN[i] + 8);
+    left.slice().reverse().forEach((i, k) => {
+      const by = y - 68 - k * 26;
+      rr(x - 52, by, 36, 25, 4, COLORS[i], INK, 2);
+      text(String(i + 1), x - 34, by + 13, 17, '#fff', 'center', 800);
+    });
+    rr(x - 52, y - 42, 66, 20, 8, YELLOW, INK);
+    line(x + 14, y - 26, x + 34, y - 8, INK, 7);
+    line(x + 34, y - 8, x + 22, y - 62, INK, 5);
+    line(x + 14, y - 62, x + 32, y - 62, INK, 5);
+    line(x - 6, y - 44, x + 12, y - 26, INK, 9);          // 腿
+    line(x - 8, y - 46, x - 2, y - 76, '#F2A900', 17);    // 身体
+    line(x - 2, y - 72, x + 20, y - 62, '#F2A900', 8);    // 手臂
+    circle(x + 1, y - 93, 14, '#F6CBA0', INK, 2);
+    g.beginPath(); g.arc(x + 1, y - 96, 17, Math.PI, 0); g.closePath();
+    g.fillStyle = YELLOW; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    wheel(x - 34, y - 14, spin);
+    wheel(x + 36, y - 14, spin);
+  }
+
+  function bubble(t, m) {
+    const a = Math.min(fade(t, 2.15, .25), 1 - fade(t, 4.8, .25));
+    if (a <= 0) return;
+    g.save(); g.globalAlpha = a;
+    const late = Math.max(0, Math.round(m - 10));
+    rr(220, 170, 190, 82, 16, '#fff', late ? RED : INK, 4);
+    g.beginPath(); g.moveTo(356, 250); g.lineTo(385, 282); g.lineTo(388, 250);
+    g.fillStyle = '#fff'; g.fill();
+    g.strokeStyle = late ? RED : INK; g.lineWidth = 4; g.stroke();
+    text('等电梯' + '.'.repeat(1 + Math.floor(t * 4) % 3), 315, 196, 27);
+    text(late ? `超时 ${late} 分钟` : '电梯还没下来', 315, 229, 22, late ? RED : MUTED);
+    g.restore();
+  }
+
+  const AX0 = 190, AX1 = 1090;
+  const tx = m => lerp(AX0, AX1, m / 36);
+
+  function timeline(t, m) {
+    g.save(); g.globalAlpha = fade(t, .7);
+    rr(40, 438, 1200, 204, 18, '#fff', '#EADFC8', 2);
+    text('送达时间（示意）', 66, 460, 17, MUTED, 'left', 500);
+    circle(930, 460, 7, '#fff', INK, 2.5);
+    text('原计划', 944, 461, 17, MUTED, 'left', 500);
+    line(1030, 460, 1056, 460, RED, 10);
+    text('晚出来的时间', 1070, 461, 17, MUTED, 'left', 500);
+
+    const slip = clamp(m - 10, 0, 8);   // 第一单拖出的时间，原样传给后两单
+    PLAN.forEach((p, i) => {
+      const y = 500 + i * 48, eta = p + slip;
+      text(`第 ${i + 1} 单`, 120, y, 23, COLORS[i], 'center', 800);
+      line(AX0, y, AX1, y, '#F0ECE3', 12);
+      if (slip > 0) line(tx(p), y, tx(eta), y, '#F7B9BB', 12);
+      const now = Math.min(m, eta);
+      if (now > 0) line(AX0, y, tx(Math.min(now, p)), y, COLORS[i], 12);
+      if (now > p) line(tx(p), y, tx(now), y, RED, 12);
+      circle(tx(p), y, 9, '#fff', INK, 3);
+      circle(tx(eta), y, 11, m >= eta ? COLORS[i] : '#fff', COLORS[i], 4);
+      if (slip >= .5) text(`晚 ${Math.round(slip)} 分`, tx(eta) + 22, y + 1, 21, RED, 'left', 800);
+    });
+    if (m > 0 && m < 34) line(tx(m), 480, tx(m), 614, INK, 2, [4, 5]);
+    g.restore();
+  }
+
+  function title(t) {
+    g.save();
+    g.globalAlpha = fade(t, 0);
+    const dy = (1 - ease(fade(t, 0, .5))) * 20;
+    text('外卖为什么会晚？', W / 2, 62 + dy, 52, INK, 'center', 800);
+    g.restore();
+  }
+
+  function caption(t) {
+    const items = [
+      [.7,  2.1, '骑手一趟送三单'],
+      [2.1, 4.6, '第一单，卡在了等电梯'],
+      [4.6, 6.5, '后面两单，只能跟着往后推'],
+      [6.5, 99,  '第一单等电梯，后面两单就跟着晚。'],
+    ];
+    for (const [a, b, s] of items) {
+      if (t < a || t >= b) continue;
+      const k = fade(t, a, .3), last = b === 99;
+      g.save(); g.globalAlpha = k;
+      if (last) {
+        g.font = `800 36px ${FONT}`;
+        const w = g.measureText(s).width + 64;
+        rr((W - w) / 2, 652, w, 58, 29, INK);
+        text(s, W / 2, 682, 36, YELLOW, 'center', 800);
+      } else {
+        text(s, W / 2, 682 + (1 - k) * 10, 32);
+      }
+      g.restore();
+    }
+  }
+
+  function draw(t) {
+    const m = minuteAt(t);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#FFF7E8'; g.fillRect(0, 0, W, H);
+    title(t);
+    line(30, 405, 1250, 405, INK, 5);
+    line(50, 420, 1230, 420, '#D8CDB5', 3, [22, 18]);
+    store();
+    [0, 1, 2].forEach(i => building(i, m));
+    rider(riderX(m), m);
+    bubble(t, m);
+    timeline(t, m);
+    caption(t);
+  }
+
+  // index.html?t=3.5 可定格在某一秒，方便检查画面
+  const fixed = new URLSearchParams(location.search).get('t');
+  if (fixed !== null) { draw(clamp(Number(fixed) || 0, 0, DURATION)); return; }
+
+  let start = null;
+  function frame(now) {
+    if (start === null) start = now;
+    const t = Math.min((now - start) / 1000, DURATION);
+    draw(t);
+    if (t < DURATION) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

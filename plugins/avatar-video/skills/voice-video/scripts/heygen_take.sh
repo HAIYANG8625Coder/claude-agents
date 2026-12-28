@@ -23,6 +23,7 @@ VLANG=${VOICE_LANG:-$(python3 -I -c 'import json,re,sys;print("zh" if re.search(
 echo "voice language: $VLANG"
 D="$V/.voice-heygen-full"; mkdir -p "$D"; rm -f "$D/full.raw" "$D/words.json"
 TXT=$(python3 -I -c 'import json,re,sys;print((" " if sys.argv[2]!="zh" else "").join(re.sub(r"(?<![A-Za-z'\''])[A-Z](?: [A-Z](?![A-Za-z]))+",lambda m:m.group(0).replace(" ",""),l["say"]) for l in json.load(open(sys.argv[1]))))' "$V/script.json" "$VLANG")
+STARTED=$(date +%s)
 CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 timeout 580 "$CLAUDE" --model "${TAKE_MODEL:-claude-sonnet-5-5}" -p "Do this now without asking questions. Call the heygen MCP tool create_speech ONCE with: voice_id $VOICE, ${MODEL:+model $MODEL, }and NO model parameter unless one is given here (leave it out; the server picks it for the plan), language $VLANG, withTimestamps true, text:
 $TXT
@@ -31,5 +32,7 @@ Then 1) curl the returned audio URL to $D/full.raw. 2) Use the Write tool to sav
   --settings '{"enabledPlugins":{"telegram@claude-plugins-official":false}}' 2>&1 | tail -6
 # --settings above: a nested session that loads the Telegram plugin takes the bot over and kills the
 # parent session's poller (only one getUpdates consumer per token), so Michael stops getting messages.
+# On 2026-12-28 HeyGen made the take but the nested session was not allowed to save it: fetch it, do not make another.
+[ -s "$D/full.raw" ] && [ -s "$D/words.json" ] || python3 -I "$(dirname "$0")/recover_take.py" "$V/script.json" "$D" "$STARTED" || true
 [ -s "$D/full.raw" ] && [ -s "$D/words.json" ] || { echo "TAKE FAILED: missing $D/full.raw or words.json (if the error mentions auth, run: claude, then /mcp, sign in to heygen)"; exit 1; }
 echo "take ok: $D"

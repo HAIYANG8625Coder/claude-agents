@@ -1,6 +1,6 @@
 ---
 name: tutorial
-description: Make a beginner tutorial (小白教程) in Michael's cloned voice where the viewer ends with one thing that works - a 16:9 full lesson plus a 9:16 short cut from the same real demo, with a course map, hand-drawn cream cards, real screen recordings, separate Xiaohongshu and YouTube covers, and scheduled posts. Use for the Claude Code 小白教程 series (series 3), its next topic or episode, "make a tutorial / 教程 / 手把手 / 保姆级 / X分钟学会 video", a how-to lesson about a tool, or a short cut from a lesson. Not for explaining one article or paper (article-explainer), a product intro (voice-video) or everyday science (science-explainer).
+description: Make a beginner tutorial (小白教程) in Michael's cloned voice where the viewer ends with one thing that works - a 16:9 full lesson plus a 9:16 short cut from the same real demo, with a course map, hand-drawn cream cards or the lively bun style (包子风格: drawn bun and computer characters, zooms, metaphors, music), real screen recordings, separate Xiaohongshu and YouTube covers, and scheduled posts. Use for the Claude Code 小白教程 series (series 3), its next topic or episode, "make a tutorial / 教程 / 手把手 / 保姆级 / X分钟学会 video", a how-to lesson about a tool, "like the split-bill / bun video", or a short cut from a lesson. Not for explaining one article or paper (article-explainer), a product intro (voice-video) or everyday science (science-explainer).
 ---
 
 # Tutorial (小白教程, style preset M)
@@ -10,6 +10,10 @@ What this makes: one lesson as two videos, a full lesson (16:9) and a short (9:1
 Rules marked **[testing]** come from other channels and from series 1 and 2 data. No series 3 number has confirmed them yet. When 72 h numbers are read, update the table in step 9: keep, change or delete each one.
 
 Folders: `$T` = `avatar-video/template-tutorial`, `$A` = `.claude/skills/article-explainer/scripts`, `$V` = `.claude/skills/voice-video/scripts`. Run from the repo root with Node on the PATH: `export PATH="$HOME/.local/node/bin:$PATH"`. Voice setup: `voice-video` step 0.
+
+**Two looks.** Ask nothing if the choice is clear; otherwise recommend one and say why.
+- **Cream cards** (preset M, the rest of this file): long lessons with chapters, code and screen recordings, and their 9:16 shorts.
+- **Bun style** (preset N, 包子风格): a lively lesson of 1-4 minutes, vertical 9:16 first (Michael's choice for phones), 16:9 from the same voice, with drawn characters, zooms, metaphors and music by section. **Read `references/bun-style.md`**; it replaces steps 3-7 below.
 
 Flow: **topic → real demo → first 10 seconds (approve) → script + cards (approve) → voice → app recording (if any) → render (approve) → covers + post texts (approve) → schedule → comments → numbers.** The full lesson goes first, then the short through the same steps. Never make the voice before script and cards are approved. Never post without his yes on the exact video, texts, platforms and time. After each approval go on to the next step without asking again.
 
@@ -42,6 +46,12 @@ CHECK=1 bash $F/render.sh; bash $F/shots.sh                                     
 - **Marks** on any card, to keep one picture through a longer explanation: `hl` (yellow), `ring` (red frame), `focus` (the rest fades). One mark per clause; `focus` for the main point, `ring` for "look here", `hl` for the thing to remember.
 
 For a picture that isn't there, use `html`, or add a function through `PICS`. Don't edit `build.py` for one video. The chapter bar fits at most 8 chapters in 16:9 and 4 in 9:16.
+
+**Plan the pictures before the cards [testing]** (from 光郡; the table of seven purposes is in `avatar-video/brand/VIBE-MOTION-PLAYBOOK.md`):
+- In the script, put a bracket under each line: what the viewer should understand or feel, then what is on screen: `（要相信：真实录屏，放大到按钮）`. Choose the card from that, not from the words in the sentence.
+- Change the kind of shot between cards: recording, diagram, prompt, drawn metaphor. This is between ideas; within one idea the picture still grows (rule 3).
+- Prompt on screen: show all of it, highlight only the 2-3 lines that matter (`hl`).
+- New effect: show a reference and say what moves, or use its exact name. Own or licensed pictures and music only.
 
 **How to teach**
 1. Beginner words. The first time a term appears: one plain sentence and one everyday comparison, before it is used.
@@ -81,6 +91,7 @@ bash $F/render.sh                              # everything; or: bash render.sh 
 python3 -I $V/qa.py $F
 ```
 Look at `renders/qa.png` and at frames where clips start and end. Fix every check error first. Send the MP4 with SendUserFile, name what to listen for, and wait for his yes.
+- **Notes with a time [testing]:** ask for changes as `time · where · what to change`, and whole-video notes apart. Read them back as a list before re-rendering, and change only those.
 
 ## 8. Covers, texts, schedule
 - **Covers [testing]:** edit `cover/xhs.html` (3:4) and `cover/yt.html` (16:9), then `bash $F/covers.sh`. Big short headline, the product name, one drawing, a `新手小白专用` tag. Xiaohongshu crops a 16:9 cover at the sides, so it always gets its own 3:4 file. Look at both PNGs.
@@ -100,5 +111,6 @@ At 72 h read, for each Xiaohongshu note: new followers (the number that decides)
 | Own covers | series 2: 2.6% cover clicks | read 27 Dec | |
 | Beginner topic, no episode number | 0.6 followers per 100 views | read 27 Dec | |
 | Lesson + short, one hour apart | no earlier number | read 27 Dec | |
+| Bun style (first video approved 28 Dec 2026, not posted yet) | cream lessons 1 and 2: still watching at 5 s, followers | 72 h after posting | |
 
-Topic, look, opening and length changed together, so a better number shows the package works, not which part did it. When Michael corrects something, fix this file, not only the chat.
+Topic, look, opening and length changed together, so a better number shows the package works, not which part did it. When Michael corrects something, fix this file, not only the chat. After each video list his changes and sort them: lasting habit (add it here) or only this video (leave it out).

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聚餐分账</title>
+<style>
+  :root { --bg:#f4f4f2; --card:#fff; --text:#1c1c1e; --muted:#6b6b70; --line:#d9d9de; --accent:#0a7a55; --warn:#b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111113; --card:#1c1c1f; --text:#f2f2f4; --muted:#a0a0a8; --line:#38383d; --accent:#3ecf9a; --warn:#ff8a80; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, "PingFang SC", sans-serif; }
+  main { max-width:480px; margin:0 auto; }
+  h1 { font-size:22px; margin:0 0 12px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  section, .bill { background:var(--card); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .bill { border:1px solid var(--line); }
+  input, select, button { font:inherit; color:inherit; min-height:44px; border-radius:8px; border:1px solid var(--line); background:var(--card); padding:8px 12px; }
+  input, select { width:100%; min-width:0; }
+  button { cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--card); font-weight:600; width:100%; }
+  .row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .row > button { flex:none; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .chip[aria-pressed="false"] { color:var(--muted); text-decoration:line-through; }
+  .label { font-size:13px; color:var(--muted); margin:6px 0 4px; }
+  .transfer { font-size:19px; font-weight:600; padding:6px 0; }
+  .detail { font-size:14px; color:var(--muted); }
+  .warn { color:var(--warn); }
+  textarea { width:100%; margin-top:8px; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>聚餐分账</h1>
+
+  <section>
+    <h2>谁来了</h2>
+    <div class="chips" id="people"></div>
+    <form class="row" id="addPerson" style="margin:10px 0 0">
+      <input id="newName" placeholder="名字" autocomplete="off">
+      <button>添加</button>
+    </form>
+    <div class="detail warn" id="peopleMsg"></div>
+  </section>
+
+  <section>
+    <h2>花了什么</h2>
+    <div id="bills"></div>
+    <button id="addBill" style="width:100%">＋ 添加一笔</button>
+  </section>
+
+  <section>
+    <h2>结算</h2>
+    <div id="result" aria-live="polite"></div>
+    <button class="primary" id="copy" style="margin-top:10px">复制结果</button>
+    <textarea id="copyText" rows="6" readonly hidden></textarea>
+  </section>
+
+  <button id="clear" style="width:100%">清空，开始新的一顿</button>
+</main>
+
+<script>
+// 成员用 id 区分；示例数据，点“清空”即可换成自己的
+let nextId = 5;
+let people = [{id:1,name:'小林'},{id:2,name:'阿强'},{id:3,name:'小美'},{id:4,name:'大伟'}];
+let bills = [
+  {title:'饭钱', amount:'400', payer:1, members:new Set([1,2,3,4])},
+  {title:'酒钱', amount:'120', payer:2, members:new Set([1,2,4])}
+];
+
+const $ = id => document.getElementById(id);
+const nameOf = id => people.find(p => p.id === id).name;
+const yuan = cents => (cents / 100).toFixed(2).replace(/\.00$/, '');
+
+function el(tag, props, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+// 全部按“分”计算，避免小数误差
+function settle() {
+  const paid = {}, owed = {}, errors = [];
+  people.forEach(p => { paid[p.id] = 0; owed[p.id] = 0; });
+  let extra = 0; // 除不尽的零头轮流分摊
+  bills.forEach((b, i) => {
+    const label = b.title.trim() || '第 ' + (i + 1) + ' 笔';
+    const text = b.amount.trim();
+    const cents = Math.round(Number(text) * 100);
+    if (text === '') return errors.push(label + '：还没填金额');
+    if (!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(text)) return errors.push(label + '：金额要是数字，最多两位小数');
+    if (!b.payer) return errors.push(label + '：还没选谁付的');
+    const ids = people.map(p => p.id).filter(id => b.members.has(id));
+    if (!ids.length) return errors.push(label + '：至少要有一个人分摊');
+    paid[b.payer] += cents;
+    const base = Math.floor(cents / ids.length);
+    const rest = cents - base * ids.length;
+    ids.forEach(id => owed[id] += base);
+    for (let k = 0; k < rest; k++) owed[ids[(extra + k) % ids.length]] += 1;
+    extra += rest;
+  });
+
+  // 欠得最多的先转给应收最多的
+  const net = people.map(p => ({id:p.id, v:paid[p.id] - owed[p.id]}));
+  const debtors = net.filter(n => n.v < 0).map(n => ({id:n.id, v:-n.v})).sort((a,b) => b.v - a.v);
+  const creditors = net.filter(n => n.v > 0).map(n => ({...n})).sort((a,b) => b.v - a.v);
+  const transfers = [];
+  let d = 0, c = 0;
+  while (d < debtors.length && c < creditors.length) {
+    const v = Math.min(debtors[d].v, creditors[c].v);
+    transfers.push({from:debtors[d].id, to:creditors[c].id, v});
+    debtors[d].v -= v; creditors[c].v -= v;
+    if (!debtors[d].v) d++;
+    if (!creditors[c].v) c++;
+  }
+  return {paid, owed, transfers, errors};
+}
+
+let summary = '';
+
+function renderResult() {
+  const box = $('result');
+  box.replaceChildren();
+  $('copyText').hidden = true;
+  $('copy').textContent = '复制结果';
+  const {paid, owed, transfers, errors} = settle();
+  const blocked = errors.length || !bills.length;
+  $('copy').hidden = !!blocked;
+  if (blocked) {
+    (errors.length ? errors : ['先添加一笔花销']).forEach(e => box.append(el('div', {className:'warn', textContent:e})));
+    return;
+  }
+  const lines = transfers.map(t => `${nameOf(t.from)} 转给 ${nameOf(t.to)} ${yuan(t.v)} 元`);
+  if (!lines.length) lines.push('不用转账，已经两清');
+  lines.forEach(l => box.append(el('div', {className:'transfer', textContent:l})));
+  people.forEach(p => box.append(el('div', {className:'detail',
+    textContent:`${p.name}：应摊 ${yuan(owed[p.id])}，已付 ${yuan(paid[p.id])}`})));
+  const total = Object.values(paid).reduce((a,b) => a + b, 0);
+  summary = [`聚餐分账（共 ${yuan(total)} 元）`,
+    ...bills.map((b,i) => `${b.title.trim() || '第 ' + (i+1) + ' 笔'} ${b.amount.trim()} 元，${nameOf(b.payer)}付，` +
+      people.filter(p => b.members.has(p.id)).map(p => p.name).join('、') + '分'),
+    '——', ...lines].join('\n');
+}
+
+function render() {
+  $('people').replaceChildren(...people.map(p =>
+    el('button', {type:'button', textContent:p.name + ' ✕', ariaLabel:'删除' + p.name, onclick:() => removePerson(p.id)})));
+
+  $('bills').replaceChildren(...bills.map((b, i) => {
+    const title = el('input', {value:b.title, placeholder:'项目，如 KTV', ariaLabel:'项目名称',
+      oninput:e => { b.title = e.target.value; renderResult(); }});
+    const amount = el('input', {value:b.amount, placeholder:'金额', ariaLabel:'金额', inputMode:'decimal',
+      oninput:e => { b.amount = e.target.value; renderResult(); }});
+    const del = el('button', {type:'button', textContent:'删除', onclick:() => { bills.splice(i, 1); render(); }});
+    const payer = el('select', {ariaLabel:'谁付的', onchange:e => { b.payer = Number(e.target.value); renderResult(); }},
+      el('option', {value:0, textContent:'请选择'}),
+      ...people.map(p => el('option', {value:p.id, textContent:p.name})));
+    payer.value = b.payer;
+    const chips = el('div', {className:'chips'}, ...people.map(p => {
+      const chip = el('button', {type:'button', className:'chip', textContent:p.name});
+      chip.setAttribute('aria-pressed', b.members.has(p.id));
+      chip.onclick = () => {
+        b.members.has(p.id) ? b.members.delete(p.id) : b.members.add(p.id);
+        chip.setAttribute('aria-pressed', b.members.has(p.id));
+        renderResult();
+      };
+      return chip;
+    }));
+    return el('div', {className:'bill'},
+      el('div', {className:'row'}, title, del),
+      el('div', {className:'row'}, amount),
+      el('div', {className:'label', textContent:'谁付的'}), payer,
+      el('div', {className:'label', textContent:'谁来分（点一下去掉不参与的人）'}), chips);
+  }));
+  renderResult();
+}
+
+function removePerson(id) {
+  if (bills.some(b => b.payer === id)) {
+    $('peopleMsg').textContent = nameOf(id) + ' 垫付过钱，先改掉付款人再删除';
+    return;
+  }
+  $('peopleMsg').textContent = '';
+  people = people.filter(p => p.id !== id);
+  bills.forEach(b => b.members.delete(id));
+  render();
+}
+
+$('addPerson').onsubmit = e => {
+  e.preventDefault();
+  const name = $('newName').value.trim();
+  if (!name) return;
+  if (people.some(p => p.name === name)) {
+    $('peopleMsg').textContent = '已经有 ' + name + ' 了';
+    return;
+  }
+  $('peopleMsg').textContent = '';
+  const id = nextId++;
+  people.push({id, name});
+  bills.forEach(b => b.members.add(id)); // 新成员默认参与，不喝的再点掉
+  $('newName').value = '';
+  render();
+};
+
+$('addBill').onclick = () => {
+  bills.push({title:'', amount:'', payer:0, members:new Set(people.map(p => p.id))});
+  render();
+};
+
+$('clear').onclick = () => {
+  if (!confirm('清空所有人和账目？')) return;
+  people = []; bills = [];
+  $('peopleMsg').textContent = '';
+  render();
+};
+
+$('copy').onclick = async () => {
+  const area = $('copyText');
+  let ok = false;
+  try { await navigator.clipboard.writeText(summary); ok = true; }
+  catch {
+    area.value = summary; area.hidden = false; area.select();
+    ok = document.execCommand('copy');
+  }
+  $('copy').textContent = ok ? '已复制' : '请长按下面的文字复制';
+  if (ok) area.hidden = true;
+};
+
+render();
+</script>
+</body>
+</html>

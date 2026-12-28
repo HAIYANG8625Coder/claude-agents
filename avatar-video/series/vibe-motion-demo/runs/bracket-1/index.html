@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一单卡住，后面全晚</title>
+<style>
+  html,body{margin:0;height:100%;background:#f3efe6;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{display:block;width:min(100vw,177.78vh,1280px);aspect-ratio:16/9}
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720" aria-label="外卖为什么会晚：骑手在第一栋楼等电梯，三单接连超时"></canvas>
+<script>
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const DUR = 8;
+const INK = '#2b2d33', RED = '#d93a2b', GREEN = '#3c9a68', YELLOW = '#f5b700', PAPER = '#f3efe6';
+const FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+
+const ROAD = 588;                      // 车轮着地的高度
+const B = [                            // 三栋楼：左边界、停车点、超时时刻（秒）
+  {x:200, stop:178, due:3.0, done:5.5, name:'第一单'},
+  {x:550, stop:528, due:4.0, done:6.5, name:'第二单'},
+  {x:900, stop:878, due:5.0, done:7.4, name:'第三单'}
+];
+const BW = 220, TOP = 260, BASE = 560;
+
+const clamp = v => Math.max(0, Math.min(1, v));
+const seg = (t,a,b) => clamp((t-a)/(b-a));
+const ease = p => p*p*(3-2*p);
+const lerp = (a,b,p) => a+(b-a)*p;
+
+function rr(x,y,w,h,r,fill,stroke,lw){
+  g.beginPath(); g.roundRect(x,y,w,h,r);
+  if(fill){g.fillStyle=fill;g.fill();}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||3;g.stroke();}
+}
+function line(pts,c,w){
+  g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
+  g.strokeStyle=c; g.lineWidth=w; g.lineCap='round'; g.lineJoin='round'; g.stroke();
+}
+function dot(x,y,r,fill){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=fill;g.fill();}
+function text(s,x,y,size,color,weight,alpha){
+  g.save(); g.globalAlpha=alpha===undefined?1:alpha;
+  g.font=`${weight||600} ${size}px ${FONT}`; g.fillStyle=color;
+  g.textAlign='center'; g.textBaseline='middle'; g.fillText(s,x,y); g.restore();
+}
+
+// 骑手位置：骑到第一栋 → 等电梯 → 第二栋 → 第三栋
+function bikeX(t){
+  if(t<1.2) return lerp(-90, B[0].stop, ease(seg(t,0,1.2)));
+  if(t<5.8) return B[0].stop;
+  if(t<6.5) return lerp(B[0].stop, B[1].stop, ease(seg(t,5.8,6.5)));
+  if(t<6.7) return B[1].stop;
+  return lerp(B[1].stop, B[2].stop, ease(seg(t,6.7,7.4)));
+}
+
+function building(b,i,t){
+  const late = seg(t,b.due,b.due+.25), done = t>=b.done;
+  rr(b.x,TOP,BW,BASE-TOP,6,'#dcd5c6',INK,3);
+  rr(b.x-8,TOP-12,BW+16,14,4,INK);
+  // 窗户；收餐的那一户在右上
+  for(let r=0;r<4;r++) for(let c=0;c<2;c++){
+    const x = b.x+112+c*48, y = TOP+28+r*56;
+    rr(x,y,34,34,3, (r===1&&c===1) ? (done?YELLOW:'#fff') : '#b9c3c9', INK,2);
+  }
+  // 门
+  rr(b.x+128,BASE-58,62,58,3,'#8d8576',INK,3);
+}
+
+// 第一栋的电梯：轿厢从高层慢慢往下，接上骑手再上去
+function elevator(t){
+  const x=B[0].x+26, w=66, top=TOP+20, bottom=BASE-72;
+  rr(x,top,w,BASE-top,3,'#c4bcab',INK,3);
+  // 下行途中一层一停
+  const stops=[[1.0,0],[1.7,.22],[2.2,.22],[2.8,.46],[3.4,.46],[3.9,.66],[4.3,.66],[4.8,1]];
+  let p=0;
+  for(let i=1;i<stops.length;i++){
+    const [a,pa]=stops[i-1], [b,pb]=stops[i];
+    if(t>=a) p=lerp(pa,pb,ease(seg(t,a,b)));
+  }
+  if(t>5.05) p=1-.75*ease(seg(t,5.05,5.5));
+  const y=lerp(top,bottom,p);
+  line([[x+w/2,top],[x+w/2,y]],INK,2);
+  rr(x+4,y,w-8,68,3,'#f8f5ee',INK,3);
+  const inside = t>=4.95 && t<5.55;
+  if(inside) person(x+w/2, y+66, .72);
+  const open = t>=4.8 && t<5.05 ? 1 : 0;
+  if(!open && !inside) line([[x+w/2,y+4],[x+w/2,y+64]],INK,2);
+  // 楼层显示
+  const floor = t<5.05 ? Math.max(1,Math.round(lerp(18,1,p))) : Math.round(lerp(1,13,seg(t,5.05,5.5)));
+  rr(x+10,TOP+2,46,17,3,INK);
+  text(floor+' 层',x+33,TOP+11,13,'#ffd66b',700);
+}
+
+// 步行中的骑手
+function person(x,y,s){
+  g.save(); g.translate(x,y); g.scale(s,s);
+  line([[-7,0],[0,-28],[8,0]],INK,8);
+  line([[0,-28],[0,-58]],YELLOW,18);
+  line([[0,-52],[14,-36]],INK,6);
+  rr(10,-40,18,18,3,'#fff',INK,3);
+  dot(0,-74,12,INK);
+  g.beginPath(); g.arc(0,-76,15,Math.PI,0); g.fillStyle=YELLOW; g.fill();
+  g.restore();
+}
+
+// 电瓶车；boxes 为还没送出去的单
+function bike(x,boxes,riding){
+  const y=ROAD;
+  [-40,42].forEach(dx=>{dot(x+dx,y-17,18,INK);dot(x+dx,y-17,7,PAPER);});
+  line([[x-40,y-20],[x-16,y-40],[x+10,y-24],[x+30,y-24],[x+38,y-68],[x+50,y-70]],INK,7);
+  line([[x+38,y-64],[x+42,y-18]],INK,6);
+  line([[x-48,y-44],[x-8,y-44]],INK,8);
+  boxes.forEach((n,k)=>{
+    const by=y-70-k*24;
+    rr(x-60,by,34,23,3,YELLOW,INK,2.5);
+    text(String(n),x-43,by+12.5,16,INK,800);
+  });
+  if(riding){
+    line([[x-10,y-48],[x+14,y-42],[x+22,y-24]],INK,9);
+    line([[x-10,y-52],[x+6,y-86]],YELLOW,19);
+    line([[x+4,y-80],[x+38,y-68]],INK,6);
+    dot(x+12,y-103,12,INK);
+    g.beginPath(); g.arc(x+12,y-105,16,Math.PI,0); g.fillStyle=YELLOW; g.fill();
+    g.strokeStyle=INK; g.lineWidth=2; g.stroke();
+  }
+}
+
+// 钟：指针一直走，绿色扇形是离超时还剩多久
+function clock(b,t){
+  const cx=b.x+BW/2, cy=156, R=52;
+  const late=t>=b.due, done=t>=b.done;
+  const now=Math.min(t,b.done);
+  const k=Math.PI*2/6;                        // 6 秒走一圈
+  const a=-Math.PI/2+now*k, dueA=-Math.PI/2+b.due*k;
+  const pop = late ? 1+.18*Math.sin(Math.PI*seg(t,b.due,b.due+.35)) : 1;
+  g.save(); g.translate(cx,cy); g.scale(pop,pop);
+  dot(0,0,R,late?RED:'#fff');
+  if(!late){
+    g.beginPath(); g.moveTo(0,0); g.arc(0,0,R-7,a,dueA); g.closePath();
+    g.fillStyle=(b.due-t<.8)?'#f2a93b':GREEN; g.globalAlpha=.85; g.fill(); g.globalAlpha=1;
+  }
+  g.beginPath(); g.arc(0,0,R,0,7); g.strokeStyle=INK; g.lineWidth=5; g.stroke();
+  const fg=late?'#fff':INK;
+  for(let i=0;i<12;i++){
+    const q=i*Math.PI/6;
+    line([[Math.cos(q)*(R-11),Math.sin(q)*(R-11)],[Math.cos(q)*(R-6),Math.sin(q)*(R-6)]],fg,2.5);
+  }
+  line([[0,0],[Math.cos(a)*(R-14),Math.sin(a)*(R-14)]],fg,5);
+  dot(0,0,6,fg);
+  g.restore();
+  const label = late ? (done?'超时送到':'超时了') : b.name;
+  text(label,cx,cy+R+19,22,late?RED:INK,700);
+}
+
+function draw(t){
+  g.fillStyle=PAPER; g.fillRect(0,0,1280,720);
+  text('外卖为什么会晚？',640,52,40,INK,800);
+
+  g.fillStyle='#55575e'; g.fillRect(0,BASE+6,1280,56);
+  g.setLineDash([34,26]); line([[0,BASE+46],[1280,BASE+46]],'#f3efe6',3); g.setLineDash([]);
+  g.fillStyle=INK; g.fillRect(0,BASE,1280,6);
+
+  B.forEach((b,i)=>building(b,i,t));
+  elevator(t);
+  B.forEach(b=>clock(b,t));
+
+  // 步行段：车停在楼下，后两单还在车上
+  const off = t>=1.3 && t<5.75;
+  const boxes = t<5.5 ? (off?[3,2]:[3,2,1]) : t<6.5 ? [3,2] : t<7.4 ? [3] : [];
+  bike(bikeX(t),boxes,!off);
+  if(off){
+    const lift=B[0].x+59;
+    if(t<4.8){
+      const x=lerp(B[0].stop+20,lift,ease(seg(t,1.3,1.9)));
+      person(x,BASE,.82);
+    } else if(t<4.95){
+      person(lift,BASE,.72);
+    } else if(t>=5.55){
+      person(lerp(lift,B[0].stop,seg(t,5.55,5.75)),BASE,.82);
+    }
+  }
+
+  // 底部一句话，跟着画面换
+  [['一趟送三单',0,1.6],['第一单，卡在等电梯',1.6,3.95],
+   ['后面两单还在车上，钟没停',3.95,5.8],['一单卡住，后面全跟着晚',5.8,99]]
+  .forEach(([s,a,b])=>{
+    const al=(a?seg(t,a,a+.2):1)*(1-seg(t,b-.15,b));
+    if(al>0) text(s,640,670,36,a>5?RED:INK,700,al);
+  });
+}
+
+// ?t=秒数 可定格查看某一帧
+const fixed = new URLSearchParams(location.search).get('t');
+if(fixed!==null) draw(Math.min(DUR,+fixed));
+else {
+  let start;
+  const frame = now => {
+    start ??= now;
+    const t=Math.min(DUR,(now-start)/1000);
+    draw(t);
+    if(t<DUR) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
