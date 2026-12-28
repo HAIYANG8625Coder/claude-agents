@@ -1,0 +1,187 @@
+{
+ "place": "新加坡",
+ "series": "新加坡公司地图 · 第1集",
+ "sub": "本地品牌 · 14家",
+ "unit": "家",
+ "border": {
+  "iso": "SGP"
+ },
+ "asof": "2026年12月",
+ "note": "Grab、雷蛇为双总部 · 与图中品牌无合作关系",
+ "items": [
+  {
+   "id": "ck",
+   "name": "小CK",
+   "tag": "总部",
+   "lat": 1.336,
+   "lon": 103.8899,
+   "logo": "ck.svg",
+   "at": "总部其实"
+  },
+  {
+   "id": "grab",
+   "name": "",
+   "tag": "双总部",
+   "lat": 1.2985,
+   "lon": 103.7895,
+   "logo": "grab.svg"
+  },
+  {
+   "id": "shopee",
+   "name": "",
+   "tag": "总部",
+   "lat": 1.2928,
+   "lon": 103.7863,
+   "logo": "shopee.svg"
+  },
+  {
+   "id": "razer",
+   "name": "雷蛇",
+   "tag": "双总部",
+   "lat": 1.2975,
+   "lon": 103.7908,
+   "logo": "razer.svg"
+  },
+  {
+   "id": "secretlab",
+   "name": "",
+   "tag": "总部",
+   "lat": 1.3433,
+   "lon": 103.845,
+   "logo": "secretlab.png"
+  },
+  {
+   "id": "osim",
+   "name": "傲胜",
+   "tag": "总部",
+   "lat": 1.3245,
+   "lon": 103.8935,
+   "logo": "osim.png"
+  },
+  {
+   "id": "tigerbalm",
+   "name": "虎标",
+   "tag": "母公司总部",
+   "lat": 1.3034,
+   "lon": 103.7964,
+   "logo": "hawpar.png"
+  },
+  {
+   "id": "eys",
+   "name": "",
+   "tag": "总部",
+   "lat": 1.3374,
+   "lon": 103.8935,
+   "logo": "eys.svg"
+  },
+  {
+   "id": "shengsiong",
+   "name": "昇菘",
+   "tag": "总部",
+   "lat": 1.4094,
+   "lon": 103.7568,
+   "logo": "shengsiong.png",
+   "at": "升松"
+  },
+  {
+   "id": "fairprice",
+   "name": "职总平价",
+   "tag": "总部",
+   "lat": 1.3256,
+   "lon": 103.6784,
+   "logo": "fairprice.svg"
+  },
+  {
+   "id": "popular",
+   "name": "大众书局",
+   "tag": "总部",
+   "lat": 1.376,
+   "lon": 103.8706,
+   "logo": "popular.svg"
+  },
+  {
+   "id": "dbs",
+   "name": "星展",
+   "tag": "总部",
+   "lat": 1.2791,
+   "lon": 103.8546,
+   "logo": "dbs.svg"
+  },
+  {
+   "id": "banyan",
+   "name": "悦榕庄",
+   "tag": "总部",
+   "lat": 1.35,
+   "lon": 103.77,
+   "logo": "banyan_plate.svg"
+  },
+  {
+   "id": "sia",
+   "name": "新加坡航空",
+   "tag": "总部",
+   "lat": 1.3774,
+   "lon": 103.9974,
+   "logo": "sia.svg"
+  }
+ ],
+ "lines": [
+  {
+   "say": "你背的小C K，总部其实在新加坡。",
+   "show": [
+    {
+     "text": "你背的*小CK*"
+    },
+    {
+     "at": "总部其实",
+     "text": "总部其实在{ck:新加坡}"
+    }
+   ]
+  },
+  {
+   "say": "打车的 Grab，网购的 Shopee，打游戏的雷蛇。",
+   "show": "打车的 {grab:Grab}，网购的 {shopee:Shopee}|打游戏的{razer:雷蛇}"
+  },
+  {
+   "say": "Secretlab 电竞椅，傲胜按摩椅。",
+   "show": "{secretlab:Secretlab} 电竞椅|{osim:傲胜}按摩椅"
+  },
+  {
+   "say": "虎标万金油，余仁生。",
+   "show": "{tigerbalm:虎标}万金油|{eys:余仁生}"
+  },
+  {
+   "say": "买菜的升松，职总平价，买书的大众书局。",
+   "show": "买菜的{shengsiong:昇菘}、{fairprice:职总平价}|买书的{popular:大众书局}"
+  },
+  {
+   "say": "存钱的星展，度假的悦榕庄。",
+   "show": "存钱的{dbs:星展}|度假的{banyan:悦榕庄}"
+  },
+  {
+   "say": "最后一个，新加坡航空。",
+   "show": [
+    {
+     "text": "最后一个，"
+    },
+    {
+     "at": "新加坡航空",
+     "text": "{sia:新加坡航空}"
+    }
+   ]
+  },
+  {
+   "say": "还漏了哪家？",
+   "show": "还漏了哪家？"
+  },
+  {
+   "say": "下一集，国际巨头。",
+   "show": "下一集：*国际巨头*"
+  }
+ ],
+ "cover": {
+  "pill": "新加坡公司地图 · 第1集 本地品牌",
+  "title": "你背的*小CK*|总部在*新加坡*",
+  "foot": "14个牌子，你用过几个？"
+ },
+ "spread": 8
+}

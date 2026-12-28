@@ -138,7 +138,7 @@ A failed review holds the video. `pause` / `resume` stop and restart posting and
 
 ## Avatar video (plugin `avatar-video`)
 
-Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edited in code with [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4): short vertical clips (`avatar-video`; `voice-video` for my cloned voice over graphics, no face), 9:16 tech news briefs with real source screenshots (`news-brief`), long 16:9 deep-dives of one article or paper (`article-explainer`), ~2 min 16:9 animated science explainers of everyday things (`science-explainer`) and beginner tutorials, a full lesson plus a short from one real demo (`tutorial`).
+Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edited in code with [HyperFrames](https://github.com/heygen-com/hyperframes) (HTML → MP4): short vertical clips (`avatar-video`; `voice-video` for my cloned voice over graphics, no face), 9:16 tech news briefs with real source screenshots (`news-brief`), long 16:9 deep-dives of one article or paper (`article-explainer`), ~2 min 16:9 animated science explainers of everyday things (`science-explainer`) 9:16 satellite-map introductions of a city or country and its companies, products and landmarks (`place-map`), and beginner tutorials, a full lesson plus a short from one real demo (`tutorial`).
 
 ```
 /avatar-video <topic> [xhs|x] [NN s]
@@ -168,6 +168,11 @@ Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edit
   primary source + facts → headline and script, one sentence per shot (I approve) → real screenshots
   with the key sentence in yellow marker (shoot.mjs) → fixed news frame, evidence window, quote subtitles
   → placeholder preview (I approve) → my voice in one take → render → /xhs-post
+
+/place-map <city or country> [theme]   (e.g. 新加坡 本地品牌)
+  8-14 companies, products or landmarks, each checked in a source → list and script (I approve)
+  → satellite map from place.json, silent (I approve) → my voice in one take, map retimed to it (I approve)
+  → covers → /xhs-post, /youtube-post
 ```
 
 | Path | What it is |
@@ -183,12 +188,14 @@ Videos where my AI twin (HeyGen avatar + my cloned voice) explains a topic, edit
 | `avatar-video/template-tutorial/` | The starter project for tutorial: `content.py` (words and pictures) → `build.py` → `shots.sh`, `render.sh`, `covers.sh` |
 | `avatar-video/template-bun/` | The starter project for tutorial's bun style (preset N): `content.py` (words + scenes) → `build.py`, timed from the voice, with the scene menu in `scenes.py` and the characters in `draw.py`; how-to in the skill's `references/bun-style.md` |
 | `plugins/avatar-video/skills/news-brief/` | 9:16 tech news videos (style preset L, after 拜托了谭同学): `scripts/shoot.mjs` screenshots public source pages with the key sentence in yellow marker (`shots.json`), `scripts/news_brief.py` builds the fixed news frame from `brief.json`; uses voice-video's take, sync, mix and QA scripts |
+| `plugins/avatar-video/skills/place-map/` | 9:16 map introductions of a city or country (style preset O, after 万物图谱): `scripts/fetch_map.mjs` gets the border, coastline and satellite picture for any place, `scripts/build.py` builds the video from `place.json` (silent or timed to the voice), `mix.py` and `cover.py` make the sound and covers; borders, licences and logo rules in `references/sources.md` |
+| `avatar-video/brand/place-map/example/` | place-map's worked example: Singapore episode 1's `place.json` |
 | `avatar-video/brand/TECH-NEWS-PLAYBOOK.md`, `brand/news-brief/example/` | What the tech-news format is and why it works; a worked `brief.json` + `shots.json` |
 | `avatar-video/brand/SCIENCE-ANIMATION-PLAYBOOK.md` | What makes these videos work, measured against our first try (music tempo and shape, beats, storytelling) |
 | `avatar-video/brand/whiteboard/` | Preset I's AI-generated marker hand and an example `boards.json` |
 | `avatar-video/brand/product-intro/muse/` | Preset J's worked example: the Meta Muse intro video's `intro.json`, `scenes.html` and `beats.js` |
 | `avatar-video/brand/product-intro/personal-site/` | Preset J with the real product full screen: the personal-site tutorial's `intro.json` (with `"clip"`), `scenes.html`, `beats.js` and `record.json` |
-| `avatar-video/brand/DESIGN.md` | Video look: colors, safe zones, captions, the 3 effects, style presets A–N |
+| `avatar-video/brand/DESIGN.md` | Video look: colors, safe zones, captions, the 3 effects, style presets A–O |
 | `avatar-video/brand/AI-WIKI.md` | How the video skills use Michael's private AI wiki: background before research, never the proof; skipped when the wiki isn't there |
 | `avatar-video/brand/VIBE-MOTION-PLAYBOOK.md` | How 光郡 edits and teaches with AI, compared with our tutorial workflow (2026-12-27) |
 | `avatar-video/brand/EXPLAINER-PLAYBOOK.md` | How the deep-dive format works (learned from a Xiaohongshu AI creator, 2026-11-15) |
