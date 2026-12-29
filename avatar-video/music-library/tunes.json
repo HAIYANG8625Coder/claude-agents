@@ -1,0 +1,10 @@
+{
+ "clean": {"mood": "light modern electronic, soft plucks, calm", "use": "opening: software, buttons, AI tools, how-to", "start": 0, "vol": 0.52, "source": "generated 2026-12-29 with HeyGen create_music (lyria-3-pro), id 9b1fbf66919d58e09c37772ff7b765e0"},
+ "curious": {"mood": "playful marimba, bouncy", "use": "opening: a question, how something works, children's topics", "start": 0, "vol": 0.52, "source": "generated 2026-12-29 with HeyGen create_music (lyria-3-pro), id 260148265ef451bb94214cab714a212a"},
+ "funk": {"mood": "indie pop-funk, bass, guitar, light claps", "use": "opening: a fast result, a trick, a surprise", "start": 0, "vol": 0.52, "source": "generated 2026-12-29 with HeyGen create_music (lyria-3-pro), id 12baf5a9bc9858cd8e42a81aaf7aab55"},
+ "sunny": {"mood": "bright ukulele, light beat", "use": "opening: daily life, family, first lesson for beginners", "start": 0, "vol": 0.52, "source": "generated 2026-12-29 with HeyGen create_music (lyria-3-pro), id decf2bda297e54978f65246c04c80e9a"},
+ "lofi": {"mood": "warm keys, laid-back drums", "use": "opening or middle: slow, step by step, money and forms", "start": 0, "vol": 0.52, "source": "generated 2026-12-29 with HeyGen create_music (lyria-3-pro), id d1d505397e305e5ebb0f03578de67df3"},
+ "quirky": {"mood": "comic, tiptoeing, stop and go", "use": "middle: a problem or a mistake. As an opening it is overused", "start": 0, "vol": 0.52, "source": "generated 2026-12-29 with HeyGen create_music (lyria-3-pro), id b319e17ac66b52cca751c0f9aa49cd37"},
+ "beat": {"mood": "steady light drums and bass", "use": "middle: doing the steps", "start": 0, "vol": 0.52, "source": "generated 2026-12-29 with HeyGen create_music (lyria-3-pro), id ae98a9c163705de8bd0eeb04e15089e8"},
+ "friendly": {"mood": "warm guitar and piano, easy", "use": "middle or end: checking, recap", "start": 0, "vol": 0.52, "source": "generated 2026-12-29 with HeyGen create_music (lyria-3-pro), id 86bbcd70d50c5ba0bd78723828baf90b"}
+}

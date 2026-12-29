@@ -103,7 +103,7 @@ for n, (c, sh, name, h) in enumerate(laid):
     js += f'show("#s{n}",{a:.2f},{b + .45 if n < len(laid)-1 else END + 1:.2f});'
     if n: x, y = IN[sh.get("enter", ENTER[n % 3])].split("|"); js += f'tl.fromTo("#s{n}",{{{x}}},{{{y}}},{a:.2f});'; fx.append(["whoosh-short", a, .5])
     js += "".join(c.out) + "\n"; fx += c.fx
-    if sh.get("music") or not beds: beds.append([sh.get("music", "quirky"), a, END]); beds[-2:-1] = [[*beds[-2][:2], a]] if len(beds) > 1 else []
+    if sh.get("music") or not beds: beds.append([sh.get("music", "clean"), a, END]); beds[-2:-1] = [[*beds[-2][:2], a]] if len(beds) > 1 else []
     for k in range(c.n): caps.append([float(c.t(k)) if k or n else 0, 0, sh["lines"][k].rstrip("，。")])
 for x, y in zip(caps, caps[1:] + [[END]]): x[1] = y[0]
 bad = {f[0] for f in fx} - FX_FILES
@@ -120,6 +120,15 @@ const talk=(i,a,b)=>{const n=Math.floor((b-a)/.13);tl.fromTo("#"+i+"-mouth",{sca
 (H / "index.html").write_text(f'''<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width={PW}, height={PH}">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><style>{scenes.CSS}{scenes.CSS_TALL if TALL else ""}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{END}" data-width="{PW}" data-height="{PH}">{body}</div><script>{JS}</script></body></html>''')
+
+# ---------- opening music: chosen on purpose, and not the one the last videos opened with ----------
+if not SHOTS[0].get("music"): warn.append("the first shot names no music; 'clean' is used. Choose one from music-library/tunes.json.")
+used = []
+for q in sorted(H.parent.glob("20*/music/plan.json"), key=lambda q: q.parent.parent.name, reverse=True):
+    if q.parent.parent.name.split("-wide")[0] != H.name.split("-wide")[0] and len(used) < 3:
+        try: used.append(json.loads(q.read_text())["beds"][0][0])
+        except (KeyError, IndexError, ValueError): pass
+if beds[0][0] in used: warn.append(f"opening music {beds[0][0]!r} was also used by one of the last 3 videos {used}: choose another from music-library/tunes.json.")
 
 # ---------- voice with the pauses, sound plan, script ----------
 (H / "music").mkdir(exist_ok=True)

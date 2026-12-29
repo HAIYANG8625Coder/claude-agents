@@ -13,7 +13,7 @@ Folders: `$T` = `avatar-video/template-tutorial`, `$A` = `.claude/skills/article
 
 **Two looks.** Ask nothing if the choice is clear; otherwise recommend one and say why.
 - **Cream cards** (preset M, the rest of this file): long lessons with chapters, code and screen recordings, and their 9:16 shorts.
-- **Bun style** (preset N, 包子风格): a lively lesson of 1-4 minutes, vertical 9:16 first (Michael's choice for phones), 16:9 from the same voice, with drawn characters, zooms, metaphors and music by section. **Read `references/bun-style.md`**; it replaces steps 3-7 below.
+- **Bun style** (preset N, 包子风格): a lively lesson of 1-4 minutes, vertical 9:16 first (Michael's choice for phones), 16:9 from the same voice, with drawn characters, zooms, metaphors and music by section (opening tune chosen for the content, not the same one every time). **Read `references/bun-style.md`**; it replaces steps 3-7 below.
 
 Flow: **topic → real demo → first 10 seconds (approve) → script + cards (approve) → voice → app recording (if any) → render (approve) → covers + post texts (approve) → schedule → comments → numbers.** The full lesson goes first, then the short through the same steps. Never make the voice before script and cards are approved. Never post without his yes on the exact video, texts, platforms and time. After each approval go on to the next step without asking again.
 

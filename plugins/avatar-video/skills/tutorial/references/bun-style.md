@@ -50,7 +50,7 @@ Arguments: the first line of each function in `scenes.py`. Worked example: `cont
 - Every number and page comes from a saved run; cut or one-time runs say so in the scene's `note`/`src_`. An invented prompt is labelled `示例`.
 - `compare` frames: measure on the picture at 560 px wide, then check them in `review/`. They are the easiest thing to get wrong.
 - Screenshots in light mode (`--color-scheme` light, 780 px wide or more).
-- `music` only where the section changes: `quirky` for problems, `beat` for doing, `friendly` for checking.
+- `music` only where the section changes. Choose the opening tune for the content: see **Music and sounds** below.
 
 ## 2. Voice (only after his yes; say that it calls HeyGen)
 ```bash
@@ -67,5 +67,25 @@ bash $F/render.sh && bash $F/shots.sh       # -> renders/<name>.mp4
 
 You can't hear it. Tell him the times of: words with two readings (重 chóng/zhòng, 还 hái/huán, 行 háng/xíng), file names, English words, and every pause over 1.5 s.
 
-## Sounds
-`music/` is not in git. The effects come from `media-use` (`audio/assets/sfx`, Pixabay licence): copy the eight names in `FX_FILES` (build.py). The three tunes are `quirky.wav`, `beat.wav`, `friendly.wav`: any licensed instrumental you may use, for example from HeyGen's music library. A missing file is left out with a warning.
+## Music and sounds
+Michael noticed on 2026-12-29 that every video opened with the same tune, so **choose the opening on purpose, for the content**. The tunes are MP3s in `avatar-video/music-library/`, in the repo, so no HeyGen account is needed; `tunes.json` holds mood, use, start second, level and source of each.
+
+| The opening is about | Tune |
+|---|---|
+| software, buttons, AI tools, how-to | `clean` |
+| a question, "how does it work", children | `curious` |
+| a fast result, a trick, a surprise | `funk` |
+| daily life, family, a very first lesson | `sunny` |
+| slow and step by step, money, forms | `lofi` |
+
+- Later sections: `quirky` for a problem, `beat` for doing, `friendly` for checking and the recap. Any other tune may be used there too.
+- Not the tune that one of the last 3 videos opened with; `build.py` warns. Two videos of one series may share an opening on purpose: tell Michael.
+- Send the opening with the silent preview, name the tune and say why. Changing music later needs no new voice take: change `music=` in `content.py`, then `python3 build.py && MIX=1 bash render.sh`.
+
+**Add a tune** when none fits, or when the same few come back too often:
+1. The repo is public, so only add music that may be shared as a file: generated on a paid plan (`create_music`, `lyria-3-pro`, 60 s, 2 credits: ask first; say "starts immediately, no vocals, no humming"), or CC0. **Never a tune from the HeyGen catalog** (`search_audio_sounds`): HeyGen's terms forbid redistribution. A catalog tune may go in one video's own `music/<name>.wav`.
+2. Trim silence at both ends, set it to -16.5 LUFS, save as `music-library/<name>.mp3` (160 kb/s). Check: no singing (`whisper-cli` finds no words). Then Michael listens before it is pushed.
+3. Level: `vol = 10 ** ((-22.2 - LUFS) / 20)` with LUFS from ffmpeg `ebur128`, so all tunes sound equally loud under the voice. Go about 2 dB lower if it fills the speech range (300-3000 Hz).
+4. Add it to `tunes.json` with its source, and to the table above.
+
+The effects in `music/` come from `media-use` (`audio/assets/sfx`, Pixabay licence): copy the eight names in `FX_FILES` (build.py). A missing file is left out with a warning.

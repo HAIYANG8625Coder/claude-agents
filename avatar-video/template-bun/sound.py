@@ -3,13 +3,14 @@ import json, re, subprocess, sys
 from pathlib import Path
 FF, OUT = sys.argv[1:3]; P = json.load(open("music/plan.json")); T, PRE = P["end"], P["preview"]
 BED, SFX = (1, 1) if PRE else (.3, .45)            # under the voice, music sits about 17 dB lower
-START = {"quirky": 8.6}; VOL = {"quirky": .42}     # where the tune gets going, and its level; other tunes 0 and .36
+# tunes live in avatar-video/music-library: tunes.json says where each one gets going (start) and its level (vol)
+LIB = next((p/"music-library" for p in Path.cwd().parents if (p/"music-library/tunes.json").exists()), Path("music")); TUNES = json.loads((LIB/"tunes.json").read_text()) if (LIB/"tunes.json").exists() else {}
 f = "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo"; a, g, names = ["-i", "renders/silent.mp4"], [], []
 def add(path, chain, pre=()): a.extend([*pre, "-i", str(path)]); n = len(names) + 1; g.append(f"[{n}:a]{f},{chain}[a{n}]"); names.append(f"[a{n}]")
 miss = set()
 for m, s, e in P["beds"]:
-    w, d = Path(f"music/{m}.wav"), e - s
-    if w.exists(): add(w, f"atrim=0:{d:.2f},volume={VOL.get(m, .36)*BED:.3f},afade=t=in:d=0.2,afade=t=out:st={max(0, d-.7):.2f}:d=0.7,adelay={int(s*1000)}:all=1", ["-stream_loop", "-1", "-ss", str(START.get(m, 0))])
+    w, d, u = next((x for x in (LIB/f"{m}.mp3", LIB/f"{m}.wav", Path(f"music/{m}.wav")) if x.exists()), LIB/f"{m}.mp3"), e - s, TUNES.get(m, {})
+    if w.exists(): add(w, f"atrim=0:{d:.2f},volume={u.get('vol', .36)*BED:.3f},afade=t=in:d=0.2,afade=t=out:st={max(0, d-.7):.2f}:d=0.7,adelay={int(s*1000)}:all=1", ["-stream_loop", "-1", "-ss", str(u.get("start", 0))])
     else: miss.add(w.name)
 for n, t, v in P["fx"]:
     w = Path(f"music/{n}.mp3")

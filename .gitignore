@@ -28,6 +28,7 @@ avatar-video/**/.hyperframes/
 avatar-video/**/renders/
 avatar-video/**/*.mp4
 avatar-video/**/*.mp3
+!avatar-video/music-library/*.mp3
 avatar-video/**/*.wav
 avatar-video/**/*.m4a
 avatar-video/**/*.mov
