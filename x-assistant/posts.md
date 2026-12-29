@@ -1097,3 +1097,35 @@ Link: https://youtube.com/shorts/n-TgAw4iEqc · scheduled for 2026-12-31 12:30 S
 Post file: x-assistant/yt-smart-buddy-post.md
 Video: avatar-video/videos/2026-12-28-smart-buddy/renders/2026-12-28-smart-buddy.mp4
 Settings: not made for kids · AI use Yes · category Education · language Chinese (Simplified) · custom thumbnail (cover/yt-short-cover.png)
+
+## 2026-12-29 (视频号) — 新加坡AI办事 第1集:AIA医疗报销
+Status: published 2026-12-29 15:31 SGT · 2:03
+Post file: x-assistant/wx-aia-claim-post.md
+Video: avatar-video/videos/2026-12-29-aia-claim/renders/2026-12-29-aia-claim.mp4 (13.8 MB) · cover avatar-video/videos/2026-12-29-aia-claim/cover/xhs-3x4.png
+Settings: 位置 none · 视频标注 Contains AI-generated content · 原创 no · 合集 新加坡AI办事
+
+## 2026-12-29 (视频号) — 新加坡AI办事 第2集:改银行地址
+Status: published 2026-12-29 15:33 SGT · 1:52
+Post file: x-assistant/wx-posb-address-post.md
+Video: avatar-video/videos/2026-12-28-posb-address/renders/2026-12-28-posb-address.mp4 (12.1 MB) · cover avatar-video/videos/2026-12-28-posb-address/cover/xhs-cover.png
+Settings: 位置 none · 视频标注 Contains AI-generated content · 原创 no · 合集 新加坡AI办事
+
+## 2026-12-29 (视频号) — 新加坡AI办事 第3集:POSB儿童手表
+Status: published 2026-12-29 15:35 SGT · 2:54
+Post file: x-assistant/wx-smart-buddy-post.md
+Video: avatar-video/videos/2026-12-28-smart-buddy/renders/2026-12-28-smart-buddy.mp4 (19.5 MB) · cover avatar-video/videos/2026-12-28-smart-buddy/cover/xhs-cover.png
+Settings: 位置 none · 视频标注 Contains AI-generated content · 原创 no · 合集 新加坡AI办事
+
+## 2027-01-02 (Xiaohongshu) — 新加坡公司地图第4集：吃的喝的
+Post file: x-assistant/xhs-sg-map-ep4-post.md · video note, AI declaration 笔记含AI合成内容 · cover = uploaded 3:4 image · scheduled Sat 2027-01-02 20:30 (note list shows 审核中, 定时发布 2027/1/2 20:30) · pinned comment still to add once live
+Topics: #新加坡 #新加坡生活 #新加坡美食 #虎牌啤酒 #涨知识 (all linked; no campaign linked)
+Video: avatar-video/videos/2026-12-29-sg-map-ep4/renders/sg-map-ep4.mp4 (46 MB, full quality)
+Style: video
+Slot: 20:30 Sat 2027-01-02 · Topic: second (Singapore life)
+
+## 2027-01-02 (YouTube) — 新加坡公司地图 第4集：吃的喝的｜虎牌新加坡大酒厂，2027年底前停酿 #Shorts
+Link: https://youtube.com/shorts/YDWAKlfrwEE · scheduled for 2027-01-02 20:30 SGT · Short, 0:31
+Post file: x-assistant/yt-sg-map-ep4-post.md
+Video: avatar-video/videos/2026-12-29-sg-map-ep4/renders/sg-map-ep4.mp4 (46 MB, full quality)
+Settings: not made for kids · AI use Yes · no paid promotion · playlist none · category Science & Technology · language Chinese (Simplified) · thumbnail cover/shorts-9x16.jpg
+Note: the upload form said "not able to save your video" twice, but the edit page showed everything saved and scheduled

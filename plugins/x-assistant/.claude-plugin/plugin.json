@@ -1,7 +1,7 @@
 {
   "name": "x-assistant",
-  "version": "0.2.5",
-  "description": "Draft, review, illustrate and publish posts on X, Xiaohongshu and YouTube, with a human approval step before anything goes public.",
+  "version": "0.3.0",
+  "description": "Draft, review, illustrate and publish posts on X, Xiaohongshu, YouTube and WeChat Channels (视频号), with a human approval step before anything goes public.",
   "author": {
     "name": "Michael Yang"
   },
@@ -9,6 +9,7 @@
   "keywords": [
     "x",
     "xiaohongshu",
+    "wechat-channels",
     "social",
     "writing"
   ]
