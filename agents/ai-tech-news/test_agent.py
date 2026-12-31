@@ -188,7 +188,7 @@ class Replies(Base):
     def setUp(self):
         super().setUp()
         json.dump([{"fact": "They sent 15,000 messages", "quote": "15,000 messages"}], open(self.vd + "/facts.json", "w"))
-        self.c.execute("insert into tiktok values (?,?,?,?)", (D, "The hook", D + " 20:30", self.vd))
+        self.c.execute("insert into tiktok (date, caption, posted, video) values (?,?,?,?)", (D, "The hook", D + " 20:30", self.vd))
         self.used = []
 
     def draft(self, **k):
@@ -509,7 +509,28 @@ class TikTok(TikTokBase):
         self.assertNotIn("tiktok-lessons.md", got["tiktok-analyst"][1])
         a.tiktok_stats(self.c, [{"payload": json.dumps({"date": D, "mark": "72h"})}])
         self.assertIn("tiktok-lessons.md", got["tiktok-analyst"][1])
-        self.assertNotIn("computer", got["tiktok-analyst"][1])
+
+    def test_a_post_is_found_by_its_saved_link(self):
+        self.go()
+        url, got = "https://www.tiktok.com/@x.y/video/%d", []
+
+        def run(c, ev, role, task, allowed, **k):
+            got.append((task, " ".join(allowed), k.get("look")))
+            return {"summary": "s", "links": [{"date": D + a.TT, "url": url % 1}, {"date": D, "url": url % 2}, {"date": D, "url": "https://evil.com/video/1"}, "odd"]}
+        a.run_claude = run
+        ev = [{"payload": json.dumps({"date": D, "mark": "24h"})}]
+        a.tiktok_stats(self.c, ev)
+        self.assertIn("link unknown", got[0][0])
+        self.assertTrue("computer" in got[0][1] and got[0][2])       # it may scroll, and only behind the look-only lock
+        self.assertEqual(self.one("select link from tiktok"), [(url % 1,)])   # the first good one, never replaced
+        a.tiktok_stats(self.c, ev)
+        self.assertIn(url % 1, got[1][0])
+        self.assertFalse("computer" in got[1][1] or got[1][2])       # nothing to look for: no such tool
+        self.c.execute("insert into tiktok (date, caption, posted) values ('2025-12-31', 'Old', '2025-12-31 09:00')")
+        a.save_links(self.c, [{"date": "2025-12-31", "url": url % 1}])
+        self.assertEqual(self.one("select link from tiktok where date='2025-12-31'"), [(None,)])   # one address, one post
+        a.save_links(self.c, [{"date": "2025-12-31 09:00", "url": url % 3}])     # named by its posting time
+        self.assertEqual(self.one("select link from tiktok where date='2025-12-31'"), [(url % 3,)])
 
     def test_old_rows_of_another_platform_are_not_posted(self):
         self.go()
@@ -559,6 +580,22 @@ class TikTok(TikTokBase):
         self.assertEqual(a.must_fix({"issues": [idea]}), [])
         self.assertTrue(a.must_fix({"issues": [{"fix": "no must given"}]}))   # unclear counts as a real fault
         self.assertTrue(a.must_fix({"issues": []}))
+
+    def test_a_fault_only_in_the_private_note_never_holds(self):
+        note = {"where": "pick.json: title_en and hook", "fix": "Say 'eight tasks'. This matches scene 1.", "must": True}
+        both = {"where": "pick.json hook", "fix": "Say 'eight tasks', in the headline too", "must": True}
+        real = {"where": "brief.json head + scene 1; pick.json hook", "fix": "x", "must": True}
+        self.assertEqual(a.only_public({"verdict": "fix", "issues": [note]}), {"verdict": "pass", "issues": []})
+        self.assertEqual(a.only_public({"verdict": "fix", "issues": [note, both, real]}), {"verdict": "fix", "issues": [both, real]})
+        self.assertEqual(a.only_public({"verdict": "block", "issues": [note]})["verdict"], "block")
+        self.assertEqual(a.only_public({"verdict": "fix", "issues": []})["verdict"], "fix")
+
+        def run(c, ev, role, task, allowed, **k):
+            r = self.model(c, ev, role, task, allowed, **k)
+            return {"verdict": "fix", "summary": "s", "issues": [note]} if role == "tiktok-reviewer" else r
+        a.run_claude = run
+        self.go()
+        self.assertEqual(self.ran, ["tiktok-writer", "tiktok-reviewer", "voice", "render", "tiktok-reviewer", "tiktok-publisher"])
 
     def reviews(self, *rounds):
         """Each round: the "must" of its one issue. Gives back who ran."""
@@ -850,7 +887,7 @@ class Study(TikTokBase):
 
     def test_operator_gets_the_study_and_the_bank(self):
         self.study(self.result())
-        self.c.execute("insert into tiktok values (?,?,?,?)", (D, "Hook", D + " 08:40", self.tvd))
+        self.c.execute("insert into tiktok (date, caption, posted, video) values (?,?,?,?)", (D, "Hook", D + " 08:40", self.tvd))
         got = []
 
         def run(c, ev, role, task, allowed, **k):
@@ -953,7 +990,7 @@ class Evening(TikTokBase):
         a.tiktok(self.c, {"payload": json.dumps({"pm": True, "due": due})})
 
     def test_big_story_makes_a_second_video(self):
-        self.c.execute("insert into tiktok values (?,?,?,?)", (self.DAY, "Morning", self.DAY + " 08:40", self.vd))
+        self.c.execute("insert into tiktok (date, caption, posted, video) values (?,?,?,?)", (self.DAY, "Morning", self.DAY + " 08:40", self.vd))
         self.check()
         self.assertEqual(self.ran, ["capture", "tiktok-watch", "tiktok-producer", "tiktok-writer", "tiktok-reviewer", "voice", "render",
                                     "tiktok-reviewer", "tiktok-publisher"])
@@ -986,7 +1023,7 @@ class Evening(TikTokBase):
         self.check()
         os.remove(a.PAUSED)
         for d in ("a", "b"):
-            self.c.execute("insert into tiktok values (?,?,?,?)", (d, "x", self.DAY + " 09:00", self.vd))
+            self.c.execute("insert into tiktok (date, caption, posted, video) values (?,?,?,?)", (d, "x", self.DAY + " 09:00", self.vd))
         self.check()
         self.assertEqual(self.ran, [])
 
@@ -1051,8 +1088,12 @@ class Phone(TikTokBase):
         self.updates.append({"update_id": self.n, "message": dict({"message_id": 900, "from": {"id": int(who)}, "chat": {"id": int(who)}, "text": text}, **k)})
         a.listen_once(self.c)
 
+    def reply(self, text):
+        """A reply to the message of the newest hold."""
+        self.say(text, reply_to_message={"message_id": self.one("select message_id from outbox where tid is not null order by id")[0][0]})
+
     def change(self, text):
-        self.say(text)
+        self.reply(text)
         self.assertTrue(self.held())                   # typing alone changes nothing
         self.tap("use:%d" % self.one("select max(id) from outbox")[0][0])
 
@@ -1075,7 +1116,7 @@ class Phone(TikTokBase):
         n = self.hold()
         token, text, buttons = self.sent[0]
         self.assertEqual((token, [b[0] for b in buttons]), ("2:own", ["approve:%d" % n, "skip:%d" % n]))
-        self.assertIn("type the change", text)
+        self.assertIn("reply to this message with the change", text)
         self.assertNotIn("Video folder", text)
 
     def test_without_the_bot_all_is_as_before(self):
@@ -1146,7 +1187,7 @@ class Phone(TikTokBase):
 
     def test_typed_text_is_asked_about_first(self):
         hold = self.hold()
-        self.say("why is there no action when I click approve?")
+        self.reply("why is there no action when I click approve?")
         n = self.one("select max(id) from outbox")[0][0]
         self.assertEqual([b[0] for b in self.sent[-1][2]], ["use:%d" % n, "drop:%d" % n])
         self.tap("drop:%d" % n)
@@ -1154,7 +1195,7 @@ class Phone(TikTokBase):
         self.tap("use:%d" % n)
         self.assertIn("no longer waiting", self.last())
         self.assertEqual((self.held(), self.events()), (True, []))
-        self.say("Shorter")
+        self.reply("Shorter")
         old = self.one("select max(id) from outbox")[0][0]
         self.say("Longer", reply_to_message={"message_id": self.one("select message_id from outbox where id=%d" % old)[0][0]})
         self.tap("use:%d" % old)                       # only the newest text waits
@@ -1179,7 +1220,9 @@ class Phone(TikTokBase):
 
     def test_words_and_unclear_messages(self):
         self.say("Shorter")
+        self.say("Skip")                               # a button word is never a note
         self.assertIn("No video is on hold", self.last())
+        self.assertEqual(len(self.one("select id from operator_notes")), 1)
         self.hold()
         for text, k in (("/start", {}), ("", {}), ("Do this", {"forward_origin": {"type": "user"}}), ("Shorter", {"reply_to_message": {"message_id": 5}})):
             self.say(text, **k)
@@ -1204,7 +1247,7 @@ class Phone(TikTokBase):
         a.mark(self.trd, "held", {"at": "pick", "why": "x", "ask": n})
         a.dispatch(self.c)
         self.assertEqual(self.sent[0][2][0][0], "retry:%d" % n)
-        self.say("Shorter")
+        self.reply("Shorter")
         self.assertIn("no draft", self.last())
         self.tap("approve:%d" % n)
         self.tap("retry:%d" % n)                       # that day is over
@@ -1226,6 +1269,113 @@ class Phone(TikTokBase):
         self.assertEqual(a.read(a.STATE + "/telegram-offset"), str(self.n + 1))
         a.api = lambda token, method, **f: (_ for _ in ()).throw(OSError("late")) if method != "getUpdates" else self.updates[-1:]
         a.listen_once(self.c)                          # the button's own answer comes too late: still fine
+
+    def operator(self, answers):
+        """One operator run with a fake model; returns its task."""
+        got = []
+        def model(c, ev, role, task, allowed, **k):
+            got.append(task)
+            open(a.MEM + "/tiktok-trends.md", "w").write("# TikTok brief %s\nx" % a.fmt(a.now())[:10])
+            return {"message": "m", "summary": "s", "answers": answers, "for_michael": ["check the login"]}
+        keep, a.run_claude = a.run_claude, model
+        try:
+            a.tiktok_operator(self.c, [{"id": "manual:x", "payload": "{}"}])
+        finally:
+            a.run_claude = keep
+        return got[0]
+
+    def chat(self, answers):
+        """The listener's chat with a fake model; returns the calls it got."""
+        got = []
+        keep, a.run_claude = a.run_claude, lambda c, ev, role, task, allowed, **k: got.append((role, task, allowed)) or {"answers": answers(), "summary": "s"}
+        try:
+            a.chat_loop()
+        finally:
+            a.run_claude = keep
+        return got
+
+    def open_notes(self):
+        return [r[0] for r in self.one("select id from operator_notes where answer is null order by id")]
+
+    def test_a_message_is_answered_now_and_the_operator_acts_on_it(self):
+        a.notify(self.c, "Six videos we never made")
+        a.dispatch(self.c)
+        self.say("Those are mine", reply_to_message={"message_id": 101})
+        self.assertEqual(self.events(), [])            # nothing for the worker: it may be busy for an hour
+        got = self.chat(lambda: [{"id": n, "answer": "Line one\nLine two"} for n in self.open_notes()] + [{"id": 99, "answer": "x"}, "odd"])
+        self.assertEqual([g[0] for g in got], ["tiktok-chat"])
+        self.assertTrue("Six videos we never made" in got[0][1] and "Those are mine" in got[0][1])
+        self.assertFalse([x for x in got[0][2] if x.startswith(("Edit", "Write", "Bash", "Web")) or "computer" in x])   # it can only read
+        self.assertEqual(self.sent[-1][:2], ("2:own", "Line one\nLine two"))
+        self.assertIn("sendChatAction", [m for _, m, _ in self.calls])
+        self.say("More about robots")
+        self.say("And drones")
+        got = self.chat(lambda: [{"id": n, "answer": "Yes."} for n in self.open_notes()])
+        self.assertEqual(len(got), 1)                  # two messages, one run, and it knows the talk before
+        self.assertIn("Line one Line two", got[0][1])
+        self.assertIn("“And drones”", self.sent[-1][1])
+        self.assertEqual(self.chat(lambda: []), [])
+        task = self.operator([])                       # the operator gets them once as new, then as background
+        self.assertIn("reply to this message", self.last())
+        self.assertIn("already answered by tiktok-chat", task)
+        self.assertNotIn("NOT ANSWERED YET", task)
+        fresh, old = self.operator(None).split("from before your last run")
+        self.assertTrue("Those are mine" not in fresh and "Those are mine" in old)
+
+    def test_a_message_without_an_answer_goes_to_the_operator(self):
+        self.say("More about robots")
+        got = self.chat(lambda: [{"id": 1, "answer": " "}])
+        self.assertEqual(len(got), a.MAX_ATTEMPTS)     # no endless tries
+        self.assertIn("couldn't answer", self.last())
+        self.assertEqual(self.chat(lambda: []), [])
+        self.assertIn("NOT ANSWERED YET", self.operator([]))
+        self.assertIn("NOT ANSWERED YET", self.operator([{"id": 1, "answer": "Yes."}]))
+        self.assertEqual(self.open_notes(), [])
+
+    def test_offline_costs_no_try(self):
+        self.say("hello")
+        a.online = lambda: False
+        self.assertEqual(len(self.chat(lambda: [])), 1)
+        self.assertEqual(self.one("select tries from operator_notes"), [(0,)])
+
+    def test_what_he_types_during_an_answer_is_next_and_one_chat_runs(self):
+        self.say("one")
+        def answers():
+            n = self.open_notes()
+            if len(self.one("select id from operator_notes")) == 1:
+                self.say("two")
+                a.chat_loop()                          # a second start does nothing
+            return [{"id": n[0], "answer": "ok"}]
+        self.assertEqual(len(self.chat(answers)), 2)
+        self.assertEqual(self.open_notes(), [])
+
+    def test_typed_text_is_talk_even_with_a_video_on_hold(self):
+        self.hold()
+        self.say("can you receive my message from here?")
+        self.assertTrue(self.held())
+        self.assertNotIn("typed", a.done_stages(self.trd)["held"])
+        got = self.chat(lambda: [{"id": self.open_notes()[0], "answer": "Yes."}])
+        self.assertIn("- %s: " % D, got[0][1])         # it knows what is on hold
+        self.say("Skip")                               # a button word still answers the hold
+        self.assertFalse(self.held())
+
+    def test_a_table_left_from_an_older_version_is_no_problem(self):
+        self.c.executescript("DROP TABLE IF EXISTS notes; CREATE TABLE notes (date TEXT PRIMARY KEY, title TEXT, slot TEXT, video TEXT, status TEXT);")
+        self.c.commit()
+        a.db().close()
+        self.say("Those are mine")
+        self.assertEqual(len(self.open_notes()), 1)
+
+    def test_a_note_never_touches_a_hold(self):
+        a.notify(self.c, "report")
+        a.dispatch(self.c)
+        self.hold()
+        self.say("skip", reply_to_message={"message_id": 101})     # a reply to the report, not to the hold
+        self.assertTrue(self.held())
+        self.assertEqual(self.one("select text, about from operator_notes"), [("skip", "report")])
+        self.say("Those are mine", who="7")
+        self.say("Do this", forward_origin={"type": "user"}, reply_to_message={"message_id": 101})
+        self.assertEqual(len(self.one("select id from operator_notes")), 1)
 
     def test_an_old_database_gets_the_new_columns(self):
         self.c.executescript("DROP TABLE outbox; CREATE TABLE outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT, file TEXT, "

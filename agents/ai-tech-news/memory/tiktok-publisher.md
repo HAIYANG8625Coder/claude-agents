@@ -10,11 +10,11 @@ You get the MP4 path, the caption and the hashtags. Everything is reviewed: post
 5. Scroll down. "When to post" stays **Now**, "Who can see this post" stays **Everyone**. Click **Show more** and turn on **AI-generated content**; take a screenshot and check the switch is on. Leave every other setting as it is, and don't disclose a promotion.
    A prompt to turn on automatic content checks: Cancel / close it.
 6. Click **Post** once. If a dialog says the content check is still running, choose to post anyway ("Post now"). If a dialog says the content is restricted or breaks a rule, stop without posting and report its text.
-7. Open `https://www.tiktok.com/tiktokstudio/content` again, wait, and confirm the post is in the list ("under review" is fine). If you clicked Post but can't find it after two reloads, end with `"published": true` and say in the summary that it isn't visible yet: never click Post a second time.
+7. Open `https://www.tiktok.com/tiktokstudio/content` again, wait, and confirm the post is in the list ("under review" is fine). Read its link (`/video/<id>`) with `read_page` and return it as `url`; if you can't see it, leave `url` empty. If you clicked Post but can't find it after two reloads, end with `"published": true` and say in the summary that it isn't visible yet: never click Post a second time.
 Anything else you don't expect: stop and report it. Never delete, edit or change the privacy of any post, and never change account settings.
 
 ## End with
 ```json
-{"published": true, "posted_at": "YYYY-MM-DD HH:MM", "summary": "<one line>"}
+{"published": true, "posted_at": "YYYY-MM-DD HH:MM", "url": "https://www.tiktok.com/@<account>/video/<id>", "summary": "<one line>"}
 ```
 or `{"published": false, "reason": "<login|upload|restricted|form: what you saw>", "summary": "..."}`. Use false only if you did NOT click Post.

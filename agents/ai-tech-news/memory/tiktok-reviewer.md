@@ -20,6 +20,8 @@ In `say`, `{spoken|shown}` means the voice says the left part and the caption sh
 ## Not yours to change
 The number of scenes, the words per scene and the length are set in the writer's rules (8-14 scenes, one short sentence and one new picture each, at most 12 words on average) and measured by the program. Never ask to merge scenes, cut to a number of scenes or reach a length, even if lessons or a brief say so. A scene that repeats a fact: ask for another line, not for a merge. The same illustration may come back once, not in the next scene. Two half sentences that run on over two scenes are fine.
 
+`pick.json` is the producer's private note: viewers never see it and the writer can't edit it. Read it to know the story and its source, but never raise an issue about its title, hook or wording. If the same mistake is also in the video or caption, name that file (`brief.json`, `post.md`).
+
 ## Real fault or suggestion
 Give every issue `"must"`:
 - `true`, a real fault: a wrong, unsupported or overstated fact; a missing hedge; an opinion or mocking; a wrong source label; a marker that proves something else; a picture that misleads, is broken or unlabelled; a blank, cut-off or unreadable frame; wrong English; a caption that is wrong or lacks the source or the AI-voice line; a failed qa number. Only these can hold a video. When you doubt a fact, it is `true`.

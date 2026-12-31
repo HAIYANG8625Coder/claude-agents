@@ -39,6 +39,8 @@ Around it:
   tiktok-operator daily: reads our numbers, finds the weak point, checks search demand and trends -> tiktok-trends.md
   (today's brief) and log/tiktok-decisions.md; every 3 days the channel plan (tiktok-strategy.md). It may propose a bio,
   name or pinned post: the program checks it, tiktok-profile applies it.
+  tiktok-chat: the listener starts it when Michael types on Telegram, also while the worker makes a video. It only reads and
+  answers; the operator acts on what he said at its next run.
 
 Usage:
   python3 -I agents/ai-tech-news/agent.py install | uninstall
@@ -61,6 +63,7 @@ import socket
 import sqlite3
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -190,11 +193,18 @@ def db():
     CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY AUTOINCREMENT, field TEXT, value TEXT, old TEXT, status TEXT,
         why TEXT, created TEXT);
     CREATE TABLE IF NOT EXISTS tiktok (date TEXT PRIMARY KEY, caption TEXT, posted TEXT, video TEXT);
+    CREATE TABLE IF NOT EXISTS operator_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT, about TEXT, created TEXT, answer TEXT, answered TEXT);
     """)
     have = [r[1] for r in c.execute("PRAGMA table_info(outbox)")]
     for col, kind in (("tid", "TEXT"), ("message_id", "INTEGER")):   # a hold's video, and its message in the reply bot's chat
         if col not in have:
             c.execute("ALTER TABLE outbox ADD COLUMN %s %s" % (col, kind))
+    if "link" not in [r[1] for r in c.execute("PRAGMA table_info(tiktok)")]:   # the post's address: Studio's list loads only the newest 6
+        c.execute("ALTER TABLE tiktok ADD COLUMN link TEXT")
+    have = [r[1] for r in c.execute("PRAGMA table_info(operator_notes)")]
+    for col, kind in (("acted", "TEXT"), ("tries", "INTEGER DEFAULT 0")):   # when the operator took it into its plan; chat runs that failed
+        if col not in have:
+            c.execute("ALTER TABLE operator_notes ADD COLUMN %s %s" % (col, kind))
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
               ("schedule:tiktok-scout", "tiktok-scout", next_daily(TT_SCOUT_AT), TT_SCOUT_AT, "{}"))
     c.execute("INSERT OR IGNORE INTO timers (id, kind, due, daily_at, payload) VALUES (?,?,?,?,?)",
@@ -484,6 +494,15 @@ def must_fix(res):
     return [i for i in issues if not (isinstance(i, dict) and i.get("must") is False)] if issues else ["no issue given"]
 
 
+def only_public(res):
+    """Drop issues that are only about pick.json: the producer's private note, which the writer may not change. On 2026-12-31 one held a video
+    whose picture, voice and caption were right. An issue that also names a published file stays, and so does a block."""
+    issues = res.get("issues") or []
+    keep = [i for i in issues if not (isinstance(i, dict) and str(i.get("where")).strip(" `*").startswith("pick.json") and not re.search(
+        r"brief\.json|post\.md|pictures\.json|facts\.json|caption|headline", "%s %s" % (i.get("where"), i.get("fix")), re.I))]
+    return dict(res, issues=keep, verdict="pass" if res.get("verdict") == "fix" and issues and not keep else res.get("verdict"))
+
+
 def measured(vd):
     """Length and scene count from the program. On 2026-12-25 and 26 the reviewer guessed them, asked for fewer, longer scenes than the gate allows, and both videos were held."""
     try:
@@ -512,6 +531,7 @@ Contact sheet(s) (start of the video, then the end of each scene; Read them as i
                                                                               % "\n".join(past)) if past else "")
     res = run_claude(c, "tiktok:" + date, "tiktok-reviewer", task, reads(rd + "/**", vd + "/**") + ["WebFetch", "WebSearch"], timeout=1500, cwd=vd)
     json.dump(res, open(os.path.join(rd, "review-%s.json" % stage), "w"), ensure_ascii=False, indent=1)
+    res = only_public(res)
     past += ["- %s: %s" % (i.get("where"), i.get("fix")) for i in must_fix(res) if isinstance(i, dict)]
     json.dump(past, open(hist, "w"), ensure_ascii=False, indent=1)
     return res
@@ -819,9 +839,9 @@ def cli_hint(at, tid, vd):
 def phone_hint(at):
     if at == "pick":
         return "There is no draft yet. Try again looks for a story once more; Skip leaves today without a video."
-    change = "Or type the change you want: the video is redone, reviewed again and posted when it passes."
+    change = "Or reply to this message with the change you want: the video is redone, reviewed again and posted when it passes."
     if at not in HOLD_HINT:
-        return "There is no finished draft to approve. Try again, skip it, or type what to change."
+        return "There is no finished draft to approve. Try again, skip it, or reply to this message with what to change."
     return HOLD_HINT[at].replace("approve %s", "Approve") + "\n" + change
 
 
@@ -847,7 +867,7 @@ def answer(c, ask, action, text=""):
         return "✅ Approved: %s continues now. You get the video here when it is posted." % date
     if action == "retry":
         if at in HOLD_HINT:
-            return "ℹ️ %s has a draft. Use Approve or Skip, or type a change." % date
+            return "ℹ️ %s has a draft. Use Approve or Skip, or reply to its message with a change." % date
         if at == "pick" and date[:10] != fmt(now())[:10]:
             return "ℹ️ %s is over, so its news is old. The next video is made at %s." % (date, TT_AT)
         add_event(c, "retry:%s:%d" % (tid, ask), "tiktok", {"date": date})
@@ -1236,6 +1256,7 @@ Hashtags (type each after the caption): {tags}""".format(up=os.path.join(vd, "re
     if not res.get("published"):
         raise RuntimeError("tiktok-publisher: %s" % (res.get("reason") or res.get("summary")))
     c.execute("INSERT OR REPLACE INTO tiktok (date, caption, posted, video) VALUES (?,?,?,?)", (date, text, fmt(now()), vd))
+    save_links(c, [{"date": date, "url": res.get("url")}])
     tiktok_timers(c, date, now())
     return res
 
@@ -1249,11 +1270,28 @@ def tiktok_timers(c, date, t0):
 
 def tiktok_posts(c, dates=None):
     """The posts in the shape the reply code uses; their date carries -tiktok, like its run folder."""
-    return [{"date": r["date"] + TT, "title": r["caption"].splitlines()[0], "slot": r["posted"], "video": r["video"]}
+    return [{"date": r["date"] + TT, "title": r["caption"].splitlines()[0], "slot": r["posted"], "video": r["video"], "link": r["link"]}
             for r in c.execute("SELECT * FROM tiktok ORDER BY posted") if not dates or r["date"] in dates]
 
 
 TT_URL = re.compile(r"^https://www\.tiktok\.com/@[\w.]+/video/\d+$")
+
+
+def save_links(c, found):
+    """Keep the address of our posts, so nobody has to find an old one in Studio's list again. A saved link is never replaced, and one address
+    never belongs to two posts."""
+    for x in found if isinstance(found, list) else []:
+        date, url = (str(x.get("date") or ""), str(x.get("url") or "")) if isinstance(x, dict) else ("", "")
+        if TT_URL.match(url) and not c.execute("SELECT 1 FROM tiktok WHERE link=?", (url,)).fetchone():
+            c.execute("UPDATE tiktok SET link=? WHERE (date=? OR posted=?) AND link IS NULL",   # the first real run named the posts by their posting time
+                      (url, date[:-len(TT)] if date.endswith(TT) else date, date))
+    c.commit()
+
+
+def link_of(n):
+    return n["link"] or "link unknown"
+
+
 SENSITIVE_EN = re.compile(r"\b(?:taiwan|hong kong|xinjiang|tibet|israel|gaza|ukraine|trump|biden|president|election|religio\w*|war|stocks?|shares|"
                           r"invest\w*|crypto|bitcoin|trading|loans?|lawsuit|sue|lawyer|copyright|report(?:ing)? you|sponsor\w*|collab\w*|business|promo\w*|kill|suicid\w*)\b", re.I)
 
@@ -1295,19 +1333,22 @@ def tiktok_comments(c, events):
 
 
 def tiktok_stats(c, events):
-    due, learn = [], False
+    due, learn, missing = [], False, False
     for e in events:
         p = json.loads(e["payload"] or "{}")
         learn = learn or p.get("mark") == "72h" or not p
         for n in tiktok_posts(c, {p["date"]} if p.get("date") else None):
-            due.append("- \"%s\" (posted %s, %s in the log): read the %s numbers" % (n["title"], n["slot"], n["date"], p.get("mark", "current")))
+            due.append("- \"%s\" (posted %s, %s in the log, %s): read the %s numbers" % (n["title"], n["slot"], n["date"], link_of(n), p.get("mark", "current")))
+            missing = missing or not n["link"]
     if not due:
         return
     task = "Posts due:\n%s\n%s" % ("\n".join(due), "Then update memory/tiktok-lessons.md (learning step)." if learn else "Do not change tiktok-lessons.md this time.")
-    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ] + reads(LOG + "/**", MEM + "/**") + ["Edit(%s)" % R(LOG + "/tiktok-stats.md")]
+    allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ + (["computer"] if missing else [])] + reads(LOG + "/**", MEM + "/**") + \
+              ["Edit(%s)" % R(LOG + "/tiktok-stats.md")]   # computer: only to scroll the list for a missing link; look_only.py blocks its clicks and keys
     if learn:
         allowed.append("Edit(%s)" % R(MEM + "/tiktok-lessons.md"))
-    res = run_claude(c, "tiktok-stats", "tiktok-analyst", task, allowed, chrome=True, timeout=1500)
+    res = run_claude(c, "tiktok-stats", "tiktok-analyst", task, allowed, chrome=True, timeout=1500, look=missing)
+    save_links(c, res.get("links"))
     for f in res.get("follow_ups") or []:
         if re.match(r"^\d{4}-\d\d-\d\d \d\d:\d\d$", str(f.get("due", ""))) and parse(f["due"]) > now():
             add_timer(c, "tiktok-stats-retry:" + f["due"], "tiktok-stats", parse(f["due"]), {"mark": "current"})
@@ -1455,6 +1496,10 @@ def tiktok_operator(c, events):
         popular() or "(no study in the last 3 days: say so in the brief)", topic_list(),
         "Our newest video: %s/brief.json and post.md. The brief it was made with: %s/tiktok-briefs/%s.md (if it exists)." % (last["video"], LOG, last["date"][:10])
         if last else "No video yet.")
+    task += "\n\nOur posts of the last 7 days:\n" + ("\n".join("- \"%s\" (posted %s): %s" % (n["title"], n["slot"], link_of(n)) for n in tiktok_posts(c)
+                                                               if parse(n["slot"]) >= now() - dt.timedelta(days=7)) or "(none)")
+    new, asked, told = notes_for_operator(c)
+    task += told
     allowed = ["mcp__claude-in-chrome__" + t for t in CHROME_READ] + reads(LOG + "/**", MEM + "/**") + \
               (reads(last["video"] + "/brief.json", last["video"] + "/post.md") if last else []) + ["WebSearch", "WebFetch"] + \
               ["Edit(%s)" % R(p) for p in [os.path.join(MEM, "tiktok-trends.md")] + ([plan] if due else []) +
@@ -1467,6 +1512,8 @@ def tiktok_operator(c, events):
     add_topics(res.get("topics"), "search demand")
     at = str(res.get("post_at") or "now")
     json.dump({"post_at": at if post_time(at) else "now", "day": "" if forced and fmt(now())[11:] < TT_OPERATOR_AT else today}, open(state, "w"))   # a test at night doesn't replace the morning run
+    answer_notes(c, asked, res.get("answers"))
+    c.executemany("UPDATE operator_notes SET acted=? WHERE id=? AND answer IS NOT NULL", [(fmt(now()), n) for n in new])
     done = tiktok_profile(c, res.get("profile"))
     tips = [str(t) for t in res.get("for_michael") or []][:1]
     idea = line(res.get("style_idea"), 400)          # a change to how videos are made: Michael decides
@@ -1475,7 +1522,126 @@ def tiktok_operator(c, events):
             f.write("- %s · style idea for Michael: %s\n" % (today, idea))
         tips.append("Style idea, your decision: " + idea)
     if res.get("message") or tips or done:
-        notify(c, "🧭 TikTok operator: " + str(res.get("message") or "") + "".join("\n" + d for d in done) + "".join("\n👉 For you to do: " + t for t in tips))
+        notify(c, "🧭 TikTok operator: " + str(res.get("message") or "") + "".join("\n" + d for d in done) + "".join("\n👉 For you to do: " + t for t in tips)
+               + ("\n↩️ To answer, reply to this message." if tips and reply_bot() else ""))
+
+
+def notes_for_operator(c):
+    """What Michael typed to the agent since the operator's last run. tiktok-chat has usually answered it already; the operator acts on it.
+    Returns the new ids, the texts still without an answer, and the prompt text."""
+    rows = c.execute("SELECT * FROM operator_notes WHERE acted IS NULL ORDER BY id").fetchall()
+    old = c.execute("SELECT * FROM operator_notes WHERE acted IS NOT NULL ORDER BY id DESC LIMIT 15").fetchall()[::-1]
+    text = "\n\nNotes from Michael (typed by him on Telegram, checked by the program; see \"Michael's notes\" in your role file), new since your last run:\n"
+    text += "\n".join(note_line(r) + "\n  " + ("already answered by tiktok-chat: " + line(r["answer"], 600) if r["answer"] else "NOT ANSWERED YET: put your answer in `answers`")
+                      for r in rows) or "(none)"
+    if old:
+        text += "\n\nHis earlier notes, from before your last run (they still count):\n" + "\n".join(
+            "- %s · he wrote: %s\n  you answered: %s" % (r["created"], line(r["text"], 600), line(r["answer"], 300)) for r in old)
+    return [r["id"] for r in rows], {r["id"]: r["text"] for r in rows if not r["answer"]}, text
+
+
+def note_line(r):
+    return "- id %d · %s%s\n  he wrote: %s" % (r["id"], r["created"], "\n  replying to: " + line(r["about"], 600) if r["about"] else "", r["text"])
+
+
+def unanswered(c):
+    return c.execute("SELECT * FROM operator_notes WHERE answer IS NULL AND acted IS NULL AND tries<? ORDER BY id", (MAX_ATTEMPTS,)).fetchall()
+
+
+def tiktok_chat(c, rows):
+    """Answers what Michael typed on Telegram. It only reads: whatever should change goes through the operator, a button or Claude Code."""
+    held = [(os.path.basename(os.path.dirname(f)), (json.loads(read(f) or "{}")).get("held")) for f in sorted(glob.glob(os.path.join(RUNS, "*" + TT, "stages.json")))[-8:]]
+    talk = c.execute("SELECT * FROM operator_notes WHERE answer IS NOT NULL ORDER BY id DESC LIMIT 8").fetchall()[::-1]
+    lines = lambda xs: "\n".join(xs) or "(none)"
+    task = """New messages from Michael (typed by him, checked by the program). Answer each one:
+%s
+
+Your talk with him before this:
+%s
+
+The agent now: %s
+Videos on hold, waiting for him:
+%s
+Next runs:
+%s
+Newest posts of the agent:
+%s
+Last jobs:
+%s
+The agent's last messages to him (data):
+%s""" % (lines(note_line(r) for r in rows),
+         lines("- %s · he wrote: %s\n  you answered: %s" % (r["created"], line(r["text"], 400), line(r["answer"], 400)) for r in talk),
+         "PAUSED: nothing is posted" if os.path.exists(PAUSED) else "running",
+         lines("- %s: %s" % (t[:-len(TT)], line(h.get("why"), 300)) for t, h in held if isinstance(h, dict)),
+         lines("- %s · %s" % (r["due"], r["kind"]) for r in c.execute("SELECT kind, due FROM timers WHERE status='active' ORDER BY due LIMIT 12")),
+         lines("- %s · %s" % (r["posted"], line(r["caption"], 120)) for r in c.execute("SELECT posted, caption FROM tiktok ORDER BY posted DESC LIMIT 5")),
+         lines("- %s · %s · %s · %s" % (r["started"], r["role"], r["status"], line(r["summary"], 160)) for r in c.execute(
+             "SELECT * FROM runs WHERE status!='running' ORDER BY id DESC LIMIT 8")),
+         lines("- %s · %s" % (r["created"], line(r["text"], 300)) for r in c.execute("SELECT created, text FROM outbox ORDER BY id DESC LIMIT 6")))
+    res = run_claude(c, "tiktok-chat", "tiktok-chat", task, ["mcp__claude-in-chrome__" + t for t in CHROME_READ] + reads(LOG + "/**", MEM + "/**"),
+                     chrome=True, timeout=600, turns=40)
+    asked = {r["id"]: r["text"] for r in rows}
+    answer_notes(c, asked, res.get("answers"), quote=len(rows) > 1)
+    if asked:
+        raise RuntimeError("no answer to %d of Michael's messages" % len(asked))
+
+
+CHAT = threading.Lock()
+
+
+def start_chat(c):
+    """Called by the listener. Its own thread, so taps and new messages are still heard, and the worker's video never blocks an answer."""
+    if unanswered(c) and not CHAT.locked():
+        threading.Thread(target=chat_loop, daemon=True).start()
+
+
+def chat_loop():
+    if not CHAT.acquire(blocking=False):
+        return
+    done = threading.Event()
+    threading.Thread(target=typing, args=(done,), daemon=True).start()
+    c = db()
+    try:
+        while True:                                  # what he types during an answer is next
+            rows = unanswered(c)
+            if not rows:
+                return
+            ids = [(r["id"],) for r in rows]
+            try:
+                tiktok_chat(c, rows)
+            except Exception as e:
+                print("%s chat: %s" % (fmt(now()), scrub(e)[:300]), flush=True)
+                if not online():                     # not a failed try: the listener starts this again
+                    return
+                c.executemany("UPDATE operator_notes SET tries=tries+1 WHERE id=? AND answer IS NULL", ids)
+                c.commit()
+                if any(c.execute("SELECT 1 FROM operator_notes WHERE id=? AND answer IS NULL AND tries>=?", i + (MAX_ATTEMPTS,)).fetchone() for i in ids):
+                    notify(c, "⚠️ I couldn't answer that: %d tries failed. Your message is saved, and the operator reads it at its next daily run." % MAX_ATTEMPTS)
+            dispatch(c)
+    finally:
+        done.set()
+        c.close()
+        CHAT.release()
+
+
+def typing(done):
+    """Telegram shows "typing..." for about 5 seconds per call."""
+    while not done.is_set():
+        try:
+            api(reply_bot(), "sendChatAction", http_timeout=5, chat_id=str(tg()[1]), action="typing")
+        except Exception:                            # only a look
+            pass
+        done.wait(4)
+
+
+def answer_notes(c, asked, answers, quote=True):
+    """A note without an answer stays open for the next run."""
+    for x in answers if isinstance(answers, list) else []:
+        n, said = (x.get("id"), str(x.get("answer") or "").strip()[:2000]) if isinstance(x, dict) else (None, "")
+        if type(n) is int and n in asked and said:
+            c.execute("UPDATE operator_notes SET answer=?, answered=? WHERE id=?", (said, fmt(now()), n))
+            text = asked.pop(n)
+            notify(c, "💬 You wrote: “%s”\n\n%s" % (line(text, 200), said) if quote else said)
 
 
 def tiktok_brief():
@@ -1683,7 +1849,7 @@ def draft_replies(c, rows):
     facts = {n["title"]: facts_text(n["video"]) for n in rows}
     done = c.execute("SELECT note, name, comment FROM replies ORDER BY id DESC LIMIT 200").fetchall()
     task = "Draft replies to new comments on these ai-tech-news posts:\n%s\nAlready handled (skip):\n%s" % (
-        "\n".join("- \"%s\" (live since %s). Facts you may use: %s" % (n["title"], n["slot"], facts[n["title"]]) for n in rows),
+        "\n".join("- \"%s\" (live since %s, %s). Facts you may use: %s" % (n["title"], n["slot"], link_of(n), facts[n["title"]]) for n in rows),
         json.dumps([[r["note"], r["name"], r["comment"][:80]] for r in done if r["note"] in by_title], ensure_ascii=False))
     res = run_claude(c, "comments", "tiktok-community", task, ["mcp__claude-in-chrome__" + t for t in CHROME_READ],
                      chrome=True, timeout=1500, turns=100)
@@ -1881,9 +2047,9 @@ def send_waiting(c):
         c.commit()
 
 
-# ---------------------------------------------------------------- Michael's answers from Telegram (no model reads them here)
-HELP = ("This is the ai-tech-news agent. When a video is on hold, tap a button under it, or type the change you want. "
-        "I answer within seconds; the work itself waits until a running job has ended.")
+# ---------------------------------------------------------------- Michael's answers from Telegram (taps and changes: no model; messages: tiktok-chat)
+HELP = ("This is the ai-tech-news agent. When a video is on hold, tap a button under it, or reply to its message with the change you want. "
+        "Anything else you type is a message to me: ask a question or tell me what you want. I answer here in about a minute, also while a video is being made.")
 
 
 def heard(c, bot, me, u):
@@ -1914,16 +2080,19 @@ def heard(c, bot, me, u):
     held = {r["tid"]: done_stages(os.path.join(RUNS, r["tid"])).get("held") or {} for r in rows}
     if to:                                           # a reply to the question about his typed text means the same hold
         asks = [held[r["tid"]]["ask"] if (held[r["tid"]].get("typed") or {}).get("ask") == r["id"] else r["id"] for r in rows if r["message_id"] == to]
-        if not asks:
-            return notify(c, "ℹ️ That message isn't a video on hold. Nothing changed.")
+        if not asks:                                 # any other message of the agent: a note for the operator
+            row = c.execute("SELECT text FROM outbox WHERE message_id=?", (to,)).fetchone()
+            return take_note(c, text, row["text"] if row else (msg["reply_to_message"].get("text") or ""))
     else:
         asks = [r["id"] for r in rows if held[r["tid"]].get("ask") == r["id"]]
+    word = text.lower().strip(" .!")
+    action = {"approve": "approve", "skip": "skip", "try again": "retry"}.get(word)
+    if not to and not action:                        # just typed: he is talking to the agent, also while a video is on hold
+        return take_note(c, text)
     if not asks:
         return notify(c, "ℹ️ No video is on hold, so nothing changed.")
     if len(asks) > 1:
         return notify(c, "ℹ️ %d videos are on hold. Reply to the message of the one you mean." % len(asks))
-    word = text.lower().strip(" .!")
-    action = {"approve": "approve", "skip": "skip", "try again": "retry"}.get(word)
     if action:
         return notify(c, answer(c, asks[0], action))
     tid = [r["tid"] for r in rows if r["id"] == asks[0]][0]
@@ -1931,6 +2100,12 @@ def heard(c, bot, me, u):
         return notify(c, answer(c, asks[0], "change", text))   # too late, or no draft to change: it says so
     n = notify(c, "Use this as a change to %s?\n\n“%s”\n\nThe video is then redone, reviewed twice and posted when it passes." % (tid[:-len(TT)], text[:1500]), None, tid)
     mark(os.path.join(RUNS, tid), "held", dict(held[tid], typed={"ask": n, "text": text[:1500]}))
+
+
+def take_note(c, text, about=""):
+    """His own words. They wait in the database, which no role can read: tiktok-chat answers them, and the next operator run acts on them."""
+    c.execute("INSERT INTO operator_notes (text, about, created) VALUES (?,?,?)", (text[:4096], about[:1500], fmt(now())))   # 4096: Telegram's longest message
+    c.commit()                                       # no confirmation: he sees "typing..." at once
 
 
 def typed(c, n, action):
@@ -1969,13 +2144,14 @@ def wake():
 
 
 def listen():
-    """The second launchd job, always on: reads Telegram and sends what is waiting, also while the worker is busy with a video. No model."""
+    """The second launchd job, always on: reads Telegram and sends what is waiting, also while the worker is busy with a video. It starts tiktok-chat for a message."""
     c, last = db(), None
     while True:
         try:
             if reply_bot():
                 listen_once(c)
                 dispatch(c)
+                start_chat(c)
             else:
                 time.sleep(60)
             last = None

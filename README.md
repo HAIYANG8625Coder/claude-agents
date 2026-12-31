@@ -22,7 +22,7 @@ claude-agents/
 │  ├─ stats-agent/                   PLAN.md, agent.py, memory/instructions.md
 │  ├─ ai-podcast/                    PLAN.md, podcast.py, capture.py, ledger.py, tts.py, sources.json, memory/
 │  ├─ sg-podcast/                    the same agent for Singapore news (own sources, rules and 07:30 timer)
-│  └─ ai-tech-news/                  PLAN.md, DESIGN.md (+ docs/ charts), agent.py, test_agent.py, memory/ (shared rules + twelve tiktok-* roles), look_only.py
+│  └─ ai-tech-news/                  PLAN.md, DESIGN.md (+ docs/ charts), agent.py, test_agent.py, memory/ (shared rules + thirteen tiktok-* roles), look_only.py
 ├─ .claude/skills/, .claude/agents/  links into plugins/ (so this folder loads them with plain names),
 │                                    plus HeyGen's third-party skills pinned in skills-lock.json
 ├─ x-assistant/                      data for x-assistant: playbook, posts log, cards
@@ -138,7 +138,7 @@ It runs my TikTok account: every morning at 08:10 it scores the leads for views,
 
 Safeguards: a program gate checks sources, quotes, length, pictures and the AI label; a separate reviewer checks the video **before** the HeyGen voice take and again on the final render; one role reads comments and drafts replies, the program checks them, and another posts them (never at night, at most 15 a run, facts only). Anything risky is held for me on Telegram.
 
-A failed review holds the video. `pause` / `resume` stop and restart posting and replies; `approve <date>` continues a held video. `python3 -I agents/ai-tech-news/agent.py install` copies it (with its own copy of the skill scripts and node_modules) to `~/Library/Application Support/ai-tech-news/`. Details: [agents/ai-tech-news/PLAN.md](agents/ai-tech-news/PLAN.md); how it works, with charts: [agents/ai-tech-news/DESIGN.md](agents/ai-tech-news/DESIGN.md).
+A failed review holds the video. `pause` / `resume` stop and restart posting and replies; `approve <date>` continues a held video. On Telegram I can approve, skip or change a held video, and chat with the agent live: a read-only role answers in about a minute, and the operator follows my wishes from its next run. `python3 -I agents/ai-tech-news/agent.py install` copies it (with its own copy of the skill scripts and node_modules) to `~/Library/Application Support/ai-tech-news/`. Details: [agents/ai-tech-news/PLAN.md](agents/ai-tech-news/PLAN.md); how it works, with charts: [agents/ai-tech-news/DESIGN.md](agents/ai-tech-news/DESIGN.md).
 
 ## Avatar video (plugin `avatar-video`)
 
