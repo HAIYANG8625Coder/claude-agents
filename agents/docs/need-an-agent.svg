@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs><marker id="aink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1f"/></marker><marker id="aaccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d4600b"/></marker><marker id="agrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a8a49c"/></marker></defs>
+  <rect width="1200" height="600" fill="#ffffff"/>
+  <text x="40" y="50" font-size="21" font-weight="700" fill="#1f1f1f">Do you need an always-on agent?</text>
+  <rect x="60" y="90" width="500" height="68" rx="9" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="0"/>
+  <text x="310" y="129.4" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Does the job come back again and again?</text>
+  <path d="M564,124 L794,124" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
+  <text x="680" y="112" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="middle">no</text>
+  <rect x="800" y="90" width="340" height="68" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="970" y="118.325" font-size="17" font-weight="700" fill="#d4600b" text-anchor="middle">Ask Claude once</text>
+  <text x="970" y="144.425" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">a normal chat is enough</text>
+  <path d="M310,162 L310,193" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="322" y="183" font-size="15" font-weight="700" fill="#d4600b">yes</text>
+  <rect x="60" y="198" width="500" height="68" rx="9" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="0"/>
+  <text x="310" y="237.4" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Does it need judgement, not just fixed steps?</text>
+  <path d="M564,232 L794,232" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
+  <text x="680" y="220" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="middle">no</text>
+  <rect x="800" y="198" width="340" height="68" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="970" y="226.325" font-size="17" font-weight="700" fill="#d4600b" text-anchor="middle">A plain script</text>
+  <text x="970" y="252.425" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">cheaper, and always the same</text>
+  <path d="M310,270 L310,301" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="322" y="291" font-size="15" font-weight="700" fill="#d4600b">yes</text>
+  <rect x="60" y="306" width="500" height="68" rx="9" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="0"/>
+  <text x="310" y="345.4" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Can you say what a good result looks like?</text>
+  <path d="M564,340 L794,340" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
+  <text x="680" y="328" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="middle">no</text>
+  <rect x="800" y="306" width="340" height="68" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="970" y="334.325" font-size="17" font-weight="700" fill="#d4600b" text-anchor="middle">Do it by hand first</text>
+  <text x="970" y="360.425" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">5 times, and write down your rules</text>
+  <path d="M310,378 L310,409" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="322" y="399" font-size="15" font-weight="700" fill="#d4600b">yes</text>
+  <rect x="60" y="414" width="500" height="68" rx="9" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="0"/>
+  <text x="310" y="453.4" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Can a mistake be undone, or checked first?</text>
+  <path d="M564,448 L794,448" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
+  <text x="680" y="436" font-size="15" font-weight="700" fill="#1f1f1f" text-anchor="middle">no</text>
+  <rect x="800" y="414" width="340" height="68" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="970" y="442.325" font-size="17" font-weight="700" fill="#d4600b" text-anchor="middle">Let it draft, you send</text>
+  <text x="970" y="468.425" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">keep the last step yourself</text>
+  <path d="M310,486 L310,517" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <text x="322" y="507" font-size="15" font-weight="700" fill="#d4600b">yes</text>
+  <rect x="54" y="516" width="512" height="68" rx="12" fill="#e9c9ae"/>
+  <rect x="60" y="522" width="500" height="56" rx="9" fill="#fcefe5" stroke="#d4600b" stroke-width="2.5"/>
+  <text x="310" y="556" font-size="20" font-weight="700" fill="#d4600b" text-anchor="middle">Build an always-on agent</text>
+</svg>

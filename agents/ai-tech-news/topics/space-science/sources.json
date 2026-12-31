@@ -1,0 +1,16 @@
+{
+  "_about": "Same format as agents/ai-podcast/sources.json: kind feed = an RSS or Atom address.",
+  "sources": [
+    {"id": "blog-nasa", "name": "NASA news releases", "kind": "feed", "url": "https://www.nasa.gov/news-release/feed/"},
+    {"id": "blog-esa", "name": "ESA", "kind": "feed", "url": "https://www.esa.int/rssfeed/Our_Activities/Space_Science"},
+    {"id": "blog-eso", "name": "ESO", "kind": "feed", "url": "https://www.eso.org/public/news/feed/"},
+    {"id": "blog-mit", "name": "MIT News research", "kind": "feed", "url": "https://news.mit.edu/rss/research"},
+    {"id": "journal-nature", "name": "Nature", "kind": "feed", "url": "https://www.nature.com/nature.rss"},
+    {"id": "media-space", "name": "Space.com", "kind": "feed", "url": "https://www.space.com/feeds/all"},
+    {"id": "media-phys-space", "name": "Phys.org space", "kind": "feed", "url": "https://phys.org/rss-feed/space-news/"},
+    {"id": "media-sciencedaily", "name": "ScienceDaily", "kind": "feed", "url": "https://www.sciencedaily.com/rss/top/science.xml"},
+    {"id": "media-spacenews", "name": "SpaceNews", "kind": "feed", "url": "https://spacenews.com/feed/"},
+    {"id": "media-ars-science", "name": "Ars Technica science", "kind": "feed", "url": "https://feeds.arstechnica.com/arstechnica/science"},
+    {"id": "media-quanta", "name": "Quanta", "kind": "feed", "url": "https://www.quantamagazine.org/feed/"}
+  ]
+}

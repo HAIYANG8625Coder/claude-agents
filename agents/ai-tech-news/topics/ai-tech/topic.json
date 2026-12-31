@@ -1,0 +1,13 @@
+{
+  "_about": "What the agent was made for. Its sources are the ones the ai-podcast agent keeps.",
+  "label": "AI/tech",
+  "news": "AI and tech news",
+  "matters": "products they use (ChatGPT, Claude, Gemini, iPhone, Instagram...), jobs, money, safety, privacy",
+  "terms": "ChatGPT, Claude, AI agents",
+  "searches": "AI news, tech news, AI explained, AI agents, ChatGPT news, AI story",
+  "major": "OpenAI, Anthropic, Google, Meta, Apple, Microsoft, Nvidia, Amazon, xAI, DeepSeek and the like",
+  "hashtags": "#AI #technews",
+  "avoid": "",
+  "sources": "../../../ai-podcast/sources.json",
+  "interests": "../../../ai-podcast/memory/interests.json"
+}

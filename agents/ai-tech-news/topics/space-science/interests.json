@@ -1,0 +1,10 @@
+{
+  "_about": "Words that flag a lead as interesting. Values are Python regexes. They never pick a story on their own.",
+  "areas": {
+    "planets-and-moon": "(?i)\\b(moon|mars|venus|jupiter|saturn|planets?|exoplanets?|asteroids?|comets?)\\b",
+    "missions": "(?i)\\b(nasa|esa|jaxa|artemis|spacex|starship|launch\\w*|astronauts?|space station|rover)\\b",
+    "deep-space": "(?i)\\b(webb|hubble|black holes?|galax\\w+|supernova\\w*|telescopes?|dark (?:matter|energy))\\b",
+    "earth-and-life": "(?i)\\b(oceans?|volcano\\w*|earthquakes?|climate|fossils?|dinosaurs?|species|whales?)\\b",
+    "strange-findings": "(?i)\\b(first[- ]ever|mystery|mysterious|surpris\\w+|unexpected|record|oldest|largest|never[- ]before)\\b"
+  }
+}

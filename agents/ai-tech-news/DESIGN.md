@@ -1,6 +1,6 @@
 # Design: ai-tech-news
 
-ai-tech-news is an always-on agent that runs Michael's TikTok account. Every day it makes one short English AI or tech news video on the story most likely to get views, posts it, answers comments and reads the numbers. It also watches popular videos, checks search demand and trends, keeps the channel plan and the profile, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-27. Its former Xiaohongshu side was removed on 2026-12-24 (it is still in git, before that date). [PLAN.md](PLAN.md) holds the decisions, and [agent.py](agent.py) is the code.
+ai-tech-news is an always-on agent that runs Michael's TikTok account. Every day it makes one short English AI or tech news video on the story most likely to get views, posts it, answers comments and reads the numbers. It also watches popular videos, checks search demand and trends, keeps the channel plan and the profile, and feeds what it learns into the next video. This document describes the agent as it stands on 2026-12-31. Its former Xiaohongshu side was removed on 2026-12-24 (it is still in git, before that date). To build an agent like this for your own work, start with [BUILD-YOUR-OWN.md](../BUILD-YOUR-OWN.md). [PLAN.md](PLAN.md) holds the decisions, and [agent.py](agent.py) is the code.
 
 ## 1. What it can do
 
@@ -20,7 +20,37 @@ ai-tech-news is an always-on agent that runs Michael's TikTok account. Every day
 
 It never deletes or edits a published post, never follows, likes, DMs or reports anyone, never changes account settings (one exception: the TikTok bio, name and pinned post, after the program checks them), and never buys anything. Every role gets these rules in `memory/instructions.md`.
 
-## 2. Architecture
+## 2. Settings: what each owner chooses
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.svg">
+  <img alt="settings.json, written by agent.py setup, chooses the topic, the platforms, how much the agent does alone, how it reports, and extras, times and name. Real sources, two reviews, the AI label, the never list and the OK for a platform's first video stay the same for everyone" src="docs/settings.svg">
+</picture>
+
+Since 2026-12-31 the choices are in one file, `~/Library/Application Support/ai-tech-news/settings.json`. `agent.py setup` asks for them, and `agent.py settings` shows and checks them. A running agent uses a change from its next 10-minute check, without a new install.
+
+| Setting | Choices | Michael's |
+|---|---|---|
+| `platforms` | `tiktok`, `youtube`, `x`, each `auto`, `ask` or `off` | TikTok `auto`, the others `off` |
+| `comments` (TikTok) | `auto`, `ask` (one OK for all waiting answers), `off` | `auto` |
+| `notify` | `telegram`, `slack`, `discord`, `log` | `telegram` |
+| `topic` | a folder in `topics/`: `ai-tech`, `space-science` or your own | `ai-tech` |
+| `extras` | `evening_check`, `operator`, `study`, `scout`: `true` or `false` | all on |
+| `times` | the daily times, on this computer's clock | 07:15, 07:40, 08:05, 08:10, 20:30 |
+| `owner` | `name`, `brand` (tag in the video), `window` | Michael |
+
+- **Several platforms, one video.** The writer adds a YouTube title and description and a short X text, and the gate and reviewer check them. Each platform is then posted and saved on its own (`publish_all`). One that fails is tried again alone, so the others never post twice.
+- **`ask`** holds the finished video until you approve it. The first video on any platform waits too, even with `auto`.
+- **TikTok is the full platform.** Comments, numbers, profile, operator, study and scout read TikTok only, and stop when it is off. YouTube and X only get the post.
+- **Telegram is the full channel,** with buttons, changes and live chat. Slack and Discord get messages through a webhook (`agent.py connect slack`), and `log` writes `log/messages.md`. There you decide with `agent.py approve <date>` or `skip <date>`, and each hold shows the exact command.
+- **A topic folder** has `topic.json` (words for the roles, and `avoid`: topics it also never touches), `sources.json` and `interests.json`. To make your own, copy `topics/space-science`, change the three files, run `install`, then choose it in `setup`. Ideas in the topic bank stay with their topic.
+- **Words in role files.** `{{owner}}`, `{{brand}}`, `{{news}}` and the like are filled in when a role starts. What only one owner's roles must know goes in `memory/owner-notes.md` in the runtime folder, which is not in git.
+- **A mistake in the file** never stops the agent. It keeps the last good settings and tells you once what is wrong.
+- **Not a setting:** the hard limits in `memory/instructions.md`, the sources and quotes, both reviews, and the AI label.
+
+**A new platform** needs an entry in `parts/platforms.py`, a `memory/<name>-publisher.md` role and a test. **A new one-way channel** needs an entry and a branch in `parts/channels.py`. Event, table and file names still start with `tiktok`, so running agents keep their data.
+
+## 3. Architecture
 
 The agent follows the five parts from Anthropic's article [Building always-on agents](https://claude.com/resources/articles/building-always-on-agents), the same way [stats-agent](../stats-agent/PLAN.md) does: an inbox, timers, memory, permissions and an outbox.
 
@@ -39,13 +69,13 @@ The agent follows the five parts from Anthropic's article [Building always-on ag
 
 **Answers from Telegram.** With a bot of its own (`telegram-setup`), the agent sends a hold with the finished video or a silent draft and two buttons: Approve (Try again when there is no draft) and Skip. A second launchd job (`agent.py listen`, always on; only a chat starts a model) keeps a request to Telegram open, so a tap is checked and confirmed within seconds. It then starts the worker; if that is busy, the work waits for the first tick after the running job. The listener also sends waiting messages while a video is being made; a file lock keeps the two jobs from sending one twice. A typed reply to a hold is asked about first ("Use this as a change?"). A confirmed change goes to the writer, then through the gate and both reviews again; if the spoken text changed after the voice take, that is a second paid take. Each hold message belongs to one hold: a tap on an old message changes nothing. The first bot can't be used for this, because a bot token has only one reader and Michael's Telegram sessions use it. If the second bot refuses a message, the first one sends it without buttons.
 
-**Talking to the agent.** Anything else Michael types, or a reply to any message that isn't a hold, goes to `operator_notes` with the message it answers. The listener then runs `tiktok-chat` in a thread of its own, outside the worker and its lock, so he gets an answer in about a minute even while a video is made. Telegram shows "typing..." until then. The role gets the new messages, the talk before, the holds, the next runs and the last jobs; it can read `log/`, `memory/` and TikTok Studio, and can change or start nothing. Messages typed during an answer are next; one chat runs at a time. The next operator run gets each message with its answer and acts on it. After 3 failed tries Michael is told and the operator answers. Being offline costs no try. Roles can't read the database, so only these two see his messages.
+**Talking to the agent.** Anything else Michael types, or a reply to any message that isn't a hold, goes to `operator_notes` with the message it answers. The listener then runs `tiktok-chat` in a thread of its own, outside the worker and its lock, so there is an answer in about a minute even while a video is made. Telegram shows "typing..." until then. The role gets the new messages, the talk before, the holds, the next runs and the last jobs; it can read `log/`, `memory/` and TikTok Studio, and can change or start nothing. Messages typed during an answer are next; one chat runs at a time. The next operator run gets each message with its answer and acts on it. After 3 failed tries Michael is told and the operator answers. Being offline costs no try. Roles can't read the database, so only these two see his messages.
 
 **Michael's own posts.** He also posts on this account. A post that is in Studio but not in `log/tiktok.md` is his: the operator logs it with `[Michael]`, keeps it out of the agent's averages and learns from it when it does better.
 
 **Where it runs.** The runtime lives in `~/Library/Application Support/ai-tech-news/`, outside the repo. macOS blocks background jobs from reading `~/Documents`, so `install` copies the program, the role files and the skill scripts into a `kit/` folder that mirrors the repo layout. Run `install` again after changing the rules or the skills.
 
-## 3. One video, start to finish
+## 4. One video, start to finish
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/tiktok-dark.svg">
@@ -83,7 +113,7 @@ A `block`, or a gate failure or real fault left after the fix rounds, raises a *
 - **Gate.** 6–16 scenes of at most 22 words, 70–200 spoken words (over 130 needs two source pages), a first scene of at most 16 that opens on a picture, pages of text in at most a third of the scenes and at least one, every illustration and stock photo labelled, a music mood, headline lines ≤ 24 characters, only known pictures, word-for-word quotes, no Chinese left over, no opinion in Michael's voice, a caption ≤ 600 characters that says the voice is an AI clone, and 3–5 hashtags. Up to two fix rounds, and up to three after review 1. When the reviewer finds a mistake in `facts.json`, the tiktok-producer, who owns that file, corrects it before the writer's turn.
 - **Posting.** At once after review 2. Between 22:30 and 08:00 it waits for 08:00, unless Michael approved it by hand. The publisher first looks for the same caption in TikTok Studio, so a retry can't post twice.
 
-## 4. After posting: replies, numbers and lessons
+## 5. After posting: replies, numbers and lessons
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/feedback-dark.svg">
@@ -105,7 +135,7 @@ A `block`, or a gate failure or real fault left after the fix rounds, raises a *
 - **Other accounts.** The tiktok-scout reads English AI news videos once a week (checked daily at 08:05) and writes `memory/tiktok-competitors.md`.
 - **What it never does:** buy views or followers, follow for follow, like, follow or message anyone, delete a post or comment, or drop the AI label.
 
-## 5. Permissions and safety
+## 6. Permissions and safety
 
 Every role runs with `--permission-mode dontAsk`: anything not on its allow-list is refused without a prompt. Bash, Agent and NotebookEdit are denied for every role, and so are the private folder (voice ID and audio links), the Telegram folder and the database. Deny rules win over allow rules.
 
@@ -132,12 +162,12 @@ Other safeguards:
 - **Facts need a source.** Every fact in the video needs a verbatim quote from a public page in `facts.json`, and the reviewer re-opens the source to check it.
 - **What still depends on written rules.** tiktok-publisher, tiktok-replier and tiktok-profile click inside Michael's signed-in browser. Their role files forbid deleting, editing, following or changing settings, but no tool rule can block one button. The publisher also keeps JavaScript for the upload page; it doesn't open comment pages.
 - **The wiki is background, not a source.** `wiki/` is a copy of the topic pages of Michael's private AI wiki. Only the producer and the writer can read it, no role can change it (a deny rule for all), and the original in `~/Documents` is out of reach. A wiki fact still needs a public page in `facts.json`. That nothing private is repeated depends on a written rule, so the copy holds no source files and no secrets.
-- **Only Michael can answer.** An answer counts only from his account in the private chat; others are ignored without a reply, and forwarded text is refused. No model reads the messages except the writer and reviewer, who get his typed change; the gate and both reviews still apply to it.
+- **Only Michael can answer.** An answer counts only from his account in the private chat; others are ignored without a reply, and forwarded text is refused. His typed change goes to the writer and reviewer, and his chat messages go to tiktok-chat and the operator; no other role sees them. A change can't skip a check: the gate and both reviews still apply to it.
 - **Two independent reviews.** The reviewer is never the session that made the video, and a block always stops at a human.
 - **Off switch.** `agent.py pause` stops posting, replies and profile changes. Videos are still made and held, so nothing is lost.
 - **Platform risk.** TikTok requires a label on realistic AI content, so every post has it. Warning signs: a notice in TikTok Studio, or views dropping sharply. `pause` is the response.
 
-## 6. Data and files
+## 7. Data and files
 
 | Where | What |
 |---|---|
@@ -156,11 +186,13 @@ Other safeguards:
 | `log/tiktok.md`, `log/tiktok-evening.md`, `log/tiktok-stats.md`, `log/replies.md` | What was made, how it did, what was said |
 | `runs/<date>/`, `runs/<date>-tiktok/` | The day's news capture; the video's stage progress, reviewer verdicts and QA report |
 | `kit/avatar-video/videos/<date>-tiktok-news/` | The video folder: brief, facts, screenshots, clips, pictures, renders and the upload copy |
-| `test_agent.py` (repo) | 80 tests with fake models: the video run, the gate, pictures and music, the study and topic bank, the look-only lock, quiet hours, voice retries, approvals, answers from Telegram, the chat, reply checks, denied files, source rules, the operator, the profile, the evening check |
+| `settings.json` | What the owner chose (section 2); `state/settings-good.json` is the last good copy |
+| `parts/`, `topics/` | The swappable parts and the topic folders, copied by `install` |
+| `test_agent.py` (repo) | 111 tests with fake models: the video run, the gate, pictures and music, the study and topic bank, the look-only lock, quiet hours, voice retries, approvals, answers from Telegram, the chat, reply checks, denied files, source rules, the operator, the profile, the evening check |
 
 All paths except the first three and the tests are under `~/Library/Application Support/ai-tech-news/` and are not in git.
 
-## 7. Cost and running time
+## 8. Cost and running time
 
 - A video takes about 25–40 minutes and a few US dollars of model time (first test: about US$2.85, with more fix rounds than usual; Sonnet 5.5 for every role, set `AITN_MODEL` to change it), plus one HeyGen voice take and 1 credit per illustration.
 - The evening check costs about US$0.30 (first trial: $0.30); a second video costs as much as the morning one.
@@ -169,9 +201,14 @@ All paths except the first three and the tests are under `~/Library/Application 
 - A scout run costs about US$0.50 a week. Comment and stats runs are small. Ticks with nothing due are free.
 - The Mac must be awake from 07:15, and at 20:30 for the evening check, with Chrome open and Claude in Chrome connected.
 
-## 8. Commands
+## 9. Commands
 
 ```bash
+python3 -I agents/ai-tech-news/agent.py setup                # choose or change the settings
+python3 -I agents/ai-tech-news/agent.py settings             # show and check them
+python3 -I agents/ai-tech-news/agent.py connect slack        # or discord, telegram
+python3 -I agents/ai-tech-news/agent.py try youtube          # is the site signed in? only looks
+python3 -I agents/ai-tech-news/agent.py skip 2026-12-23      # don't post a held video
 python3 -I agents/ai-tech-news/agent.py install            # copy to Application Support, start the two launchd jobs (10-min worker, Telegram listener)
 python3 -I agents/ai-tech-news/agent.py event tiktok       # make today's video now
 python3 -I agents/ai-tech-news/agent.py event tiktok '{"dry_run": true}'   # stop after review 1

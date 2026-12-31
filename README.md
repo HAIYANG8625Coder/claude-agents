@@ -19,10 +19,11 @@ claude-agents/
 │                                    personal-site: profiles → self-intro site → GitHub Pages;
 │                                    christmas-tree: settings → code Christmas tree page → shared link
 ├─ agents/                           always-on agents: programs that run on their own schedule
+│  ├─ BUILD-YOUR-OWN.md              guide: how these agents are designed, and how to build your own (+ docs/ charts)
 │  ├─ stats-agent/                   PLAN.md, agent.py, memory/instructions.md
 │  ├─ ai-podcast/                    PLAN.md, podcast.py, capture.py, ledger.py, tts.py, sources.json, memory/
 │  ├─ sg-podcast/                    the same agent for Singapore news (own sources, rules and 07:30 timer)
-│  └─ ai-tech-news/                  PLAN.md, DESIGN.md (+ docs/ charts), agent.py, test_agent.py, memory/ (shared rules + thirteen tiktok-* roles), look_only.py
+│  └─ ai-tech-news/                  PLAN.md, DESIGN.md (+ docs/ charts), agent.py, parts/ (settings, platforms, channels, topics), topics/, memory/ (shared rules + the roles), test_agent.py, look_only.py
 ├─ .claude/skills/, .claude/agents/  links into plugins/ (so this folder loads them with plain names),
 │                                    plus HeyGen's third-party skills pinned in skills-lock.json
 ├─ x-assistant/                      data for x-assistant: playbook, posts log, cards
@@ -98,6 +99,10 @@ A small multi-agent setup that drafts, reviews, illustrates and publishes posts 
 
 **WeChat Channels (`/wechat-channels-post <video>`):** the same Chrome profile, with channels.weixin.qq.com logged in. The login is a QR code you scan with WeChat on your phone, so you do that step yourself each time it expires.
 
+## Build your own always-on agent
+
+[agents/BUILD-YOUR-OWN.md](agents/BUILD-YOUR-OWN.md) is a guide for anyone who wants an agent for their own work: whether you need one, the five parts, how the agents here are built and why, what you need, six steps from a by-hand run to an agent that acts alone, safety rules, and the mistakes we made.
+
 ## Always-on stats agent (`agents/stats-agent`)
 
 A small always-on agent built on the five parts from Anthropic's [Building always-on agents](https://claude.com/resources/articles/building-always-on-agents). It mostly sleeps. It wakes up to read Xiaohongshu note stats, writes each note's 24-hour numbers to its own `stats.md` (which `/xhs-post` copies into `x-assistant/posts.md`), and messages me on Telegram only when there is something worth knowing.
@@ -137,6 +142,8 @@ The AI podcast pipeline pointed at Singapore: 15 government newsrooms, local and
 It runs my TikTok account: every morning at 08:10 it scores the leads for views, picks one story, makes a 30–75 s English video in my cloned voice (product clips, charts, photos and labelled AI illustrations over quiet music), has it reviewed twice and posts it with the AI label on. Stories come from the last 24 hours, and a check at 20:30 adds a second video only for big news under 12 hours old. It reads watch time and followers, turns them into lessons for the next video, studies other AI news accounts and answers comments. A study role watches 3–5 popular AI videos every morning at 07:15 (screenshots only, clicks locked) and brings back one lesson. An operator role runs the account every day at 07:40: it reads the numbers and that lesson, finds the weak point, checks search demand and trends, gives the day's direction, plans the channel every 3 days and keeps the bio, name and pinned post current.
 
 Safeguards: a program gate checks sources, quotes, length, pictures and the AI label; a separate reviewer checks the video **before** the HeyGen voice take and again on the final render; one role reads comments and drafts replies, the program checks them, and another posts them (never at night, at most 15 a run, facts only). Anything risky is held for me on Telegram.
+
+What it does is a choice: `python3 -I agents/ai-tech-news/agent.py setup` asks where to post (TikTok, YouTube Shorts, X), what it may do alone (`auto`, `ask`, `off`), how it reports (Telegram, Slack, Discord or a log file) and which topic it covers. The safety rules are not a setting.
 
 A failed review holds the video. `pause` / `resume` stop and restart posting and replies; `approve <date>` continues a held video. On Telegram I can approve, skip or change a held video, and chat with the agent live: a read-only role answers in about a minute, and the operator follows my wishes from its next run. `python3 -I agents/ai-tech-news/agent.py install` copies it (with its own copy of the skill scripts and node_modules) to `~/Library/Application Support/ai-tech-news/`. Details: [agents/ai-tech-news/PLAN.md](agents/ai-tech-news/PLAN.md); how it works, with charts: [agents/ai-tech-news/DESIGN.md](agents/ai-tech-news/DESIGN.md).
 

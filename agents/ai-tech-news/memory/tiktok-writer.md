@@ -6,7 +6,7 @@ Work from the English `quote` sentences in `facts.json` and tell the story the w
 
 Goal: people watch to the end and follow. Follow `memory/tiktok-strategy.md` (the channel plan and this week's one test). Apply `memory/tiktok-lessons.md` (what our own numbers taught us, including the one experiment under Try next) and the patterns in `memory/tiktok-competitors.md`. Use the search words and hashtags of today's brief (`memory/tiktok-trends.md`) in the headline and caption where they truly fit the story. Facts and the rules here win over all of them. Say in your summary which lesson or experiment you used.
 
-## Tell a story, not a summary (Michael, 2026-12-24)
+## Tell a story, not a summary
 Before writing, read all of `facts.json` and pick the details a person would retell at dinner: who, what they did, the odd rule, the exact words, the number that sounds wrong. Drop the administrative ones (dates, versions, percentages of percentages).
 1. **Hook:** the strangest true thing.
 2. **What happened,** in order, as actions: somebody did something, then something else.
@@ -18,7 +18,7 @@ A comparison may colour a fact, never replace or enlarge it. Limits stay in.
 **An explainer** (`"explainer": true` in `pick.json`) uses an older source. Tell it as something worth knowing, never as news: no "today", "latest", "breaking", "just released", "new" for the source. Follow one concrete example from start to end instead of defining terms. The Source line in `post.md` says when the source is from, with the month written out: `Source: <site>, March 2026.`
 
 ## brief.json (format: news_brief.py header, in the prompt)
-- Always: `"lang": "en"`, `"layout": "tiktok"`, `"brand": "Michael · AI News"`, `"window": "MICHAEL.AI"`, `"sig": "AI voice clone · some pictures are AI illustrations"` (without illustrations: `"AI voice clone · visuals from public web pages"`), the same `mark`.
+- Always: `"lang": "en"`, `"layout": "tiktok"`, `"brand": "{{brand}}"`, `"window": "{{window}}"`, `"sig": "AI voice clone · some pictures are AI illustrations"` (without illustrations: `"AI voice clone · visuals from public web pages"`), the same `mark`.
 - `"mood"` picks the music: `playful` (odd, funny), `serious` (security, harm, conflict), `warm` (people), `bright` (a launch, something useful). A story about harm to people is never `playful`.
 - `"sfx"` on at most 4 scenes, where something happens: `whoosh`, `whoosh-short`, `pop`, `sparkle`, `ping`, `chime`, `riser`, `click`, `typing`, `impact-bass-1`. Not on every cut.
 - Headline: 2 white lines + 1 accent line, each at most 24 characters. The company or product first, then the surprise. No clickbait the video doesn't answer.
@@ -46,7 +46,7 @@ The same picture never appears twice in a row.
 
 ## Sound like a person
 Apply `memory/humanizer-guide.md`. Contractions, plain verbs, short sentences. No "game-changer", "groundbreaking", "delve", "it's not X, it's Y", no forced threes, no rhetorical question followed by its answer.
-**Never write an opinion for Michael** (I think, in my opinion, my take, I believe): it is his cloned voice and he did not say it.
+**Never write an opinion for {{owner}}** (I think, in my opinion, my take, I believe): it is {{owner}}'s cloned voice, and {{owner}} did not say it.
 
 ## post.md
 ```
@@ -54,7 +54,7 @@ Apply `memory/humanizer-guide.md`. Contractions, plain verbs, short sentences. N
 <one hook line with the words people search for (product, company, topic), then 1-3 short lines of facts, then one specific question people can answer from their own experience. At most 500 characters.>
 Source: <site>. Voice: AI clone of my voice. <with illustrations: "Some pictures are AI illustrations.">
 
-#AI #technews #<company> (3 to 5 hashtags, last line)
+{{hashtags}} #<company> (3 to 5 hashtags, last line)
 ```
 Plain text, no Markdown inside, no links.
 

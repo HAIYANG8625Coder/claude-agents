@@ -1,10 +1,12 @@
 """Tests for agent.py: python3 -I agents/ai-tech-news/test_agent.py
 Everything runs in a temporary folder with fake models: no network, no Telegram, no HeyGen, no Chrome."""
+import contextlib
 import datetime as dt
 import importlib.util
 import io
 import json
 import os
+import re
 import tempfile
 import threading
 import unittest
@@ -15,6 +17,7 @@ a = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(a)
 REAL_RUN, REAL_CLAUDE, REAL_OPEN, REAL_NOW = a.subprocess.run, a.run_claude, a.urllib.request.urlopen, a.now
 REAL_REVIEW, REAL_PREVIEW = a.review, a.st_preview
+REAL_FIRST = a.first_post
 D, VID = "2026-01-01", "secret-voice-id"
 URL = "https://www.tiktok.com/@x.y/video/123"
 
@@ -24,18 +27,20 @@ class Base(unittest.TestCase):
         self.t = tempfile.TemporaryDirectory()
         r = self.t.name
         for k, v in dict(RUNTIME=r, STATE=r + "/state", MEM=r + "/memory", LOG=r + "/log", RUNS=r + "/runs", AV=r + "/av", MUSIC=r + "/music",
-                         PRIVATE=r + "/private", WIKI=r + "/wiki", DB=r + "/state/agent.db", PAUSED=r + "/state/paused").items():
+                         PRIVATE=r + "/private", WIKI=r + "/wiki", DB=r + "/state/agent.db", PAUSED=r + "/state/paused",
+                         CFG_FILE=r + "/settings.json", CFG=a.settings.merged(a.settings.FIRST)).items():
             setattr(a, k, v)
         for d in ("state", "memory", "log", "runs", "av", "private"):
             os.makedirs(os.path.join(r, d))
         json.dump({"voice_id": VID}, open(r + "/private/voice.json", "w"))
+        a.first_post = lambda c, p: False              # most tests are about a channel that already has videos
         self.at("2026-01-02 12:00")
         self.c = a.db()
         self.rd, self.vd = a.paths(D + a.TT)
 
     def tearDown(self):
         a.subprocess.run, a.run_claude, a.urllib.request.urlopen, a.now = REAL_RUN, REAL_CLAUDE, REAL_OPEN, REAL_NOW
-        a.review, a.st_preview = REAL_REVIEW, REAL_PREVIEW
+        a.review, a.st_preview, a.first_post = REAL_REVIEW, REAL_PREVIEW, REAL_FIRST
         self.c.close()
         self.t.cleanup()
 
@@ -1384,6 +1389,386 @@ class Phone(TikTokBase):
         self.assertEqual([tuple(r) for r in c.execute("select text, tid, message_id from outbox")], [("old", None, None)])
         c.close()
 
+
+POST = "# Caption\nHook. AI clone of my voice.\n\n#AI #a #b\n"
+YT = "\n# YouTube\nOpenAI agents had a wedding\n\nTwo agents did it.\nVoice: AI clone of my voice.\n\n#Shorts #AI\n"
+XT = "\n# X\nTwo agents had a wedding, says OpenAI. Voice: AI clone. #AI\n"
+
+
+def chosen(**k):
+    """The first settings with changes on top."""
+    base = json.loads(json.dumps(a.settings.FIRST))
+    for key, v in k.items():
+        base[key] = dict(base.get(key, {}), **v) if isinstance(v, dict) else v
+    return base
+
+
+class Settings(Base):
+    def use(self, **k):
+        a.settings.save(a.CFG_FILE, chosen(**k))
+        self.assertEqual(a.load_settings(), [])
+
+    def test_no_file_is_the_agent_as_it_was(self):
+        self.assertEqual(a.load_settings(), [])
+        self.assertEqual((a.owner(), a.on(), a.CFG["comments"], a.CFG["notify"], a.CFG["topic"]), ("Michael", ["tiktok"], "auto", "telegram", "ai-tech"))
+        self.assertEqual(self.one("select id, daily_at from timers order by daily_at"), [
+            ("schedule:tiktok-study", "07:15"), ("schedule:tiktok-operator", "07:40"), ("schedule:tiktok-scout", "08:05"), ("schedule:tiktok", "08:10"),
+            ("schedule:tiktok-evening", "20:30")])
+        self.assertEqual(a.show(), "TikTok")
+
+    def test_mistakes_are_named(self):
+        for change, want in ((dict(platforms={"tiktok": "yes"}), "platforms.tiktok"), (dict(platforms={"tiktok": "off"}), "nowhere to post"),
+                             (dict(platforms={"insta": "auto"}), "insta"), (dict(notify="sms"), "notify"), (dict(notify=["log"]), "notify"), (dict(topic="cooking"), "topics/cooking"),
+                             (dict(topic="../x"), "small letters"), (dict(topic=3), "small letters"), (dict(times={"video": "8:10"}), "times.video"), (dict(times={"video": "07:00"}), "before video"),
+                             (dict(times={"evening_check": "22:30"}), "22:00"), (dict(extras={"study": "no"}), "extras.study"), (dict(owner={"name": " "}), "owner.name"),
+                             (dict(owner={"name": "{{x}}"}), "owner.name"), (dict(colour="red"), "colour")):
+            self.assertIn(want, " ".join(a.settings.problems(chosen(**change))), change)
+        self.assertEqual(a.settings.problems([]), ["the file must hold one {...} object"])
+        self.assertIn("must be an object", a.settings.problems({"owner": "Ann"})[0])
+        self.assertEqual(a.settings.problems(chosen()), [])
+
+    def test_a_broken_file_keeps_the_last_good_settings(self):
+        self.use(owner={"name": "Ann"})
+        for text in ('{"owner": ', '{"owner": {"name": ""}}'):
+            open(a.CFG_FILE, "w").write(text)
+            bad = a.load_settings()
+            self.assertTrue(bad)
+            self.assertEqual(a.owner(), "Ann")
+            a.tell_bad_settings(self.c, bad)
+            a.tell_bad_settings(self.c, bad)           # told once
+        self.assertEqual(len(self.one("select id from outbox")), 2)
+        os.remove(a.STATE + "/settings-good.json")
+        self.assertRaises(SystemExit, a.load_settings)
+
+    def test_timers_follow_the_settings(self):
+        rows = lambda: dict(self.one("select id, status from timers where daily_at is not null"))
+        self.c.execute("update timers set due='2026-01-05 08:10' where id='schedule:tiktok'")
+        self.c.commit()
+        self.use(extras={"study": False, "evening_check": False}, times={"operator": "07:50"})
+        a.db().close()
+        self.assertEqual([k for k, v in rows().items() if v == "off"], ["schedule:tiktok-evening", "schedule:tiktok-study"])
+        self.assertEqual(self.one("select due from timers where id in ('schedule:tiktok','schedule:tiktok-operator') order by id"),
+                         [("2026-01-05 08:10",), ("2026-01-03 07:50",)])       # an unchanged timer isn't touched
+        self.at("2026-02-01 12:00")
+        self.use()
+        a.db(sync=False).close()                       # the listener's chat changes nothing
+        self.assertEqual(rows()["schedule:tiktok-study"], "off")
+        a.db().close()
+        self.assertEqual(self.one("select due, status from timers where id='schedule:tiktok-study'"), [("2026-02-02 07:15", "active")])   # no catching up
+        self.use(platforms={"tiktok": "off", "x": "ask"})
+        a.db().close()
+        self.assertEqual([k for k, v in rows().items() if v == "active"], ["schedule:tiktok", "schedule:tiktok-evening"])
+
+    def test_without_tiktok_its_jobs_start_no_model(self):
+        self.use(platforms={"tiktok": "off", "x": "ask"})
+        a.run_claude = lambda *x, **k: self.fail("no model")
+        for i, kind in enumerate(a.KINDS[1:]):
+            a.add_event(self.c, str(i), kind, {})
+        online, a.online = a.online, lambda: True
+        try:
+            a.work(self.c)
+        finally:
+            a.online = online
+        self.assertEqual(self.one("select distinct status from inbox"), [("done",)])
+
+    def test_setup_asks_and_checks(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            old = a.settings.ask(chosen(), say=lambda q: "")   # Enter everywhere changes nothing
+        self.assertEqual(a.settings.merged(old), a.settings.merged(chosen()))
+        said = iter(["", "Ann", "maybe", "off", "ask", "", "slack", "cooking", "space-science", "no", "8", "09:00"])
+        asked = []
+        out, new = io.StringIO(), None
+        with contextlib.redirect_stdout(out):
+            new = a.settings.merged(a.settings.ask(None, say=lambda q: asked.append(q) or next(said)))
+        self.assertEqual((new["owner"]["name"], new["platforms"], new["notify"], new["topic"], new["times"]["video"], new["extras"]["evening_check"]),
+                         ("Ann", {"tiktok": "off", "youtube": "ask", "x": "off"}, "slack", "space-science", "09:00", False))
+        self.assertFalse([q for q in asked if "comments" in q])       # they need TikTok
+        self.assertIn("Type one of", out.getvalue())
+        self.assertIn("Ann", a.settings.describe(new))
+
+
+class Prompts(Base):
+    def test_every_role_file_is_filled(self):
+        a.MEM = os.path.join(a.HERE, "memory")
+        roles = [f[:-3] for f in os.listdir(a.MEM) if re.match(r"(tiktok|youtube|x)-", f)]
+        for topic in a.packs.names():
+            a.CFG = a.settings.merged(chosen(owner={"name": "Ann", "brand": "", "window": ""}, topic=topic, notify="slack"))
+            for role in roles:
+                p = a.prompt_for(role, "t")
+                self.assertNotRegex(p, r"\{\{\w+\}\}|Michael", role)
+                self.assertIn("Never** delete", p)     # the hard limits are always there
+                self.assertIn("AI label", p)
+        self.assertIn("UFO", a.prompt_for("tiktok-producer", "t"))
+
+    def test_every_platform_has_its_role(self):
+        for p in a.platforms.ALL:
+            self.assertTrue(os.path.exists(os.path.join(a.HERE, "memory", p + "-publisher.md")), p)
+
+    def test_owner_notes_reach_every_role(self):
+        self.assertNotIn("owner-notes", a.prompt_for("tiktok-chat", "t"))
+        open(a.MEM + "/owner-notes.md", "w").write("My own posts are maps.")
+        self.assertIn("My own posts are maps.", a.prompt_for("tiktok-chat", "t"))
+
+    def test_ideas_stay_with_their_topic(self):
+        a.add_topics([{"idea": "What task length means for agents"}], "s")
+        a.CFG = a.settings.merged(chosen(topic="space-science"))
+        self.assertEqual(a.topics()[1], [])
+        a.add_topics([{"idea": "Why the Moon moves away from us"}], "s")
+        self.assertEqual([t["id"] for t in a.topics()[1]], [2])
+
+
+class ManyPlatforms(TikTokBase):
+    def setUp(self):
+        super().setUp()
+        self.online, a.online = a.online, lambda: True
+        self.broken = set()
+
+    def tearDown(self):
+        a.online = self.online
+        super().tearDown()
+
+    def use(self, **k):
+        a.CFG = a.settings.merged(chosen(platforms=k))
+
+    def write(self, **k):
+        super().write(**k)
+        open(self.tvd + "/post.md", "w").write(POST + YT + XT)
+
+    def model(self, c, ev, role, task, allowed, **k):
+        self.last_task = task
+        if role in self.broken:
+            self.ran.append(role + "!")
+            return {"published": False, "reason": "login"}
+        res = super().model(c, ev, role, task, allowed, **k)
+        return dict(res, url={"youtube-publisher": "https://www.youtube.com/shorts/abcdefghijk", "x-publisher": "https://evil.example/1"}.get(role))
+
+    def posts(self):
+        return [r[-10:] if r.endswith("!") else r for r in self.ran if "publisher" in r]
+
+    def test_the_same_video_goes_everywhere_once(self):
+        self.use(youtube="auto", x="auto")
+        self.go()
+        self.go()
+        self.assertEqual(self.posts(), ["tiktok-publisher", "youtube-publisher", "x-publisher"])
+        self.assertEqual(self.one("select platform, link from posts"), [("youtube", "https://www.youtube.com/shorts/abcdefghijk"), ("x", None)])
+        self.assertEqual(self.one("select count(*) from tiktok"), [(1,)])
+        self.assertEqual(a.read(a.LOG + "/tiktok.md").count("## "), 1)
+        self.assertEqual(self.one("select count(*) from timers where kind='tiktok-stats'"), [(2,)])
+        self.assertIn("Two agents had a wedding", self.last_task)
+        self.assertNotIn("# YouTube", self.last_task)
+
+    def test_one_that_fails_is_tried_again_alone(self):
+        self.use(youtube="auto", x="auto")
+        self.broken = {"youtube-publisher"}
+        with self.assertRaises(RuntimeError) as e:
+            self.go()
+        self.assertIn("YouTube Shorts", str(e.exception))
+        self.assertEqual(len(self.one("select 1 from outbox where text like '✅%'")), 2)
+        self.broken, self.ran = set(), []
+        self.go()
+        self.assertEqual(self.ran, ["youtube-publisher"])
+        self.assertIn("publish", a.done_stages(self.trd))
+
+    def test_ask_waits_for_the_ok(self):
+        self.use(x="ask")
+        self.go()
+        self.assertEqual(self.posts(), ["tiktok-publisher"])
+        self.assertIn("ready for X.", self.one("select text from outbox order by id desc")[0][0])
+        a.approve(self.c, D)
+        a.work(self.c)
+        self.assertEqual(self.posts(), ["tiktok-publisher", "x-publisher"])
+
+    def test_the_first_video_on_a_platform_always_asks(self):
+        a.first_post = REAL_FIRST
+        self.use(youtube="auto")
+        self.c.execute("insert into tiktok (date, caption, posted) values ('2025-12-31', 'x', '2025-12-31 09:00')")
+        self.c.commit()
+        self.go()
+        self.assertEqual(self.posts(), ["tiktok-publisher"])
+        self.assertIn("its first video", self.one("select text from outbox order by id desc")[0][0])
+        a.approve(self.c, D)
+        a.work(self.c)
+        self.assertEqual(self.posts()[-1], "youtube-publisher")
+        self.assertFalse(a.first_post(self.c, "youtube"))
+
+    def test_a_preview_ok_is_not_an_ok_to_post(self):
+        self.use(tiktok="ask")
+        self.verdicts = ["block"]
+        self.go()
+        a.approve(self.c, D)                           # accepts the preview, before the video exists
+        a.work(self.c)
+        self.assertEqual((self.posts(), a.done_stages(self.trd)["held"]["at"]), ([], "publish"))
+        self.assertIn("⏭ Skipped: %s will not be posted." % D, a.answer(self.c, a.done_stages(self.trd)["held"]["ask"], "skip"))
+
+    def test_skip_says_what_is_left_out(self):
+        self.use(youtube="ask")
+        self.go()
+        self.assertIn("not be posted on YouTube Shorts.", a.answer(self.c, a.done_stages(self.trd)["held"]["ask"], "skip"))
+
+    def test_without_tiktok(self):
+        self.use(tiktok="off", x="auto")
+        self.go()
+        self.assertEqual(self.posts(), ["x-publisher"])
+        self.assertEqual(self.one("select count(*) from timers where kind='tiktok-comments'"), [(0,)])
+        self.assertEqual(a.read(a.LOG + "/tiktok.md").count("## "), 1)
+        self.assertEqual(a.show(), "X")
+
+    def test_text_checks(self):
+        P = a.platforms.problems
+        self.assertEqual(P(POST + YT + XT, ["tiktok", "youtube", "x"], a.OPINION_EN), [])
+        self.assertEqual(P(POST, ["tiktok"], a.OPINION_EN), [])
+        for post, want in ((POST, "needs a '# YouTube'"), (POST + YT.replace("#Shorts ", ""), "#Shorts"), (POST + YT.replace("OpenAI agents had", "x" * 90), "title"),
+                           (POST + YT.replace("AI clone", "me"), "AI clone"), (POST + YT.replace("Two agents", "I think two"), "opinion"), (POST + YT.replace("did it", "https://a.b"), "links")):
+            self.assertIn(want, " ".join(P(post, ["youtube"], a.OPINION_EN)))
+        self.assertIn("characters", " ".join(P(POST + XT + "x" * 250, ["x"], a.OPINION_EN)))
+        self.assertEqual(a.platforms.caption(POST + YT + XT), a.platforms.caption(POST))
+        self.assertEqual(a.platforms.section(POST + XT + YT, "x"), a.platforms.section(POST + YT + XT, "x"))
+        self.use()
+        self.assertEqual(a.platforms.writer_task(a.on()), "")        # TikTok only: the writer's task is the old one
+
+    def test_only_publishers_upload(self):
+        seen = {}
+        def run(cmd, **k):
+            seen["denied"] = cmd[cmd.index("--disallowedTools") + 1]
+            return type("P", (), {"stdout": json.dumps({"result": "```json\n{}\n```"}), "stderr": "", "returncode": 0})
+        a.subprocess.run = run
+        a.run_claude = REAL_CLAUDE
+        for role, may in (("x-publisher", True), ("youtube-publisher", True), ("tiktok-writer", False), ("tiktok-chat", False)):
+            a.run_claude(self.c, "e", role, "t", [])
+            self.assertEqual("file_upload" not in seen["denied"], may, role)
+            self.assertIn("Bash", seen["denied"])
+
+
+class AskReplies(Replies):
+    def setUp(self):
+        super().setUp()
+        a.CFG = a.settings.merged(chosen(comments="ask"))
+
+    def test_nothing_goes_out_before_the_yes(self):
+        self.models([self.draft(), self.draft(name="bob")], self.all_ok)
+        self.go()
+        self.go()                                      # asked once
+        self.assertEqual([u[0] for u in self.used], ["tiktok-community"] * 2)
+        self.assertEqual(self.one("select count(*) from outbox where tid='comments'"), [(1,)])
+        n = self.one("select id from outbox")[0][0]
+        self.assertIn("2 answers", a.answer_replies(self.c, True, n))
+        self.assertIn("No answers", a.answer_replies(self.c, False, n))
+        self.used.clear()
+        a.tiktok_comments(self.c, self.c.execute("select * from inbox").fetchall())
+        self.assertEqual([u[0] for u in self.used], ["tiktok-replier"])
+        self.assertEqual(self.one("select distinct status from replies"), [("posted",)])
+
+    def test_no_means_no(self):
+        self.models([self.draft()], lambda t: self.fail("posted"))
+        self.go()
+        a.answer_replies(self.c, False)
+        self.go()
+        self.assertEqual(self.one("select status from replies"), [("declined",)])
+
+    def test_off_reads_nothing(self):
+        a.CFG = a.settings.merged(chosen(comments="off"))
+        a.run_claude = lambda *x, **k: self.fail("off")
+        self.go()
+
+    # the posting tests of Replies are about "auto"
+    test_reader_cannot_act_and_poster_cannot_script = test_poster_crash_is_not_retried = test_pause_and_night_stop_posting = None
+
+
+class Channels(Base):
+    SLACK = "https://hooks.slack.com/services/T000/B000/" + "x" * 24
+    DISCORD = "https://discord.com/api/webhooks/123/" + "y" * 40
+
+    def setUp(self):
+        super().setUp()
+        self.got = []
+        def urlopen(req, timeout=0):
+            self.got.append(req)
+            return io.BytesIO(b"ok")
+        a.urllib.request.urlopen = urlopen
+
+    def use(self, name, hook=None):
+        a.CFG = a.settings.merged(chosen(notify=name))
+        if hook:
+            a.save_private(name, {"hook": hook})
+
+    def test_slack_and_discord(self):
+        open(self.vd + "/v.mp4", "wb").write(b"MP4DATA")
+        for name, hook in (("slack", self.SLACK), ("discord", self.DISCORD)):
+            self.use(name, hook)
+            self.assertEqual(oct(os.stat(a.PRIVATE + "/%s.json" % name).st_mode)[-3:], "600")
+            a.notify(self.c, "<!channel> @everyone hi", self.vd + "/v.mp4")
+            a.dispatch(self.c)
+            self.assertEqual(self.got[-1].full_url, hook)
+        slack, discord = (r.data.decode() for r in self.got)
+        self.assertNotIn("<!channel>", slack)
+        self.assertIn("v.mp4", slack)
+        self.assertIn('"allowed_mentions": {"parse": []}', discord)
+        self.assertIn("MP4DATA", discord)
+        self.assertEqual(self.one("select distinct status from outbox"), [("sent",)])
+
+    def test_the_address_never_leaks_and_the_message_waits(self):
+        self.use("discord", self.DISCORD)
+        def no(req, timeout=0):
+            raise urllib.error.HTTPError(self.DISCORD, 404, self.DISCORD, {}, None)
+        a.urllib.request.urlopen = no
+        a.notify(self.c, "x")
+        a.dispatch(self.c)
+        self.assertEqual(self.one("select status, error from outbox"), [("pending", "HTTP 404")])
+
+    def test_not_connected(self):
+        self.use("slack")
+        self.assertIn("connect slack", a.connected())
+        a.notify(self.c, "x")
+        a.dispatch(self.c)
+        self.assertIn("connect slack", self.one("select error from outbox")[0][0])
+        for bad in ("https://evil.example/services/" + "x" * 30, self.SLACK + "\n", "http://hooks.slack.com/services/" + "x" * 30):
+            a.save_private("slack", {"hook": bad})
+            a.dispatch(self.c)
+        self.assertEqual(self.got, [])
+
+    def test_log(self):
+        self.use("log")
+        a.notify(self.c, "hello")
+        a.dispatch(self.c)
+        self.assertIn("hello", a.read(a.LOG + "/messages.md"))
+        self.assertEqual((a.connected(), a.reply_bot()), ("", None))
+
+    def test_a_hold_says_how_to_answer_without_buttons(self):
+        self.use("log")
+        self.assertIn('approve %s or python3 -I' % D, a.cli_hint("publish", D + a.TT, self.vd))
+        self.assertNotIn("approve", a.cli_hint("pick", D + a.TT, self.vd).split("Terminal:")[1])
+        self.use("telegram")
+        self.assertNotIn("Terminal", a.cli_hint("publish", D + a.TT, self.vd))
+
+    def test_telegram_without_the_plugin(self):
+        keep, a.TG_DIR = a.TG_DIR, self.t.name + "/none"
+        try:
+            self.assertEqual(a.tg(), (None, None))
+            self.assertRaises(RuntimeError, a.telegram_send, "x")
+            a.save_private("telegram", {"token": "2:own", "chat": "42"})
+            self.assertEqual((a.tg(), a.connected()), ((None, "42"), ""))
+        finally:
+            a.TG_DIR = keep
+
+
+class PhoneReplies(Phone):
+    """The buttons under waiting comment answers."""
+    def test_buttons(self):
+        for i in range(2):
+            self.c.execute("insert into replies (key, date, note, name, comment, reply, status) values (?,?,?,?,?,?,'waiting')", (str(i), D + a.TT, "n", "sam", "hi", "Thanks"))
+        a.offer_replies(self.c)
+        a.dispatch(self.c)
+        n = self.one("select max(id) from outbox")[0][0]
+        self.assertEqual([b[0] for b in self.sent[-1][2]], ["reply:%d" % n, "noreply:%d" % n])
+        self.tap("reply:%d" % n, who="7")
+        self.assertEqual(self.one("select distinct status from replies"), [("waiting",)])
+        self.tap("reply:%d" % n)
+        self.assertEqual(self.one("select distinct status from replies"), [("ready",)])
+        self.assertEqual(json.loads(self.events()[0][1]), {"post_only": True})
+
+
+for name in [n for n in dir(Phone) if n.startswith("test_")]:   # run once, in Phone
+    setattr(PhoneReplies, name, None)
 
 if __name__ == "__main__":
     unittest.main(warnings="ignore")

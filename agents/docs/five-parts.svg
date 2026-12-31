@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs><marker id="aink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1f"/></marker><marker id="aaccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d4600b"/></marker><marker id="agrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a8a49c"/></marker></defs>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="40" y="50" font-size="21" font-weight="700" fill="#1f1f1f">The five parts · a folder-summary agent as the example</text>
+  <rect x="40" y="110" width="220" height="100" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="150" y="154.9" font-size="20" font-weight="700" fill="#d4600b" text-anchor="middle">Timers</text>
+  <text x="150" y="184.9" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">every day at 08:00</text>
+  <rect x="40" y="260" width="220" height="100" rx="9" fill="#1f1f1f" stroke="#1f1f1f" stroke-width="0"/>
+  <text x="150" y="304.9" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">You</text>
+  <text x="150" y="334.9" font-size="14" font-weight="400" fill="#d9d6cf" text-anchor="middle">"run it now"</text>
+  <rect x="354" y="174" width="232" height="122" rx="12" fill="#e9c9ae"/>
+  <rect x="360" y="180" width="220" height="110" rx="9" fill="#fcefe5" stroke="#d4600b" stroke-width="2.5"/>
+  <text x="470" y="220.8" font-size="20" font-weight="700" fill="#d4600b" text-anchor="middle">Inbox</text>
+  <text x="470" y="250.8" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">one row per event</text>
+  <text x="470" y="269" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">waits until handled</text>
+  <path d="M264,160 L298,160 Q310,160 310,172 L310,208 Q310,220 322,220 L354,220" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
+  <path d="M264,310 L298,310 Q310,310 310,298 L310,262 Q310,250 322,250 L354,250" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
+  <path d="M588,235 L674,235" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <rect x="680" y="165" width="220" height="140" rx="10" fill="#ffffff" stroke="#1f1f1f" stroke-width="2.5"/>
+  <text x="790" y="212.3" font-size="22" font-weight="700" fill="#1f1f1f" text-anchor="middle">A run</text>
+  <text x="790" y="244.9" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">claude -p wakes up,</text>
+  <text x="790" y="263.1" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">does the job once,</text>
+  <text x="790" y="281.3" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">and stops</text>
+  <path d="M904,235 L974,235" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <rect x="974" y="174" width="192" height="122" rx="12" fill="#e9c9ae"/>
+  <rect x="980" y="180" width="180" height="110" rx="9" fill="#fcefe5" stroke="#d4600b" stroke-width="2.5"/>
+  <text x="1070" y="220.8" font-size="20" font-weight="700" fill="#d4600b" text-anchor="middle">Outbox</text>
+  <text x="1070" y="250.8" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">one short message,</text>
+  <text x="1070" y="269" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">or nothing</text>
+  <rect x="620" y="370" width="340" height="140" rx="14" fill="#f0ede6"/>
+  <text x="790" y="402" font-size="18" font-weight="700" fill="#d4600b" text-anchor="middle">Permissions</text>
+  <text x="790" y="430" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">may: read inbox/, write notes.md</text>
+  <text x="790" y="452" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">may not: shell, web, other folders</text>
+  <text x="790" y="474" font-size="13.5" font-weight="400" fill="#6b6b6b" text-anchor="middle">never sees: the Telegram token</text>
+  <path d="M790,366 L790,311" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
+  <rect x="360" y="390" width="220" height="100" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="470" y="425.8" font-size="20" font-weight="700" fill="#d4600b" text-anchor="middle">Memory</text>
+  <text x="470" y="455.8" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">instructions.md</text>
+  <text x="470" y="474" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">notes.md</text>
+  <path d="M470,386 L470,352 Q470,340 482,340 L708,340 Q720,340 720,328 L720,311" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
+  <path d="M1070,294 L1070,386" fill="none" stroke="#d4600b" stroke-width="2.5" marker-end="url(#aaccent)"/>
+  <rect x="980" y="390" width="180" height="100" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="1070" y="434.9" font-size="20" font-weight="700" fill="#d4600b" text-anchor="middle">Telegram</text>
+  <text x="1070" y="464.9" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">your phone</text>
+  <text x="40" y="440" font-size="13.5" font-weight="400" fill="#8a8a8a">Nothing in the inbox?</text>
+  <text x="40" y="457.55" font-size="13.5" font-weight="400" fill="#8a8a8a">No model starts, so</text>
+  <text x="40" y="475.1" font-size="13.5" font-weight="400" fill="#8a8a8a">waiting costs nothing.</text>
+</svg>

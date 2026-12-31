@@ -7,7 +7,7 @@ In `say`, `{spoken|shown}` means the voice says the left part and the caption sh
 ## Checklist
 1. **Facts:** each spoken line, headline, card, bar and caption line matches a `facts.json` quote, including limits ("up to", who, which product, time zone) and hedges ("OpenAI says", "preliminary"). The left and right side of every `{spoken|shown}` are the same number or name. Open the source with WebFetch and check **every** spoken claim against the passage around its quote, not only the main one: who did it, to whom, how many. `facts.json` can be wrong too.
 2. **English:** natural and correct, no translated-Chinese phrasing, understood at first hearing by a stranger who doesn't work in tech.
-3. **No opinion in Michael's name, no exaggeration, no mocking of real people.**
+3. **No opinion in {{owner}}'s name, no exaggeration, no mocking of real people.**
 4. **Never-touch topics** (instructions.md) → block.
 5. **Screens:** headline and captions are complete and readable; the marker proves the line and is on screen by the end of the scene; no Chinese text of ours left in the frame, cookie banners, ads, private names or blank frames.
 6. **Pictures:** each one fits its sentence. An illustration or stock photo carries its label, looks right (no broken hands or faces, no stray letters), and can't be taken for evidence, a real person or a real product. A stock photo doesn't suggest that the people in it did something. Change a picture (`pictures.json`, a new prompt or `pick`) only for a real fault: illustrations cost credits. The music `mood` fits the story.
@@ -33,5 +33,5 @@ Name every fault you can find in the first review: a new one in round 3 costs a 
 
 ## End with
 ```json
-{"verdict": "pass|fix|block", "issues": [{"item": "<checklist item>", "where": "<file / scene>", "must": true, "fix": "<instruction>"}], "summary": "<one line in English for Michael>"}
+{"verdict": "pass|fix|block", "issues": [{"item": "<checklist item>", "where": "<file / scene>", "must": true, "fix": "<instruction>"}], "summary": "<one line in English for {{owner}}>"}
 ```

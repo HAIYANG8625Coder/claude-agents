@@ -103,7 +103,10 @@ On 2026-12-23 a posted video had a wrong line (an agent scoring "its own" action
 - **A review of the code on 2026-12-22 fixed five things:** no replies start between 22:30 and 08:00; a failed download doesn't pay for a second take; reading, checking and posting comments are separate; the voice id sits in a private folder; and approving a gate hold still runs the review.
 - **TikTok shows a new post as Private with "Content under review" at first.** The agent leaves that alone.
 
+**Settings for every owner (2026-12-31).** Michael asked that people can choose their own platforms, notification channel and topic. He approved this plan: one `settings.json` with a `setup` command; `auto`, `ask` or `off` for each platform and for comments; TikTok, YouTube Shorts and X; Telegram, Slack, Discord or a log file; topic folders. His own settings keep the agent as it was. YouTube and X only get posts, Slack and Discord only get messages, and no setting switches off a safety rule. The first video on each platform always waits for an OK. Details: [DESIGN.md](DESIGN.md), section 2.
+
 ## Files
+- `parts/`: `settings.py`, `platforms.py`, `channels.py`, `topics.py`. `topics/<name>/`: what the videos are about.
 - `agent.py`: scheduler, worker, the video stages, the comments, numbers, study and operator handlers, the dispatcher, the Telegram answers, `telegram-setup`, `install`/`uninstall`/`pause`/`resume`/`approve`/`status` (standard library only).
 - `look_only.py`: the lock that lets the study look but not click.
 - `memory/*.md`: the rules, copied into the runtime folder by `install` (it never overwrites what the roles learned, or the logs).
@@ -112,6 +115,10 @@ On 2026-12-23 a posted video had a wrong line (an agent scoring "its own" action
 
 ## Use
 ```bash
+python3 -I agents/ai-tech-news/agent.py setup              # choose platforms, topic, notifications, times (first, and to change them)
+python3 -I agents/ai-tech-news/agent.py settings           # show and check them
+python3 -I agents/ai-tech-news/agent.py connect telegram   # or slack, discord
+python3 -I agents/ai-tech-news/agent.py try youtube        # is the site signed in? only looks
 python3 -I agents/ai-tech-news/agent.py install            # copy into Application Support and start the 10-min job and the Telegram listener
 python3 -I agents/ai-tech-news/agent.py event tiktok       # make today's video now
 python3 -I agents/ai-tech-news/agent.py event tiktok '{"dry_run": true}'   # stop after review 1 (no voice, no post)

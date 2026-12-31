@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 590" width="1200" height="590" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs><marker id="aink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1f"/></marker><marker id="aaccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d4600b"/></marker><marker id="agrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a8a49c"/></marker></defs>
+  <rect width="1200" height="590" fill="#ffffff"/>
+  <text x="40" y="50" font-size="21" font-weight="700" fill="#1f1f1f">What you choose, and what stays the same</text>
+  <rect x="40" y="200" width="220" height="170" rx="10" fill="#ffffff" stroke="#1f1f1f" stroke-width="2.5"/>
+  <text x="150" y="271.4" font-size="22" font-weight="700" fill="#1f1f1f" text-anchor="middle">settings.json</text>
+  <text x="150" y="304" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">written by</text>
+  <text x="150" y="322.2" font-size="14" font-weight="400" fill="#6b6b6b" text-anchor="middle">agent.py setup</text>
+  <rect x="340" y="84" width="420" height="440" rx="14" fill="#f0ede6"/>
+  <text x="550" y="122" font-size="17" font-weight="700" fill="#1f1f1f" text-anchor="middle">You choose</text>
+  <rect x="360" y="128" width="380" height="64" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="550" y="165.7" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle"></text>
+  <text x="376" y="155" font-size="17" font-weight="700" fill="#1f1f1f">Topic</text>
+  <text x="724" y="155" font-size="13" font-weight="400" fill="#8a8a8a" text-anchor="end">topics/&lt;name&gt;/</text>
+  <text x="376" y="178" font-size="14.5" font-weight="400" fill="#d4600b">ai-tech · space-science · your own</text>
+  <rect x="360" y="204" width="380" height="64" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="550" y="241.7" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle"></text>
+  <text x="376" y="231" font-size="17" font-weight="700" fill="#1f1f1f">Post to</text>
+  <text x="724" y="231" font-size="13" font-weight="400" fill="#8a8a8a" text-anchor="end">parts/platforms.py</text>
+  <text x="376" y="254" font-size="14.5" font-weight="400" fill="#d4600b">TikTok · YouTube Shorts · X</text>
+  <rect x="360" y="280" width="380" height="64" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="550" y="317.7" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle"></text>
+  <text x="376" y="307" font-size="17" font-weight="700" fill="#1f1f1f">How much alone</text>
+  <text x="724" y="307" font-size="13" font-weight="400" fill="#8a8a8a" text-anchor="end">each platform, and comments</text>
+  <text x="376" y="330" font-size="14.5" font-weight="400" fill="#d4600b">auto · ask · off</text>
+  <rect x="360" y="356" width="380" height="64" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="550" y="393.7" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle"></text>
+  <text x="376" y="383" font-size="17" font-weight="700" fill="#1f1f1f">Reports by</text>
+  <text x="724" y="383" font-size="13" font-weight="400" fill="#8a8a8a" text-anchor="end">parts/channels.py</text>
+  <text x="376" y="406" font-size="14.5" font-weight="400" fill="#d4600b">Telegram · Slack · Discord · log</text>
+  <rect x="360" y="432" width="380" height="64" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="550" y="469.7" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle"></text>
+  <text x="376" y="459" font-size="17" font-weight="700" fill="#1f1f1f">Extras, times, name</text>
+  <text x="724" y="459" font-size="13" font-weight="400" fill="#8a8a8a" text-anchor="end">parts/settings.py</text>
+  <text x="376" y="482" font-size="14.5" font-weight="400" fill="#d4600b">on or off · clock · brand</text>
+  <path d="M264,285 L336,285" fill="none" stroke="#d4600b" stroke-width="3" marker-end="url(#aaccent)"/>
+  <rect x="840" y="84" width="320" height="440" rx="14" fill="#f0ede6"/>
+  <text x="1000" y="122" font-size="17" font-weight="700" fill="#1f1f1f" text-anchor="middle">Always the same</text>
+  <rect x="860" y="128" width="280" height="64" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="1000" y="165.7" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle"></text>
+  <text x="876" y="155" font-size="17" font-weight="700" fill="#1f1f1f">Real sources</text>
+  <text x="876" y="178" font-size="14.5" font-weight="400" fill="#6b6b6b">every fact has a quote</text>
+  <rect x="860" y="204" width="280" height="64" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="1000" y="241.7" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle"></text>
+  <text x="876" y="231" font-size="17" font-weight="700" fill="#1f1f1f">Two reviews</text>
+  <text x="876" y="254" font-size="14.5" font-weight="400" fill="#6b6b6b">by a separate role</text>
+  <rect x="860" y="280" width="280" height="64" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="1000" y="317.7" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle"></text>
+  <text x="876" y="307" font-size="17" font-weight="700" fill="#1f1f1f">AI label</text>
+  <text x="876" y="330" font-size="14.5" font-weight="400" fill="#6b6b6b">on every post</text>
+  <rect x="860" y="356" width="280" height="64" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="1000" y="393.7" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle"></text>
+  <text x="876" y="383" font-size="17" font-weight="700" fill="#1f1f1f">Never</text>
+  <text x="876" y="406" font-size="14.5" font-weight="400" fill="#6b6b6b">delete, buy, follow, DM</text>
+  <rect x="860" y="432" width="280" height="64" rx="9" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.5"/>
+  <text x="1000" y="469.7" font-size="19" font-weight="700" fill="#d4600b" text-anchor="middle"></text>
+  <text x="876" y="459" font-size="17" font-weight="700" fill="#1f1f1f">First video on a platform</text>
+  <text x="876" y="482" font-size="14.5" font-weight="400" fill="#6b6b6b">always waits for your OK</text>
+  <path d="M764,285 L836,285" fill="none" stroke="#1f1f1f" stroke-width="2" marker-end="url(#aink)"/>
+  <text x="40" y="560" font-size="13.5" font-weight="400" fill="#8a8a8a">A mistake in the file never stops the agent: it goes on with the last good settings and tells you.</text>
+</svg>
