@@ -10,7 +10,7 @@ for i, q, dx, dy, ox, oy in D['wide']:
 rich = lambda t: re.sub(r'\*(.+?)\*', r'<b>\1</b>', html.escape(t, quote=False)).replace('|', '<br>')
 nums = [float(v) for v in re.findall(r'[-\d.]+', re.search(r'<clipPath id="land"><path d="([^"]*)"', svg)[1])]; mh = max(nums[1::2]) - min(nums[1::2])   # map height
 CH = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'); os.makedirs('cover', exist_ok=True)
-longest = max(sum(1 if ord(ch) > 0x2e7f else .58 for ch in l.replace('*', '')) for l in C['title'].split('|')); fs = int(min(150, 1000 / longest)); lines = C['title'].count('|') + 1
+longest = max(sum(1 if ord(ch) > 0x2e7f or ch == '%' else .66 if ch.isdigit() else .58 for ch in l.replace('*', '')) for l in C['title'].split('|')); fs = int(min(150, 980 / longest)); lines = C['title'].count('|') + 1
 for name, H, top, floor in (('xhs-3x4', 1440, 70, 1310), ('shorts-9x16', 1920, 250, 1560)):
     a = top + 74 + 26 + lines * fs * 1.23 + 30; k = min(s[4], (floor - a) / mh); half = mh * k / 2; my = (a + floor) / 2; page = f'''<!doctype html><meta charset="utf-8"><style>{css}
     body{{margin:0;width:1080px;height:{H}px;overflow:hidden;position:relative;background:#12323b;font-family:"PingFang SC"}}
@@ -20,7 +20,7 @@ for name, H, top, floor in (('xhs-3x4', 1440, 70, 1310), ('shorts-9x16', 1920, 2
     .t h1{{margin-top:26px;font-size:{fs}px;line-height:1.23;font-weight:800;letter-spacing:2px;white-space:nowrap}}.t h1 b{{color:#ffd84a;font-weight:800}}
     .f{{position:absolute;left:0;right:0;top:{min(floor, my + half + 10)}px;text-align:center;color:#fff;font-size:52px;line-height:70px;font-weight:700;text-shadow:0 0 14px #000,0 0 14px #000}}
     .c{{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#dfe9ea;font-size:20px;font-weight:500;text-shadow:0 0 6px #000}}</style><body><div id="world">{svg}</div><div class="sh"></div>
-    <div class="t"><i>{rich(C.get('pill') or P['series'])}</i><h1>{rich(C['title'])}</h1></div><div class="f">{rich(C.get('foot', ''))}</div><div class="c">{'' if P.get('areas') == 'regions' else '分区仅为示意 · '}{src}</div>'''
+    <div class="t"><i>{rich(C.get('pill') or P['series'])}</i><h1>{rich(C['title'])}</h1></div><div class="f">{rich(C.get('foot', ''))}</div><div class="c">{'' if P.get('areas') == 'regions' else ('Areas are illustrative · ' if P.get('lang') == 'en' else '分区仅为示意 · ')}{src}</div>'''
     open('_cover.html', 'w', encoding='utf-8').write(page)
     with tempfile.TemporaryDirectory() as prof:
         subprocess.run([CH, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--user-data-dir=' + prof, '--allow-file-access-from-files', f'--window-size=1080,{H}', f'--screenshot={os.getcwd()}/cover/{name}.png', 'file://' + os.getcwd() + '/_cover.html'], stderr=subprocess.DEVNULL, check=True)

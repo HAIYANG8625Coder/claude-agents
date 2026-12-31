@@ -35,6 +35,15 @@ About 25 seconds: 100-130 Chinese characters for 12-14 items, 60-90 for 8. Writt
 
 A fact line with a big number (`card`) goes before the first item or between two groups, one or two at most. Send the list (name, tag, place, source) and the script to Michael in one message, and wait.
 
+### What the first numbers say (视频号, 4 episodes, 2026-12-29; early signs, not proof)
+Data: `avatar-video/research/2026-12-29-wechat-map-numbers.md` (local only, not in the repo).
+- **Names the viewer already knows.** World brands (173,000 views) and Chinese brands (54,000) went far beyond local ones (4,000). If the theme is little known, keep only the names with a surprise attached and drop the rest.
+- **Hook = a brand they know + a place they don't expect**, with the first logo lit within about 2 s. The biggest loss is in the first 4-5 s.
+- **22-27 s and 9-11 items.** The two biggest hits ran 22-23 s with 11 items; the weakest had 14.
+- **Short ending.** Aim for 5 s or less after the last logo lights up; a finale fact may add 2-3 s.
+- **Say what each site is.** The top comments argued about 总部. Put 全球总部 / 亚太总部 / 办公室 in the tag, and say it aloud when the hook depends on it. The argument brings comments, but the claim must be right.
+- Don't answer political comments, and don't write hooks that invite them.
+
 ## 3. Build the silent map
 ```bash
 python3 -I $S/new_video.py avatar-video/videos/<date>-<place>-map
@@ -49,8 +58,11 @@ npx hyperframes snapshot --at 0,<one time per item>,<last seconds>
 
 Act on what `build.py` prints:
 - **TOO SMALL**: remove items or change the areas; a shrunken logo is unreadable on a phone.
+- **Large city, companies all in the centre** (杭州, 重庆, 成都): don't draw the whole municipality. The spread pushes names onto the wrong suburb, and locals notice at once (阿里巴巴 landed on 千岛湖). Join the central districts with a list in `border.osm`, set `"spread": 0` (up to 1), look up each address on OpenStreetMap, and say 主城N区 in `note`. This is all in `place.json`; don't change the scripts for it.
 - **real address lies outside its own coloured area**: lower `spread`. A company map can accept it (分区仅为示意 is on screen); a landmark on the wrong island looks like a mistake.
 - **lights only 0.x s after the one before**: add words to that line.
+
+Render one video at a time and look at its first frame: with three renders running at once, two videos started without the satellite picture (2026-12-30).
 
 Look at the snapshots yourself: the outline follows the real coast, logos are the right ones and readable, nothing covers the opening title, and the final map is full. Then render, send the silent video, and wait.
 

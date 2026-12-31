@@ -10,7 +10,7 @@ P = json.load(open('place.json', encoding='utf-8')); M = json.load(open('data/ma
 ITEMS, LINES = P['items'], P['lines']; IDX = {c['id']: i for i, c in enumerate(ITEMS)}; n = len(ITEMS)
 if len(IDX) != n: stop('two items share an id')
 if n < 2: stop('at least 2 items are needed')
-REGIONS = P.get('areas') == 'regions'; UNIT = P.get('unit', '家'); FINALE = P.get('finale', True)
+REGIONS = P.get('areas') == 'regions'; EN = P.get('lang') == 'en'; UNIT = P.get('unit', 'companies' if EN else '家'); FINALE = P.get('finale', True)
 esc = lambda s: html.escape(str(s), quote=False)
 def rich(s): return re.sub(r'\*(.+?)\*', r'<b>\1</b>', esc(s)).replace('|', '<br>')      # *yellow*  | new line
 
@@ -31,13 +31,15 @@ else:                                                       # about the speed of
         for w in re.findall(r"[A-Za-z0-9.'&+-]+|\s+|.", l['say']):
             if w.isspace(): continue
             d = .5 if w in '。？！?!' else .3 if w in '，、,：；' else .22 if len(w) == 1 else min(.8, .18 + .06 * len(w))
+            if EN: d = .42 if w in '.?!' else .2 if w in ',:;' else .1 + .042 * len(w)      # English words run faster
             for ch in w: CH.append((ch, round(t, 3)))
             t += d
     TOTAL = round(t + 1.2, 2)
-TEXT = ''.join(c for c, _ in CH).lower(); squash = lambda s: re.sub(r'\s', '', s).lower()
+if EN: CH = [c for c in CH if c[0].isalnum()]                # English words come back without punctuation or hyphens
+TEXT = ''.join(c for c, _ in CH).lower(); squash = lambda s: re.sub(r'[\W_]' if EN else r'\s', '', s).lower()
 if VOICE and re.sub(r'\W', '', TEXT) != re.sub(r'\W', '', squash(''.join(l['say'] for l in LINES))): stop('the voice does not say what place.json says: record a new take, or use --draft')
 pos = [0]
-for l in LINES: pos.append(TEXT.find(squash(l['say'])[:4], pos[-1] + (len(pos) > 1)))
+for l in LINES: pos.append(TEXT.find(squash(l['say'])[:14 if EN else 4], pos[-1] + (len(pos) > 1)))
 def said(phrase, i, frm=0):                                 # time of a phrase inside line i
     a = max(pos[i + 1], frm); k = TEXT.find(squash(phrase), a); end = pos[i + 2] if i + 2 < len(pos) else len(TEXT)
     if pos[i + 1] < 0 or k < 0 or k >= end: stop('line %d does not say "%s": set "at" to the words the voice really says' % (i + 1, phrase))
@@ -62,6 +64,9 @@ for i, l in enumerate(LINES):
             return re.sub(r'\{(\w+):([^}]*)\}', f, rich(p['text']))
         cuts = [ps[k]] + ts[1:] + [ps[k + 1]]
         for j in range(max(1, len(ids))): caps.append((cuts[j], cuts[j + 1], mark(j)))
+for _, _, t in caps:
+    for part in re.sub(r'</?[bu]>', '', t).split('<br>'):
+        if EN and len(html.unescape(part)) > 34: print('WARNING: caption line too wide, split it with |: ' + part)
 miss = [c['id'] for c in ITEMS if c['id'] not in lit]
 if miss: stop('never lit by any line: ' + ', '.join(miss))
 ITEMS.sort(key=lambda c: lit[c['id']]); LT = [round(lit[c['id']], 3) for c in ITEMS]
@@ -104,7 +109,8 @@ if REGIONS:                                                 # real provinces / s
     CELLS = [R[k] for k in own]; grid = {q: i for i, k in enumerate(own) for q in F[k]}
 else:                                                       # areas start at the real address, then spread until about the same size
     big = max(area(r) for r in land); LANDPTS = sorted(fill([r for r in land if area(r) > .08 * big])); P2 = [mid(k) for k in LANDPTS]
-    S = list(HOME); near = lambda p: min(range(n), key=lambda i: math.dist(p, S[i]))
+    GR = [c.get('grow', 0) ** 2 for c in ITEMS]              # "grow": push the borders of a squeezed area outwards
+    S = list(HOME); near = lambda p: min(range(n), key=lambda i: (p[0] - S[i][0]) ** 2 + (p[1] - S[i][1]) ** 2 - GR[i])
     for a in range(n):                                      # neighbours in one building would give an empty area
         for b in range(a):
             if math.dist(S[a], S[b]) < 1: S[a] = (S[a][0] + 1.5 * math.cos(a), S[a][1] + 1.5 * math.sin(a))
@@ -118,7 +124,7 @@ else:                                                       # areas start at the
         Q = [(BB[0] - 60, BB[1] - 60), (BB[2] + 60, BB[1] - 60), (BB[2] + 60, BB[3] + 60), (BB[0] - 60, BB[3] + 60)]; a = S[i]
         for j, b in enumerate(S):
             if j == i: continue
-            nx, ny = b[0] - a[0], b[1] - a[1]; k = (b[0] ** 2 + b[1] ** 2 - a[0] ** 2 - a[1] ** 2) / 2; f = lambda p: p[0] * nx + p[1] * ny - k; O = []
+            nx, ny = b[0] - a[0], b[1] - a[1]; k = (b[0] ** 2 + b[1] ** 2 - a[0] ** 2 - a[1] ** 2 + GR[i] - GR[j]) / 2; f = lambda p: p[0] * nx + p[1] * ny - k; O = []
             for p, q in zip(Q, Q[1:] + Q[:1]):
                 u, v = f(p), f(q)
                 if u <= 0: O.append(p)
@@ -165,6 +171,7 @@ def biggest(i, ratio):
     return best
 def fit(i, ratio):                                          # 84% of the biggest box, as close to the middle of the area as possible
     w = biggest(i, ratio)[0] * .84; m = MINE[i]; ax, ay = sum(k[0] for k in m) / len(m), sum(k[1] for k in m) / len(m)
+    if ITEMS[i].get('pin'): ax, ay = (v / G - .5 for v in HOME[i])   # "pin": as close to the real address as possible
     for gx, gy in sorted(m, key=lambda k: (k[0] - ax) ** 2 + (k[1] - ay) ** 2):
         hw, hh = int(w / 2 * 1.1 // G), int(w / ratio / 2 * 1.25 // G)
         if all(grid.get((x, y)) == i for x in range(gx - hw, gx + hw + 1) for y in range(gy - hh, gy + hh + 1)): return w, gx * G + G / 2, gy * G + G / 2
@@ -173,6 +180,7 @@ cx, cy = (BB[0] + BB[2]) / 2, (BB[1] + BB[3]) / 2; full = min(1040 / (BB[2] - BB
 L = [fit(i, 1 / parts(c)[2]) for i, c in enumerate(ITEMS)]; wide = []; small = []
 for i, (c, (w, x, y)) in enumerate(zip(ITEMS, L)):          # last shot: no tag, logo + name as big as the area allows
     W2, X2, Y2 = biggest(i, 1 / (parts(c)[2] - c['ts'] * 1.6)); q = max(1, .95 * W2 / w); cy2 = y - w * c['ts'] * .8
+    if c.get('pin'): q, X2, Y2 = 1, x, cy2                  # a pinned label stays put in the last shot
     wide.append([c['id'], round(q, 3), round(X2 - x, 1), round(Y2 - cy2, 1), round(x, 1), round(cy2, 1)]); px = w * q * full
     print('%-14s lights %6.2f s · label %3d px wide on the full map%s' % (c['id'], LT[i], px, '   <-- TOO SMALL' if px < 60 else ''))
     if px < 60: small.append(c['id'])
@@ -194,7 +202,7 @@ last = LT[-1]; visit = n - 1 if FINALE else n; top_zoom = 7 if REGIONS else 4.3
 end_line = line_of[ITEMS[-1]['id']]
 back = max(LS[end_line] - .15, LT[-2] + .75) if FINALE else max((LS[end_line + 1] if end_line + 1 < len(LS) else last + 1.2) - .15, last + .8)
 s0 = full * .97; stops = [[0, 0, cx, BB[1] + 215 / s0, s0]]              # opening: outline starts just under the title
-for i in range(visit): w, x, y = L[i]; stops.append([max(stops[-1][1], LT[i] - (.95 if i == 0 else .62)), LT[i] + .1, x, y, min(600 / w, top_zoom)])
+for i in range(visit): w, x, y = L[i]; stops.append([max(stops[-1][1], LT[i] - (.95 if i == 0 else .62)), LT[i] + .1, x, y, min(600 / w, ITEMS[i].get('zoom', top_zoom))])
 cards = []
 for i, l in enumerate(LINES):
     if not l.get('card'): continue
@@ -204,15 +212,16 @@ stops.append([back, max(back + .5, last - .05) if FINALE else back + .9, cx, cy,
 for a, b in zip(stops, stops[1:]):
     if a[1] > b[0]: a[1] = max(a[0], b[0])
 CAP = ''.join(f'<div class="cap" id="cap{i}"><span>{t}</span></div>' for i, (a, b, t) in enumerate(caps))
-CNT = ''.join(f'<div class="cnt" id="n{i + 1}"><span>{esc(P.get("counter", "已点亮"))} <b>{i + 1}</b> / {n} {esc(UNIT)}</span></div>' for i in range(n))
+CNT = ''.join(f'<div class="cnt" id="n{i + 1}"><span>{esc(P.get("counter", "" if EN else "已点亮"))} <b>{i + 1}</b> / {n} {esc(UNIT)}</span></div>' for i in range(n))
 CARD = ''.join(f'<div class="card" id="card{i}"><b>{esc(c["big"])}</b><p>{rich(c["small"])}</p></div>' for i, (_, _, c) in enumerate(cards))
 credit = ' · '.join(x for x in ['Sentinel-2 cloudless 2016 by EOX', M.get('credit'), '© OpenStreetMap' if M.get('osm') else ''] if x)
-note = ' · '.join(x for x in ['' if REGIONS else '分区仅为示意', P.get('note', ''), '资料截至' + P['asof'] if P.get('asof') else ''] if x)
+note = ' · '.join(x for x in ['' if REGIONS else 'Areas are illustrative' if EN else '分区仅为示意', P.get('note', ''), ('As of ' if EN else '资料截至') + P['asof'] if P.get('asof') else ''] if x)
 data = dict(wide=wide, back=round(back, 3), stops=[[round(v, 3) for v in s] for s in stops], caps=[[round(a, 3), round(b, 3)] for a, b, _ in caps], lit=[[c['id'], t] for c, t in zip(ITEMS, LT)],
             cards=[[round(a, 3), round(b, 3)] for a, b, _ in cards], box=[[c['id'], round(x, 1), round(y, 1), round(w / 2, 1), round(w * parts(c)[2] / 2, 1)] for c, (w, x, y) in zip(ITEMS, L)], finale=FINALE, total=TOTAL)
 b, dt = M['base'], M['detail']; img = lambda f, r: f'<image href="assets/{f}.jpg" x="{r["x"]:.2f}" y="{r["y"]:.2f}" width="{r["w"]:.2f}" height="{r["h"]:.2f}" preserveAspectRatio="none"/>'
+CT = 1290 if EN else 1390                                    # English goes to TikTok, whose own text covers more of the bottom
 title_px = min(210, int(1000 / max(1, ems(P['place'])))); AUDIO = f'<audio id="mix" src="assets/mix.wav" data-start="0" data-duration="{TOTAL}" data-track-index="9" data-volume="1"></audio>' if VOICE else ''
-open('index.html', 'w', encoding='utf-8').write(f'''<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=1080, height=1920">
+open('index.html', 'w', encoding='utf-8').write(f'''<!doctype html><html lang="{'en' if EN else 'zh'}"><head><meta charset="utf-8"><meta name="viewport" content="width=1080, height=1920">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><style>
 @font-face{{font-family:"PingFang SC";src:local("PingFang SC"),local("PingFangSC-Semibold")}}
 *{{margin:0;box-sizing:border-box}}body{{background:#12323b}}
@@ -224,7 +233,7 @@ open('index.html', 'w', encoding='utf-8').write(f'''<!doctype html><html lang="z
 #title h1{{font-size:{title_px}px;line-height:1.19;font-weight:800;letter-spacing:6px;-webkit-text-stroke:18px #111;paint-order:stroke fill;margin-top:14px}}#title p{{font-size:58px;line-height:70px;letter-spacing:4px;-webkit-text-stroke:10px #111;paint-order:stroke fill}}
 .card{{position:absolute;left:0;right:0;top:205px;text-align:center}}.card b{{display:block;font-size:170px;line-height:200px;font-weight:800;-webkit-text-stroke:16px #111;paint-order:stroke fill}}.card p{{font-size:52px;line-height:64px;-webkit-text-stroke:10px #111;paint-order:stroke fill}}
 .cnt{{position:absolute;left:0;right:0;top:300px;text-align:center}}.cnt span,.cap span{{display:inline-block;background:rgba(20,18,16,.92);border-radius:20px;white-space:nowrap}}.cnt span{{font-size:50px;line-height:88px;padding:0 34px}}
-.cap{{position:absolute;left:0;right:0;top:1390px;text-align:center}}.cap span{{font-size:62px;line-height:88px;padding:16px 42px}}.cap u{{text-decoration:none;color:#a39d94}}.logo text{{text-anchor:middle;fill:#1c1a17;font-weight:700}}.logo .tg rect{{fill:#1c1a17}}.logo .tg text{{fill:#ffd84a;font-weight:600}}b{{color:#ffd84a;font-weight:600}}
+.cap{{position:absolute;left:0;right:0;top:{CT}px;text-align:center}}.cap span{{font-size:{54 if EN else 62}px;line-height:{76 if EN else 88}px;padding:16px 42px}}.cap u{{text-decoration:none;color:#a39d94}}.logo text{{text-anchor:middle;fill:#1c1a17;font-weight:700}}.logo .tg rect{{fill:#1c1a17}}.logo .tg text{{fill:#ffd84a;font-weight:600}}b{{color:#ffd84a;font-weight:600}}
 #src{{position:absolute;left:0;right:0;bottom:46px;text-align:center;font-size:23px;line-height:36px;white-space:nowrap;color:#fff}}#src span{{display:inline-block;background:rgba(8,20,24,.6);padding:2px 16px;border-radius:8px}}
 </style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="{TOTAL}" data-width="1080" data-height="1920">
 <div id="world" data-layout-ignore data-layout-allow-overflow><svg width="{M['W']}" height="{M['H']}" viewBox="0 0 {M['W']} {M['H']}"><defs><clipPath id="land"><path d="{LAND}" clip-rule="evenodd"/></clipPath>{''.join(clips)}</defs>
@@ -244,9 +253,9 @@ function cam(t){{let a=D.stops[0],r=[a[2],a[3],a[4]],since=0;
     r=[x,y,s];since=p[1]}}
   const k=r[2]*(1+(r[2]<1?.004:.012)*Math.max(0,t-since));
   w.style.transform=`translate(${{540-r[0]*k}}px,${{900-r[1]*k}}px) scale(${{k}})`;
-  // a label passing behind the counter or the caption fades out, so no brand is half covered
+  // a label behind the counter or the caption, or cut by the screen edge, fades out, so no brand is half shown
   for(const [el,x,y,hw,hh] of HB){{const X=540+(x-r[0])*k,Y=900+(y-r[1])*k,gap=(a,b,c,d)=>Math.max(a-(X+hw*k),(X-hw*k)-c,b-(Y+hh*k),(Y-hh*k)-d);
-    const g=Math.min(gap(320,300,760,388),gap(70,1390,1010,1510),gap(60,1795,1020,1880));el.setAttribute('opacity',t>D.back+.2?1:Math.max(0,Math.min(1,g/40)).toFixed(3))}}}}
+    const g=Math.min(gap(320,300,760,388),gap(70,{CT},1010,{1880 if EN else 1600}),gap(60,1795,1020,1880),X-hw*k,1080-X-hw*k,Y-hh*k,1920-Y-hh*k);el.setAttribute('opacity',t>D.back+.2?1:Math.max(0,Math.min(1,g/12)).toFixed(3))}}}}
 D.wide.forEach(([id,q,dx,dy,ox,oy])=>{{const at=D.back;tl.to('#l-'+id+' .tg',{{opacity:0,duration:.3}},at).fromTo('#l-'+id,{{x:0,y:0,scale:1,svgOrigin:ox+' '+oy}},{{x:dx,y:dy,scale:q,svgOrigin:ox+' '+oy,duration:.8,ease:'power2.inOut',immediateRender:false}},at+.1)}});
 let now=0;const c={{get t(){{return now}},set t(v){{now=v;cam(v)}}}};cam(0);
 tl.fromTo(c,{{t:0}},{{t:D.total,duration:D.total,ease:'none'}},0);

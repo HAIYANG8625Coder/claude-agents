@@ -19,11 +19,12 @@ const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const mx = l => (l + 180) / 360, my = l => (1 - Math.asinh(Math.tan(l * Math.PI / 180)) / Math.PI) / 2;
 // OpenStreetMap city borders often run through the sea. Cut them along the real coastline: draw the coast on a fine grid,
 // label the areas it separates, and call an area sea when it lies on the right-hand side of the coast (OSM's rule).
-async function cutSea(rings) {
+// With several districts the same grid also joins them into one outline (many = true); sea = false skips the coast.
+async function cutSea(rings, sea = true, many = false) {
   const bb = box(rings), a = [bb[1], bb[0], bb[3], bb[2]].map(v => v.toFixed(4)).join(',');
   const q = `[out:json][timeout:60];way["natural"="coastline"](${a});out geom;`;
-  let ways; try { ways = (await get('https://overpass-api.de/api/interpreter', {method: 'POST', body: new URLSearchParams({data: q})})).elements } catch (e) { die('could not load the coastline (' + e.message + '). Run again, or set "coast": false for an inland place.') }
-  if (!ways.length) return rings;
+  let ways = []; if (sea) try { ways = (await get('https://overpass-api.de/api/interpreter', {method: 'POST', body: new URLSearchParams({data: q})})).elements } catch (e) { die('could not load the coastline (' + e.message + '). Run again, or set "coast": false for an inland place.') }
+  if (!ways.length && !many) return rings;
   const X0 = mx(bb[0]), Y0 = my(bb[3]), k = 1500 / Math.max(mx(bb[2]) - X0, my(bb[1]) - Y0), W = Math.ceil((mx(bb[2]) - X0) * k) + 4, H = Math.ceil((my(bb[1]) - Y0) * k) + 4;
   const P = ([x, y]) => [(mx(x) - X0) * k + 2, (my(y) - Y0) * k + 2], at = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? y * W + x : -1;
   const lab = new Int32Array(W * H), votes = [], side = [];     // -1 = coast, 0 = not visited yet
@@ -44,7 +45,7 @@ async function cutSea(rings) {
     const n = r.length, ar = Math.abs(r.reduce((t, p, i) => t + p[0] * r[(i + 1) % n][1] - r[(i + 1) % n][0] * p[1], 0)) / 2; if (ar < 40) continue;
     r = r.map((_, i) => { let u = 0, v = 0; for (let j = -2; j <= 2; j++) { const p = r[(i + j + n) % n]; u += p[0] / 5; v += p[1] / 5 } return [u, v] }).filter((_, i) => i % 2 === 0);
     r = r.map(([x, y]) => [((x - 2) / k + X0) * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * ((y - 2) / k + Y0)))) * 180 / Math.PI]); r.push(r[0]); out.push(r) }
-  console.log('coastline: cut the sea out of the border ·', ways.length, 'coast lines ·', out.length, 'pieces of land'); return out;
+  console.log((many ? 'districts joined into one outline · ' : '') + 'coastline: cut the sea out of the border ·', ways.length, 'coast lines ·', out.length, 'pieces of land'); return out;
 }
 
 async function gb(iso, level, small) {
@@ -57,9 +58,11 @@ let land = [], regions = [], credit;
 if (['CHN', 'TWN', 'IND', 'PAK', 'UKR', 'RUS', 'ISR', 'PSE', 'MAR'].includes(B.iso) && (B.level || 'ADM0') === 'ADM0')
   console.log('WARNING: this outline has disputed or regulated borders. Read "Borders" in references/sources.md before showing it.');
 if (B.osm) {                                                 // {"osm": "Xiamen, China"}
-  const r = await get('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&polygon_geojson=1&q=' + encodeURIComponent(B.osm));
-  const hit = r.find(x => polys(x.geojson).length); if (!hit) die('OpenStreetMap has no area called ' + B.osm);
-  console.log('border: OpenStreetMap ·', hit.display_name); land = polys(hit.geojson); credit = '';
+  credit = ''; for (const q of [].concat(B.osm)) {              // a list of districts becomes one outline
+    if (land.length) await new Promise(f => setTimeout(f, 1200));   // the public server allows one question a second
+    const r = await get('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&polygon_geojson=1&q=' + encodeURIComponent(q));
+    const hit = r.find(x => polys(x.geojson).length); if (!hit) die('OpenStreetMap has no area called ' + q);
+    console.log('border: OpenStreetMap ·', hit.display_name); land.push(...polys(hit.geojson)) }
 } else if (B.iso) {                                          // {"iso":"CHE"} or {"iso":"CHN","level":"ADM2","name":"Xiamen"}
   const level = B.level || 'ADM0'; let f = await gb(B.iso, level, true);
   if (B.name) { const all = f; let want = norm(B.name); f = f.filter(x => norm(x.properties.shapeName) === want);
@@ -71,7 +74,8 @@ if (B.osm) {                                                 // {"osm": "Xiamen,
 } else die('place.json needs "border": {"iso": ...} or {"osm": ...}');
 if (B.clip) { const [w, s, e, n] = B.clip; land = land.filter(p => { const b = box([p[0]]), x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2; return x > w && x < e && y > s && y < n }) }
 land = land.flat(); if (!land.length) die('no land left: check "clip" (west, south, east, north)');
-if (B.osm ? B.coast !== false : B.coast) land = await cutSea(land);
+const many = Array.isArray(B.osm) && B.osm.length > 1, sea = B.osm ? B.coast !== false : !!B.coast;
+if (sea || many) land = await cutSea(land, sea, many);
 const most = Math.max(...land.map(r => r.length)); if (most < 250) console.log(`WARNING: the main outline has only ${most} points, so it will look crude next to the satellite picture. Try the other source ("osm" or "iso").`);
 const bb = box(land); if (bb[2] - bb[0] > 90) die(`the outline is ${Math.round(bb[2] - bb[0])}° wide (far-away territories?). Add "clip": [west, south, east, north] to "border".`);
 if (P.areas === 'regions') {

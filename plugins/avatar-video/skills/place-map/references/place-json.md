@@ -23,12 +23,15 @@
 }
 ```
 
+`"lang": "en"` makes an English video (TikTok): English counter and notes, smaller captions placed higher, faster silent timing. Keep a caption line under about 32 characters and name a company early in its line, so its logo shows while the caption is still up. Drop `name` when the logo already spells it.
+
 ## Border
 | Value | Use |
 |---|---|
 | `{"iso": "CHE"}` | a country, by three-letter code |
 | `{"iso": "MYS", "level": "ADM1", "name": "Pulau Pinang"}` | a state or province (`ADM2`: district or city). A wrong name prints close ones |
 | `{"osm": "Xiamen, Fujian, China"}` | a city by name. The sea is cut off along the real coastline; `"coast": false` turns that off |
+| `{"osm": ["余杭区, 杭州市, 浙江省, 中国", "西湖区, 杭州市, 浙江省, 中国"], "coast": false}` | several districts joined into one outline. Use it for a large Chinese city: on the whole of 杭州 the spread put 阿里巴巴 on 千岛湖; five central districts with `"spread": 0` kept all six in the right place |
 | add `"clip": [west, south, east, north]` | drop far-away islands (France, Netherlands, USA, Spain) |
 
 City outlines from `iso` are often crude. If `fetch_map.mjs` warns about few points, or a snapshot shows the outline missing the coast, use `osm`.
@@ -44,6 +47,9 @@ City outlines from `iso` are often crude. If `fetch_map.mjs` warns about few poi
 - `name` and/or `logo` (svg, png or jpg in `assets/logos/`). With no logo, the name is drawn large. A logo that already contains the Chinese name needs no `name`. White logos need a dark plate behind them, inside the image file.
 - `kind` sets the colour: company (white), product (yellow), food (orange), place (green), school (blue). `color` overrides it. Keep a companies-only video all white.
 - `tag`: up to about 6 characters.
+- `zoom`: how close the camera may go for this item (default 4.3, with `regions` 7). Raise it, 6-7, when a small label looks lost in its close-up.
+- `grow`: makes a squeezed area bigger at its neighbours' cost (default 0; try 40-120) when its label is TOO SMALL and more `spread` doesn't help, e.g. on a narrow tip of land.
+- `pin`: `true` puts the label as close to the real `lat`/`lon` as its area allows, instead of in the middle of the area, and keeps it there in the last shot. Use it when viewers would notice the label in the wrong part of a country.
 - `at`: the words the voice says when it lights up, if they differ from the text in `show`.
 
 ## Lines

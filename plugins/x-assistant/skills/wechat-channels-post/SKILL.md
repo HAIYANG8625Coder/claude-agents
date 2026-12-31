@@ -49,7 +49,7 @@ Show the short title, description, cover, check output and these settings:
 - **Time:** now, or 定时 with an exact date and time (SGT).
 - **位置:** 不显示位置. WeChat fills in a guess (it chose 吉隆坡 on 2026-12-29).
 - **视频标注:** `Contains AI-generated content` for any video with his cloned voice, avatar or AI pictures.
-- **声明原创:** off unless he says yes; it is his declaration to make.
+- **声明原创: on, always, for videos he made** (his standing rule, 2026-12-31). Don't ask about it separately: put `原创: on` in the settings shown for approval, and his yes to the post covers it. Ticking it opens a dialog: tick the agreement (《原创声明须知》 and 《使用条款》), then 声明原创. Leave it off, and say why, only when the video is mainly someone else's footage or a repost. If the dialog shows different terms, stop and show him.
 - **合集, 链接, 活动:** none unless he asks.
 
 Ask one question with the time in it, e.g. "Publish this on 视频号 now?" **Stop and wait** for a clear yes. After changes, run `check.py` again and show the final text.
@@ -62,7 +62,7 @@ The form sits in the shadow root of `<wujie-app>`, and its code runs in a hidden
 1. Open `https://channels.weixin.qq.com/platform/post/create` in a new tab, wait 5 s, screenshot. Expect 发表动态 with an empty upload box.
 2. **Video, 10 MB or less** (the limit of `file_upload`): use the **helper** below with `KIND = 'video'`. **Bigger:** use the **parts helper** below; it keeps the original file and needs nothing from Michael (worked with 13.8 MB on 2026-12-29). If it fails, put a clearly named copy on the Desktop and ask him to pick it in the upload box.
 3. Wait about 10 s (longer for big files) and screenshot until the preview plays and 封面预览 appears.
-4. **Cover:** click 编辑 on the cover preview. In 编辑封面 use the helper with `KIND = 'image'`, wait 4 s, check that both previews show the right image, click **确认**. The page says 封面已更新.
+4. **Cover:** click 编辑 on the cover preview. In 编辑封面 use the helper with `KIND = 'image'`, wait 4 s, check that both previews show the right image, click **确认**. The page says 封面已更新. Saving can take 6 to 10 s: screenshot that the new cover shows before typing, or the text is lost.
 5. **Description:** click the box and `type` the text; line breaks and `#话题` work as plain typing. The box grows and **moves everything below it**, so take a new screenshot before the next click.
 6. **Short title:** click, cmd+a, `type`. A red line under it means a rule is broken, and 发表 stays grey.
 7. **位置:** open the list and pick **不显示位置** (first row).
@@ -128,6 +128,9 @@ c. Hand the file over. It must be **rebuilt with the iframe's own `File`**: the 
   document.querySelectorAll('.tmp-part').forEach(e => e.remove()); out }
 ```
 
+### Comment with the official links (only when Michael asks)
+Open `https://channels.weixin.qq.com/platform/interaction/comment`, click the video, **写评论**, type on one line, check the screenshot, click **评论** once ("已评论" appears). To pin it (if he agrees): `…` on the comment → 置顶; an orange 置顶 mark appears under it. The count in the left list can read 0 until you open the video. Only use official URLs the video relied on, and open each one first (a dead POSB link silently redirected to the homepage on 2026-12-29). Links show as plain text on this page, so never promise they are clickable.
+
 ## 5. Log
 Append to `x-assistant/posts.md`:
 
@@ -142,6 +145,10 @@ Settings: 位置 none · 视频标注 <label> · 原创 <yes/no> · 合集 <name
 Tell Michael in two lines: published, scheduled or not, and what is left for him. Offer to commit the post file; commit only on his yes.
 
 ## What is tested
-2026-12-29: one practice run, then three real posts (12 to 20 MB, 9:16, published at once, in a new 合集). Upload in parts, cover, description, title, location, label, collection and the 发表 click all worked as written. The schedule time was filled in the practice run only.
+2026-12-29: one practice run, then three real posts (12 to 20 MB, 9:16, published at once, in a new 合集). Upload in parts, cover, description, title, location, label, collection and the 发表 click all worked as written. 
 
-Not yet seen: a real 定时 post going out, 保存草稿, and a 16:9 video's cover shape. Go slowly there, then update this section.
+Same day, a real 定时 post (22 MB, for 2027-01-01 12:30): the arrow to the next month works; the page says 已发表 for a scheduled video too, so check 视频管理, which shows `将于2027年01月01日 12:30发表`. Its new 合集 counts 0 until then. Fill in the description only after the video has loaded: text typed right after the hand-over was lost.
+
+2026-12-30, changing the time of a scheduled post: 视频管理 → hover the video → **修改并重新发表**. The form opens with the video, cover, text, 位置, 合集, 原创 and old time filled in, so nothing is uploaded again. **视频标注 comes back empty: set it again.** Change 发表时间, read back, click 发表 once; the list then shows the new time and no duplicate. 推荐合集 has a 添加 link that selects the collection in one click. A 48 MB video in six parts also worked.
+
+Not yet seen: a scheduled post going live, 保存草稿, and a 16:9 video's cover shape. Go slowly there, then update this section.
