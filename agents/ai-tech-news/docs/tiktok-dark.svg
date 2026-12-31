@@ -42,8 +42,8 @@
   <text x="1130" y="524" font-size="19" font-weight="700" fill="#ece8e1" text-anchor="end">Learn from it</text>
   <rect x="834" y="534" width="272" height="92" rx="12" fill="#6b4024"/>
   <rect x="840" y="540" width="260" height="80" rx="9" fill="#3d2616" stroke="#f0883e" stroke-width="2.5"/>
-  <text x="970" y="573.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Post on TikTok</text>
-  <text x="970" y="603.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">AI label on</text>
+  <text x="970" y="573.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Post</text>
+  <text x="970" y="603.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">TikTok · YouTube · X, AI label</text>
   <rect x="470" y="540" width="280" height="80" rx="9" fill="#2a2723" stroke="#4a4640" stroke-width="1.5"/>
   <text x="610" y="573.6" font-size="20" font-weight="700" fill="#f0883e" text-anchor="middle">Read the numbers</text>
   <text x="610" y="603.6" font-size="16" font-weight="400" fill="#aca69d" text-anchor="middle">after 24 h and 72 h</text>
