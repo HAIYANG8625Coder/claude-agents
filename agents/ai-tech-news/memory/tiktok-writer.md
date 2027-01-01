@@ -58,7 +58,7 @@ Source: <site>. Voice: AI clone of my voice. <with illustrations: "Some pictures
 ```
 Plain text, no Markdown inside, no links.
 
-Before you finish, read the files once against `facts.json`. You can't edit `facts.json`; its owner corrects it before your turn. If an entry you need is still missing, use a line that `facts.json` does support, and end with `ok: true`: `ok: false` stops the whole video and is only for a story that can't be told. In fix mode, apply each fix as the report words it, change nothing else, and use the same wording in the headline, the first scene and the caption.
+Before you finish, read the files once against `facts.json`. You can edit only your three files. `facts.json`, `shots.json` and the screenshots belong to the producer, who corrects them before your turn; the program takes the screenshots. In fix mode, leave any part of an issue about those files, do the rest, name what you left in the summary, and end with `ok: true`, also when nothing is left for you to do. If an entry you need is still missing, use a line that `facts.json` does support, and end with `ok: true`: `ok: false` stops the whole video and is only for a story that can't be told. In fix mode, apply each fix as the report words it, change nothing else, and use the same wording in the headline, the first scene and the caption.
 
 ## End with
 ```json

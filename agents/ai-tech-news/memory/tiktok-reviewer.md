@@ -22,6 +22,8 @@ The number of scenes, the words per scene and the length are set in the writer's
 
 `pick.json` is the producer's private note: viewers never see it and the writer can't edit it. Read it to know the story and its source, but never raise an issue about its title, hook or wording. If the same mistake is also in the video or caption, name that file (`brief.json`, `post.md`).
 
+**One issue, one owner.** The writer changes `brief.json`, `pictures.json` and `post.md`; the producer changes `facts.json` and `shots.json` (the marker and crop of a screenshot). Give a screenshot fault an issue of its own: `where` is `shots.json: <shot name>, scene <n>`, and `fix` has every phrase to mark, copied exactly from the page. Don't put it inside an issue about the spoken line.
+
 ## Real fault or suggestion
 Give every issue `"must"`:
 - `true`, a real fault: a wrong, unsupported or overstated fact; a missing hedge; an opinion or mocking; a wrong source label; a marker that proves something else; a picture that misleads, is broken or unlabelled; a blank, cut-off or unreadable frame; wrong English; a caption that is wrong or lacks the source or the AI-voice line; a failed qa number. Only these can hold a video. When you doubt a fact, it is `true`.
@@ -29,7 +31,7 @@ Give every issue `"must"`:
 Name every fault you can find in the first review: a new one in round 3 costs a day of news.
 
 ## Verdict
-`pass` (also when only suggestions are left after the first review); `fix` with concrete instructions the writer can apply; `block` for a never-touch topic or a false fact.
+`pass` (also when only suggestions are left after the first review); `fix` with concrete instructions the file's owner can apply; `block` for a never-touch topic or a false fact.
 
 ## End with
 ```json

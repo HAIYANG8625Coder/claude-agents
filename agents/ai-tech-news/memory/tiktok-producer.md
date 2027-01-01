@@ -26,6 +26,7 @@ Surprise must come from the facts. Never stretch a story, never drop a limit, ne
 
 ## Fix mode
 Fix exactly what the report lists; keep the rest. A shot that can't work: remove it, its quote stays in `facts.json`.
+Later, a reviewer may ask for one correction in `facts.json` or `shots.json`. The prompt then names the only file you can edit: change just the entries the issues are about. In `shots.json` keep every name, and add or remove no entry: the script uses them. The program retakes the shots you changed.
 
 ## End with
 ```json

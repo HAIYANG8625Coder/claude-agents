@@ -28,7 +28,9 @@ The video (event `tiktok`; stages resume after a crash; state in runs/<date>-tik
             (big_problem). Nothing big enough: no video, no message, one line in log/tiktok-evening.md. At most 2 posts a day
   write     tiktok-writer: brief.json + pictures.json + post.md -> tiktok_gate (at most a third pages of text, opens on
             a picture) -> st_pictures: free CC0 photos and up to 6 AI illustrations (HeyGen, 1 credit each, labelled)
-  review1   tiktok-reviewer (separate session) BEFORE the paid voice take: pass / fix / block (held for Michael)
+  review1   tiktok-reviewer (separate session) BEFORE the paid voice take: pass / fix / block (held for Michael).
+            A fix goes to the file's owner: facts.json (tiktok_facts) and shots.json (tiktok_shots, then the program retakes only
+            those shots) to the tiktok-producer, the rest to the tiktok-writer
   voice     one HeyGen take in Michael's cloned voice (nested claude with the HeyGen MCP), slowed to 0.84
   render    build_vo + music and sound effects + news_brief + sync + check + render + qa.py, then an upload copy < 10 MB
   review2   tiktok-reviewer on the final render
@@ -464,15 +466,24 @@ def producer_tools(rd, vd):
     return reads(rd + "/**", vd + "/**", LOG + "/**", MEM + "/**", STATE + "/seen.json", STATE + "/blocked.json") + [ "Edit(%s)" % R(vd + "/**"), "WebFetch", "WebSearch"]
 
 
-def st_shoot(c, date, rd, vd):
-    shutil.rmtree(os.path.join(vd, "assets", "shots"), ignore_errors=True)
-    out = sh(["node", os.path.join(NB, "shoot.mjs"), vd], cwd=vd, timeout=900, ok=False)
-    open(os.path.join(rd, "shoot.log"), "w").write(out)
+SHOT_FAILED = re.compile(r"not found|BLOCKED|Error|net::")      # in a line of shoot.mjs
+
+
+def shoot(folder):
+    """Every shot of <folder>/shots.json -> <folder>/assets/shots/. A site with a bot check is remembered."""
+    out = sh(["node", os.path.join(NB, "shoot.mjs"), folder], cwd=folder, timeout=900, ok=False)
     hosts = set(re.findall(r"BLOCKED (\S+) shows a bot check", out))
     if hosts:
         bf = os.path.join(STATE, "blocked.json")
         old = set(json.loads(read(bf) or "[]"))
         json.dump(sorted(old | hosts), open(bf, "w"))
+    return out
+
+
+def st_shoot(c, date, rd, vd):
+    shutil.rmtree(os.path.join(vd, "assets", "shots"), ignore_errors=True)
+    out = shoot(vd)
+    open(os.path.join(rd, "shoot.log"), "w").write(out)
     return out
 
 
@@ -1260,6 +1271,98 @@ def tiktok_facts(c, tid, vd, issues):
         open(os.path.join(vd, "facts.json"), "w").write(old)
 
 
+SHOT_ISSUE = re.compile(r"shots\.json|assets/shots|screenshot|highlight|\bmarker|re-?captur|\bcrop", re.I)
+SHOT_PLACE = re.compile(r"shots\.json|assets/shots", re.I)
+WRITERS = re.compile(r"brief\.json|post\.md|pictures\.json|facts\.json|caption|headline|\bsay\b", re.I)
+
+
+def issue_text(i):
+    return "%s %s" % (i.get("where"), i.get("fix")) if isinstance(i, dict) else str(i)
+
+
+def shots_of(text):
+    try:
+        shots = json.loads(text)["shots"]
+        return {n: s for n, s in shots.items() if isinstance(s, dict)}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
+def retake(rd, vd, plan):
+    """Take these shots in a folder of their own, and move only the good ones over the old files. Returns their names."""
+    tmp = os.path.join(vd, ".retake")
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp)
+    try:
+        json.dump({"shots": plan}, open(os.path.join(tmp, "shots.json"), "w"), ensure_ascii=False)
+        try:
+            out = shoot(tmp)
+        except (OSError, subprocess.SubprocessError) as e:
+            out = "retake: %s" % e
+            plan = {}
+        with open(os.path.join(rd, "shoot.log"), "a") as f:
+            f.write("\n--- retake %s\n%s" % (fmt(now()), out))
+        good = []
+        for name, s in plan.items():
+            new = [os.path.join(tmp, "assets", "shots", name + ext) for ext in (".png", ".json")]
+            marks = json.loads(read(new[1]) or "{}").get("marks") or []
+            if any(l.startswith(name + ":") and SHOT_FAILED.search(l) for l in out.splitlines()) or not read_size(new[0]) \
+                    or len(marks) < len(s.get("highlight") or []):       # each phrase must be marked inside the crop
+                continue
+            for f in new:
+                os.replace(f, os.path.join(vd, "assets", "shots", os.path.basename(f)))
+            good.append(name)
+        return good
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def read_size(path):
+    return os.path.getsize(path) if os.path.exists(path) else 0
+
+
+def tiktok_shots(c, tid, rd, vd, issues):
+    """The reviewer wants a screenshot changed (marker, crop). The producer, who owns shots.json, edits it (no other file); the program checks the
+    change and retakes only those shots. On 2027-01-01 this went to the writer, who may not touch shots.json, and the video was held twice.
+    Returns the issues that are left for the writer."""
+    path = os.path.join(vd, "shots.json")
+    text = read(path)
+    old, good, want = shots_of(text), [], {}
+    if old:
+        task = ("Correct shots.json in %s. A reviewer looked at the screenshots and reported the issues below. Change only the shots.json entries they are "
+                "about: highlight (a list; each phrase copied character for character from the page, open it with WebFetch), from, height, width, zoom or hide. "
+                "Keep the phrases that should stay marked. Keep every entry's name; add and remove none. A url may only change to another page that facts.json quotes. "
+                "You can't edit any other file, and the program retakes the screenshots after you. Issues about the script, facts or pictures are not for you: "
+                "ignore them. If no entry needs a change, change nothing and end with ok true.\nshots.json format (from shoot.mjs):\n%s\n\n%s"
+                % (vd, doc_of(os.path.join(NB, "shoot.mjs"), "//"), json.dumps(issues, ensure_ascii=False, indent=1)))
+        try:
+            res = run_claude(c, "tiktok:" + tid, "tiktok-producer", task,
+                             reads(vd + "/**") + ["Edit(%s)" % R(path), "WebFetch"], timeout=900, turns=30, cwd=vd)
+            new = shots_of(read(path)) if res.get("ok") else {}
+        finally:                                     # the old plan stays until the new pictures are there
+            open(path, "w").write(text)
+        pages = {f.get("url") for f in json.loads(read(os.path.join(vd, "facts.json")) or "[]") if re.match(r"https?://", str(f.get("url")))}
+        for name, s in old.items():
+            n = dict(new.get(name) or s)
+            n.pop("picture", None)                   # "not a page of text" was checked when the story was picked: it stays as it was
+            if "picture" in s:
+                n["picture"] = s["picture"]
+            if n != s and re.fullmatch(r"[\w-]+", name) and (n.get("url") == s.get("url") or n.get("url") in pages):
+                want[name] = n
+        good = retake(rd, vd, want) if want else []
+        if good:
+            plan = json.loads(text)
+            plan["shots"].update({n: want[n] for n in good})
+            json.dump(plan, open(path, "w"), ensure_ascii=False, indent=1)
+    if good and len(good) == len(want):
+        return [i for i in issues if not (isinstance(i, dict) and SHOT_PLACE.search(str(i.get("where"))) and not WRITERS.search(issue_text(i)))]
+    if not want and not any(SHOT_PLACE.search(issue_text(i)) for i in issues):
+        return issues                                # a word like "highlight" in an issue about the script: nothing to retake
+    return issues + [{"where": "screenshots", "must": True, "fix": "%sThe other screenshots an issue asks for could not be changed, and nobody can do it now. Prove "
+                      "that line another way in brief.json: a quote card with the exact words from facts.json, or a line that the marked words do prove."
+                      % ("Done: %s was taken again. " % ", ".join(good) if good else "")}]
+
+
 def pick_problems(rd, vd, shoot_log, evening=False, explainer=False):
     try:
         facts = json.loads(read(os.path.join(vd, "facts.json")))
@@ -1277,7 +1380,7 @@ def pick_problems(rd, vd, shoot_log, evening=False, explainer=False):
     if len({f.get("url") for f in facts}) < 2 and len(set(re.findall(r"https?://[^\s,;)]+", str(pick.get("one_source_why") or ""))) - {pick.get("url")}) < 2:
         out.append("facts.json: all facts come from one page. Read 1-2 more (the paper, the docs, a named person's post, good reporting) and add what they "
                    "tell, or give in one_source_why the addresses of at least 2 other pages you opened and why neither adds anything")
-    out += ["shoot: " + l.strip()[:200] for l in shoot_log.splitlines() if re.search(r"not found|BLOCKED|Error|net::", l)]
+    out += ["shoot: " + l.strip()[:200] for l in shoot_log.splitlines() if SHOT_FAILED.search(l)]
     return out
 
 
@@ -1288,7 +1391,8 @@ def tiktok_write(c, tid, rd, vd, report=None):
             vd, doc_of(os.path.join(NB, "news_brief.py"), '"""'))
         if report:
             task += ("\n\nFIX MODE. Your files are in place. Fix exactly these issues, then end. The limits on scenes and words in your role win: skip "
-                     "the part of an issue that would break them.\n" + json.dumps(report, ensure_ascii=False, indent=1))
+                     "the part of an issue that would break them. Leave any part about a file you can't edit (shots.json, facts.json, the screenshots): "
+                     "its owner had it before you. That is never a reason for ok false.\n" + json.dumps(report, ensure_ascii=False, indent=1))
         task += platforms.writer_task(on()) + asked(rd)
         res = run_claude(c, "tiktok:" + tid, "tiktok-writer", task,
                          reads(vd + "/**", MEM + "/**") + ["Edit(%s)" % R(vd + "/" + f) for f in ("brief.json", "pictures.json", "post.md")],
@@ -1903,9 +2007,14 @@ def tiktok(c, ev):
                     r["verdict"] = "pass"
                 if r.get("verdict") != "fix" or n == TT_REVIEWS - 1:
                     break
-                if "facts.json" in json.dumps(r.get("issues") or []):
-                    tiktok_facts(c, tid, vd, r["issues"])
-                tiktok_write(c, tid, rd, vd, report={"review": r.get("issues"), "frames_the_reviewer_saw (Read them)": sheets})
+                issues = r.get("issues") or []
+                if "facts.json" in json.dumps(issues):
+                    tiktok_facts(c, tid, vd, issues)
+                if any(SHOT_ISSUE.search(issue_text(i)) for i in issues):
+                    issues = tiktok_shots(c, tid, rd, vd, issues)
+                    if not issues:                   # only screenshots, and they are done: nothing for the writer
+                        continue
+                tiktok_write(c, tid, rd, vd, report={"review": issues, "frames_the_reviewer_saw (Read them)": sheets})
             if r.get("verdict") != "pass":
                 raise Hold("reviewer (%s): %s" % (r.get("verdict"), r.get("summary")), "review1")
             mark(rd, "review1")

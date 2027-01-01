@@ -579,6 +579,113 @@ class TikTok(TikTokBase):
         self.assertIn(self.Q, open(self.tvd + "/facts.json").read())     # a broken edit is put back
         self.assertEqual(self.one("select count(*) from tiktok"), [(1,)])
 
+    CAVEAT = {"where": "assets/shots/1.png, scene 2", "must": True, "fix": "Add the yellow marker on \"could have issues\"."}
+
+    def shot_fix(self, edit, issues=None, log="", marks=2, ok=True):
+        """One "fix" review about a screenshot. edit: what the producer does to the entries of shots.json."""
+        self.old = {"chrome": "x", "shots": {"1": {"url": "https://openai.com/r", "highlight": ["raw data"], "width": 640},
+                                             "2": {"url": "https://openai.com/r", "highlight": ["two"]}}}
+        json.dump(self.old, open(self.tvd + "/shots.json", "w"))
+        open(self.tvd + "/assets/shots/1.png", "w").write("old picture")
+        self.verdicts, self.shot, self.tasks, self.rights = ["fix"], [], [], ""
+        real = a.sh
+
+        def sh(args, cwd=None, **k):
+            plan = json.load(open(args[2] + "/shots.json"))["shots"]
+            self.assertNotEqual(args[2], self.tvd)         # never over the old files
+            self.shot.append(plan)
+            os.makedirs(args[2] + "/assets/shots")
+            for n in plan:
+                open(args[2] + "/assets/shots/%s.png" % n, "w").write("new picture")
+                json.dump({"marks": [[1, 2]] * marks}, open(args[2] + "/assets/shots/%s.json" % n, "w"))
+            return log
+
+        def run(c, ev, role, task, allowed, **k):
+            r = self.model(c, ev, role, task, allowed, **k)
+            if role == "tiktok-reviewer" and r["verdict"] == "fix":
+                r["issues"] = issues or [self.CAVEAT]
+            if role == "tiktok-writer":
+                self.tasks.append(task)
+            if role == "tiktok-producer":
+                self.rights = " ".join(allowed)
+                plan = json.loads(json.dumps(self.old))
+                edit(plan["shots"])
+                json.dump(plan, open(self.tvd + "/shots.json", "w"))
+                return {"ok": ok}
+            return r
+        a.run_claude, a.sh = run, sh
+        try:
+            self.go()
+        finally:
+            a.sh = real
+        self.assertFalse(os.path.exists(self.tvd + "/.retake"))
+        return json.load(open(self.tvd + "/shots.json")), open(self.tvd + "/assets/shots/1.png").read()
+
+    def mark_more(self, shots):
+        shots["1"]["highlight"].append("could have issues")
+
+    POSTED = ["voice", "render", "tiktok-reviewer", "tiktok-publisher"]
+
+    def test_a_screenshot_fix_goes_to_the_producer_and_is_retaken(self):
+        plan, png = self.shot_fix(self.mark_more)
+        self.assertEqual(self.ran, ["tiktok-writer", "tiktok-reviewer", "tiktok-producer", "tiktok-reviewer"] + self.POSTED)   # nothing for the writer
+        self.assertEqual([list(p) for p in self.shot], [["1"]])            # only the changed shot
+        self.assertEqual(png, "new picture")
+        self.assertEqual(plan["shots"]["1"]["highlight"], ["raw data", "could have issues"])
+        self.assertEqual((plan["chrome"], plan["shots"]["2"]), ("x", self.old["shots"]["2"]))
+        self.assertEqual(re.findall(r"Edit\((.*?)\)", self.rights), [a.R(self.tvd + "/shots.json")])
+
+    def test_script_part_of_a_screenshot_fix_still_reaches_the_writer(self):
+        both = {"where": "scene 8 say", "must": True, "fix": "Write 'unchecked'. Also put the marker on \"could have issues\" in 1.png"}
+        self.shot_fix(self.mark_more, [both, self.CAVEAT])
+        self.assertEqual(self.ran[2:5], ["tiktok-producer", "tiktok-writer", "tiktok-reviewer"])
+        self.assertIn("unchecked", self.tasks[1])
+        self.assertNotIn("yellow marker", self.tasks[1])                   # done: not asked again
+        self.assertNotIn("could not be changed", self.tasks[1])
+
+    def test_a_failed_retake_keeps_the_old_files(self):
+        def page(shots):
+            shots["1"]["url"] = "https://evil.example/x"
+
+        def drop(shots):
+            del shots["1"]
+        cases = [dict(edit=self.mark_more, log="1: highlight not found: could have issues"), dict(edit=self.mark_more, marks=1),
+                 dict(edit=self.mark_more, ok=False), dict(edit=page), dict(edit=drop)]
+        for i, k in enumerate(cases):
+            with self.subTest(i):
+                self.c.execute("DELETE FROM tiktok")
+                self.c.execute("DELETE FROM posts")
+                if os.path.exists(self.trd + "/stages.json"):
+                    os.remove(self.trd + "/stages.json")
+                self.ran = []
+                plan, png = self.shot_fix(**k)
+                self.assertEqual((plan, png), (self.old, "old picture"))
+                self.assertEqual(self.ran[2:4], ["tiktok-producer", "tiktok-writer"])
+                self.assertIn("could not be changed", self.tasks[1])       # the writer proves the line another way
+                self.assertEqual(bool(self.shot), i < 2)
+
+    def test_the_producer_cannot_call_a_text_page_a_picture(self):
+        def edit(shots):
+            self.mark_more(shots)
+            shots["1"]["picture"] = True
+        plan, _ = self.shot_fix(edit)
+        self.assertNotIn("picture", plan["shots"]["1"])
+        self.assertEqual(len(plan["shots"]["1"]["highlight"]), 2)
+
+    def test_a_crash_keeps_the_old_plan(self):
+        def edit(shots):
+            shots["1"]["url"] = "half done"
+            json.dump({"shots": shots}, open(self.tvd + "/shots.json", "w"))
+            raise RuntimeError("timeout")
+        with self.assertRaises(RuntimeError):
+            self.shot_fix(edit)
+        self.assertEqual(json.load(open(self.tvd + "/shots.json")), self.old)
+
+    def test_a_word_about_the_script_changes_no_screenshot(self):
+        self.shot_fix(lambda shots: None, [{"where": "scene 1 say", "fix": "highlight the surprise first", "must": True}])
+        self.assertEqual(self.shot, [])
+        self.assertNotIn("could not be changed", self.tasks[1])
+
     def test_suggestions_never_hold_a_video(self):
         real, idea = {"where": "scene 2", "fix": "wrong name", "must": True}, {"where": "scene 1", "fix": "stronger hook", "must": False}
         self.assertEqual(a.must_fix({"issues": [real, idea]}), [real])
