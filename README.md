@@ -68,6 +68,7 @@ A small multi-agent setup that drafts, reviews, illustrates and publishes posts 
 /xhs-post    →  Chinese image-and-text note on Xiaohongshu (rednote) with 3:4 swipe cards
 /youtube-post →  title, description, tags for a finished video → I approve → uploads in YouTube Studio
 /wechat-channels-post →  short title, description, cover for a finished video → I approve → uploads in 视频号助手
+/comment-reply →  reads new comments on TikTok, Xiaohongshu, 视频号 and YouTube → drafts short factual replies → I approve → sends one at a time, reads back
 ```
 
 | Path | What it is |
@@ -80,6 +81,7 @@ A small multi-agent setup that drafts, reviews, illustrates and publishes posts 
 | `plugins/x-assistant/skills/xhs-post/` | Xiaohongshu flow + 4 card templates (cover, overview, step, pitfalls) |
 | `plugins/x-assistant/skills/youtube-post/` | YouTube upload flow (long videos and Shorts) + `scripts/check.py` for title, description, tag and chapter limits |
 | `plugins/x-assistant/skills/wechat-channels-post/` | 视频号 (WeChat Channels) upload flow + `scripts/check.py` for the short-title, symbol, description and hashtag limits |
+| `plugins/x-assistant/skills/comment-reply/` | Comment replies: what to answer and what to leave alone, how each platform works, `scripts/check.py` (length limits, double replies) and the 视频号 page helper |
 | `x-assistant/playbook.md` | What works on X, learned from real posts |
 | `x-assistant/posts.md` | Everything posted so far (agents use it to avoid repeats) |
 | `x-assistant/voice.example.md` | Template for your own `voice.md` (mine is kept private) |
@@ -98,6 +100,8 @@ A small multi-agent setup that drafts, reviews, illustrates and publishes posts 
 **YouTube (`/youtube-post <video>`):** the same Chrome profile, signed in to YouTube, with studio.youtube.com opening your channel dashboard. It is a separate skill from the video makers and the other post skills, so one video can go to each platform with its own approval.
 
 **WeChat Channels (`/wechat-channels-post <video>`):** the same Chrome profile, with channels.weixin.qq.com logged in. The login is a QR code you scan with WeChat on your phone, so you do that step yourself each time it expires.
+
+**Comments (`/comment-reply [platform]`):** the same Chrome profile, signed in to the platforms you use. It answers questions and corrections with checked facts, skips debates, and sends nothing until you approve the exact words. Sending has been tested on TikTok, Xiaohongshu and 视频号; on YouTube only reading.
 
 ## Build your own always-on agent
 

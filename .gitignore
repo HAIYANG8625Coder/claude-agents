@@ -1,6 +1,9 @@
 # Personal: stays on this laptop only (see x-assistant/voice.example.md)
 x-assistant/voice.md
 
+# Comment reply drafts hold viewers' names
+x-assistant/comment-replies/
+
 # Generated template samples (re-render any time)
 x-assistant/images/sample-*
 
